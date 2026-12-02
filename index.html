@@ -39,7 +39,7 @@
   <div id="configModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white p-5 rounded-2xl w-full max-w-sm">
       <h3 class="font-bold text-slate-800 mb-2">Kết nối Google Apps Script</h3>
-      <p class="text-xs text-slate-500 mb-3">Dán đường dẫn Web App từ file Google Sheets vào ô bên dưới:</p>
+      <p class="text-xs text-slate-500 mb-3">Đường dẫn Web App kết nối dữ liệu:</p>
       <input id="inpScriptUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full p-2.5 border rounded-xl text-xs mb-3">
       <div class="flex justify-end gap-2">
         <button onclick="dongCaiDat()" class="px-3 py-1.5 text-xs bg-slate-200 rounded-lg">Đóng</button>
@@ -110,7 +110,7 @@
   </div>
 
 <script>
-  const DEFAULT_SCRIPT_URL = "";
+  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfNpRgsQa0Gom20O5kk1ouknjfixWnTmoMUtktwHca44KBdlTyaiL8tTLJQU69YtIh/exec";
   let SCRIPT_URL = localStorage.getItem("TOAN_SCRIPT_URL") || DEFAULT_SCRIPT_URL;
   let currentUser = null, currentExam = null, questions = [], viPham = 0, isTesting = false, timerInterval;
 
@@ -153,7 +153,7 @@
     document.getElementById("configModal").classList.add("hidden");
   }
   function luuCaiDat() {
-    SCRIPT_URL = document.getElementById("inpScriptUrl").value.trim();
+    SCRIPT_URL = document.getElementById("inpScriptUrl").value.trim() || DEFAULT_SCRIPT_URL;
     localStorage.setItem("TOAN_SCRIPT_URL", SCRIPT_URL);
     dongCaiDat();
     alert("Đã lưu cấu hình kết nối!");
@@ -265,10 +265,6 @@
   }
 
   async function dangNhap() {
-    if (!SCRIPT_URL) {
-      document.getElementById("loginMsg").innerText = "Hệ thống chưa được kích hoạt dữ liệu.";
-      return;
-    }
     const taiKhoan = document.getElementById("inpTaiKhoan").value.trim().toLowerCase();
     const matKhau = document.getElementById("inpMatKhau").value.trim();
     const btn = document.getElementById("btnLogin");
