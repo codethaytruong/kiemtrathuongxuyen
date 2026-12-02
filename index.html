@@ -1498,14 +1498,11 @@
     const raw = document.getElementById("txtBulkQuestions").value.trim();
     if (!maKyThi || !raw) { alert("Vui lòng nhập nội dung câu hỏi!"); return; }
 
-    const blocks = raw.split(/
-\s*
-/).map(b => b.trim()).filter(b => b !== "");
+    const blocks = raw.split(/\n\s*\n/).map(b => b.trim()).filter(b => b !== "");
     let items = [];
 
     blocks.forEach(block => {
-      const lines = block.split("
-").map(l => l.trim()).filter(l => l !== "");
+      const lines = block.split("\n").map(l => l.trim()).filter(l => l !== "");
       if (lines.length < 2) return;
       const qText = lines[0].replace(/^Câu\s*\d+\s*[:.]\s*/i, "");
 
