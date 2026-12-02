@@ -2162,6 +2162,8 @@
           rangeC: `${2 + shift}..${9 + shift}`,
           chuong: chuong === "ALL_CHAPTERS" ? tpl.chuong : chuong,
           mucDo: tickedLv,
+          nhomDe: "Ôn theo bài",
+          loiGiai: tpl.loiGiai || "",
           hinhAnh: String(tpl.hinhAnh || "").replace(/\s+/g, " ").replace(/>\s+</g, "><").trim()
         };
       });
@@ -2276,6 +2278,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               ${q.options.map((opt, j) => `<div class="p-2 rounded border ${opt === q.dung ? 'bg-emerald-100 border-emerald-400 font-bold' : 'bg-white'}"><b>${labels[j]}.</b> ${opt}</div>`).join("")}
             </div>
+            ${q.loiGiai ? `<div class="mt-2 p-2 bg-amber-50 border border-amber-200 rounded text-[11px] text-slate-700"><b>Hướng dẫn giải:</b> ${q.loiGiai}</div>` : ""}
           </div>`;
       });
     }
@@ -3568,7 +3571,8 @@
 
     function replaceVertices(str) {
       if (!str) return str;
-      return String(str).replace(/(?<![A-Za-zÀ-ỹ\])([A-Z])(?![A-Za-zÀ-ỹ0-9_])/g, (m, ch) => {
+      return String(str).replace(/(?<![A-Za-zÀ-ỹ\\])([A-Z])(?![A-Za-zÀ-ỹ0-9_])/g, (m, ch) => {
+        if (!ch || typeof ch !== "string") return m;
         if (ch === "O" || ch === "S") return ch;
         return mapObj[ch] || ch;
       });
@@ -3592,18 +3596,65 @@
     document.getElementById("mauExamModal").classList.remove("hidden");
   }
 
+  function applySyncedItemsToBank(syncedItems) {
+    if (!Array.isArray(syncedItems) || syncedItems.length === 0) return 0;
+    const mapped = syncedItems
+      .filter(it => !it.nhomDe || String(it.nhomDe).trim() === "" || String(it.nhomDe).trim() === "Ôn theo bài")
+      .map(it => {
+        const chList = CURRICULUM_CHAPTERS[String(it.khoi)] || [];
+        const chIdx = (parseInt(it.chuongNum, 10) || 1) - 1;
+        const chFull = chList[chIdx] || it.chuong || `Chương ${it.chuongNum}`;
+        return {
+          ...it,
+          chuong: chFull,
+          nhomDe: "Ôn theo bài"
+        };
+      });
+    // Thay thế các bài trùng mã từ Sheet ngoài và giữ lại mẫu dự phòng cho các bài chưa có trên Sheet
+    const syncedPrefixes = new Set(mapped.map(x => String(x.maBai || "").split("_")[0]));
+    const keptFallback = PARAMETRIC_BANK.filter(x => !syncedPrefixes.has(String(x.maBai || "").split("_")[0]));
+    PARAMETRIC_BANK.length = 0;
+    PARAMETRIC_BANK.push(...mapped, ...keptFallback);
+    return mapped.length;
+  }
+
+  (function loadCachedSyncedBank() {
+    try {
+      const raw = localStorage.getItem("TOAN_SYNCED_BANK_V1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        applySyncedItemsToBank(parsed);
+      }
+    } catch (e) {}
+  })();
+
   async function capNhatTuNganHangLink(btnEl) {
     const origText = btnEl ? btnEl.innerText : "";
-    if (btnEl) { btnEl.innerText = "Đang đồng bộ..."; btnEl.disabled = true; }
+    if (btnEl) { btnEl.innerText = "Đang đọc Sheet 11 cột..."; btnEl.disabled = true; }
     try {
-      await taiLaiDuLieuAdmin();
-      mauSeedIndex = Math.floor(1 + Math.random() * 500);
-      capNhatThongKeKho();
-      if (btnEl) { btnEl.innerText = origText; btnEl.disabled = false; }
-      alert("Đã cập nhật & đồng bộ mới nhất từ ngân hàng dữ liệu (" + BANK_REFERENCE_LINK + ")!");
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminSyncBankFromSheet",
+          adminPass: adminPasswordSession,
+          bankSheetId: "1VX-XqTnqbhjIbKnp4kV_O_X6YizyO7vMC9QiIg535S4"
+        })
+      }).then(r => r.json());
+
+      if (res.status === "success" && Array.isArray(res.items) && res.items.length > 0) {
+        try { localStorage.setItem("TOAN_SYNCED_BANK_V1", JSON.stringify(res.items)); } catch (e) {}
+        const n = applySyncedItemsToBank(res.items);
+        mauSeedIndex = 1;
+        capNhatThongKeKho();
+        if (btnEl) { btnEl.innerText = origText; btnEl.disabled = false; }
+        alert(`Đã cập nhật thành công ${n} câu hỏi từ file Ngân hàng (định dạng 11 cột A..K)!`);
+      } else {
+        if (btnEl) { btnEl.innerText = origText; btnEl.disabled = false; }
+        alert(res.message || "Chưa đọc được câu hỏi nào từ file Ngân hàng. Kiểm tra lại Apps Script hoặc quyền chia sẻ file Sheet.");
+      }
     } catch (e) {
       if (btnEl) { btnEl.innerText = origText; btnEl.disabled = false; }
-      alert("Đã làm mới mẫu từ ngân hàng nội bộ (không thể truy cập trực tiếp liên kết ngoài từ trình duyệt).");
+      alert("Lỗi kết nối khi đồng bộ từ ngân hàng: " + (e && e.message ? e.message : ""));
     }
   }
 
@@ -3624,6 +3675,7 @@
       const cau = shuffledGeo.text;
       const hinhHtml = shuffledGeo.hinhHtml;
       const dung = applyGeometryVertexShuffle(qRng, renderTemplate(item.dapAnDung, vars), "").text;
+      const loiGiai = applyGeometryVertexShuffle(qRng, renderTemplate(item.loiGiai || "", vars), "").text;
       const loai = item.loai || "TracNghiem";
 
       if (loai === "DungSai") {
@@ -3636,9 +3688,9 @@
           pair2[1] || "Mệnh đề d)"
         ];
         const ansList = dung.split("|").map(s => s.trim().toUpperCase());
-        p2.push({ id: idx + 1, cau, hinhHtml, statements, ansList });
+        p2.push({ id: idx + 1, cau, hinhHtml, statements, ansList, loiGiai });
       } else if (loai === "TraLoiNgan") {
-        p3.push({ id: idx + 1, cau, hinhHtml, dung });
+        p3.push({ id: idx + 1, cau, hinhHtml, dung, loiGiai });
       } else {
         const rawOpts = [
           dung,
@@ -3648,7 +3700,7 @@
         ].filter(x => x !== "");
         const uniqueOpts = [...new Set(rawOpts)];
         const shuffled = uniqueOpts.sort(() => qRng() - 0.5);
-        p1.push({ id: idx + 1, cau, hinhHtml, dung, options: shuffled });
+        p1.push({ id: idx + 1, cau, hinhHtml, dung, options: shuffled, loiGiai });
       }
     });
 
