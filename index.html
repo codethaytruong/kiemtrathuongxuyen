@@ -19,14 +19,14 @@
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white p-6 rounded-2xl shadow-lg w-full max-w-sm">
       <h1 id="appTitle" class="text-xl font-bold text-center text-blue-700 mb-1 select-none">CỔNG KIỂM TRA & SỔ ĐIỂM TOÁN</h1>
-      <p class="text-xs text-center text-slate-500 mb-5">Đăng nhập bằng tài khoản giáo viên cấp</p>
+      <p class="text-xs text-center text-slate-500 mb-5">Đăng nhập bằng tài khoản được cấp</p>
       
       <label class="block text-xs font-semibold text-slate-600 mb-1">Tài khoản</label>
-      <input id="inpTaiKhoan" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ví dụ: trangpnh_11a9" class="w-full p-3 border rounded-xl mb-3">
+      <input id="inpTaiKhoan" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ví dụ: trangpnh_11a9 hoặc admin" class="w-full p-3 border rounded-xl mb-3">
       
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu <span class="font-normal text-slate-400">(Mặc định: 123456)</span></label>
+      <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu <span class="font-normal text-slate-400">(HS mặc định: 123456)</span></label>
       <div class="relative mb-4">
-        <input id="inpMatKhau" type="password" placeholder="Mật khẩu mặc định: 123456" class="w-full p-3 pr-14 border rounded-xl">
+        <input id="inpMatKhau" type="password" placeholder="Nhập mật khẩu..." class="w-full p-3 pr-14 border rounded-xl">
         <button type="button" onclick="togglePassVisibility('inpMatKhau', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-blue-600 font-semibold">Hiện</button>
       </div>
 
@@ -48,42 +48,76 @@
     </div>
   </div>
 
-  <!-- MODAL ADMIN CHON QUY TAC TINH DIEM CHO TUNG COT TX -->
-  <div id="adminRuleModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white p-5 rounded-2xl w-full max-w-sm shadow-xl">
-      <h3 class="font-bold text-slate-800 mb-1">Cấu hình quy tắc tính điểm TX</h3>
-      <p class="text-xs text-slate-500 mb-3">Chọn cách tổng hợp khi cột có nhiều bài con (làm bài gỡ điểm):</p>
-      
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn cột điểm Thường xuyên</label>
-      <select id="selCotDiem" class="w-full p-2.5 border rounded-xl text-sm mb-2.5 bg-white">
-        <option value="TX1_HK1">TX1 - Học kỳ 1</option>
-        <option value="TX2_HK1">TX2 - Học kỳ 1</option>
-        <option value="TX3_HK1">TX3 - Học kỳ 1</option>
-        <option value="TX4_HK1">TX4 - Học kỳ 1</option>
-        <option value="TX1_HK2">TX1 - Học kỳ 2</option>
-        <option value="TX2_HK2">TX2 - Học kỳ 2</option>
-        <option value="TX3_HK2">TX3 - Học kỳ 2</option>
-        <option value="TX4_HK2">TX4 - Học kỳ 2</option>
-        <option value="TX5_HK2">TX5 - Học kỳ 2</option>
-      </select>
+  <!-- MAN HINH ADMIN: BANG DIEU KHIEN GIAO VIEN -->
+  <div id="adminScreen" class="hidden min-h-screen p-4 max-w-2xl mx-auto pb-12">
+    <div class="bg-slate-900 text-white p-5 rounded-2xl shadow mb-4 flex justify-between items-center">
+      <div>
+        <span class="text-[10px] uppercase tracking-wider bg-amber-400 text-slate-900 font-extrabold px-2 py-0.5 rounded">Quản trị Giáo viên</span>
+        <h2 class="font-bold text-lg mt-1">BẢNG ĐIỀU KHIỂN HỆ THỐNG</h2>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="taiLaiDuLieuAdmin()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-xl font-semibold">Làm mới</button>
+        <button onclick="location.reload()" class="text-xs bg-red-600 hover:bg-red-700 px-3 py-2 rounded-xl font-semibold">Thoát</button>
+      </div>
+    </div>
 
-      <label class="block text-xs font-semibold text-slate-600 mb-1">Quy tắc tổng hợp điểm</label>
-      <select id="selCachTinh" class="w-full p-2.5 border rounded-xl text-sm mb-2.5 bg-white">
-        <option value="CaoNhat">Lấy điểm cao nhất (Max)</option>
-        <option value="TrungBinh05">Trung bình cộng làm tròn 0.5</option>
-      </select>
+    <!-- TAB DIEU HUONG ADMIN -->
+    <div class="grid grid-cols-3 gap-2 bg-slate-200 p-1 rounded-xl mb-4">
+      <button id="admTabBtn1" onclick="chonTabAdmin(1)" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">1. Kỳ thi & Quy tắc</button>
+      <button id="admTabBtn2" onclick="chonTabAdmin(2)" class="py-2 text-xs font-bold rounded-lg text-slate-600">2. Giám sát & Điểm</button>
+      <button id="admTabBtn3" onclick="chonTabAdmin(3)" class="py-2 text-xs font-bold rounded-lg text-slate-600">3. Mở khóa & Reset MK</button>
+    </div>
 
-      <input id="inpAdminPass" type="password" placeholder="Mã giáo viên (gv2026)" class="w-full p-2.5 border rounded-xl text-sm mb-2">
-      <p id="ruleMsg" class="text-xs text-center mb-3 font-medium"></p>
+    <!-- ADMIN TAB 1: BAT/TAT KY THI & QUY TAC TINH DIEM -->
+    <div id="admPanel1" class="space-y-4">
+      <!-- Bật / tắt kỳ thi -->
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <h3 class="font-bold text-slate-800 text-sm mb-1">Điều khiển Kỳ thi Thường xuyên</h3>
+        <p class="text-xs text-slate-500 mb-3">Bấm nút để mở bài kiểm tra cho học sinh làm hoặc khóa bài khi hết giờ.</p>
+        <div id="adminExamList" class="space-y-2.5"></div>
+      </div>
 
-      <div class="flex justify-end gap-2">
-        <button onclick="document.getElementById('adminRuleModal').classList.add('hidden')" class="px-4 py-2 text-xs bg-slate-200 rounded-xl font-semibold">Đóng</button>
-        <button onclick="luuQuyTacAdmin()" id="btnSaveRule" class="px-4 py-2 text-xs bg-blue-600 text-white font-bold rounded-xl">Lưu quy tắc</button>
+      <!-- Quy tắc tính điểm từng cột TX -->
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <h3 class="font-bold text-slate-800 text-sm mb-1">Quy tắc tổng hợp cột điểm TX (Bài con gỡ điểm)</h3>
+        <p class="text-xs text-slate-500 mb-3">Chọn <b>Cao nhất</b> hoặc <b>TB làm tròn 0.5</b> cho từng cột điểm:</p>
+        <div id="adminRulesList" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 2: GIAM SAT DIEM & CANH BAO GIAN LAN -->
+    <div id="admPanel2" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-slate-800 text-sm">Kết quả nộp bài mới nhất</h3>
+          <select id="admFilterClassScore" onchange="renderAdminScores()" class="text-xs border rounded-lg p-1.5 bg-slate-50 font-semibold"></select>
+        </div>
+        <div id="adminScoreTable" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 3: MO KHOA LUOT THI & RESET MAT KHAU -->
+    <div id="admPanel3" class="hidden space-y-4">
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <h3 class="font-bold text-slate-800 text-sm mb-1">Mở khóa lượt thi hàng loạt</h3>
+        <p class="text-xs text-slate-500 mb-3">Đưa trạng thái học sinh về <b>SanSang</b> nếu em nào bị kẹt trạng thái <i>DangThi</i>.</p>
+        <div class="flex gap-2">
+          <select id="admResetClassSel" class="flex-1 p-2.5 border rounded-xl text-xs font-semibold bg-slate-50"></select>
+          <button onclick="adminResetLop()" class="bg-emerald-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs">Mở khóa cả lớp</button>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="font-bold text-slate-800 text-sm">Danh sách tài khoản học sinh</h3>
+          <input id="admSearchStudent" type="text" oninput="renderAdminStudents()" placeholder="Tìm tên hoặc tài khoản..." class="text-xs border rounded-lg p-1.5 w-44">
+        </div>
+        <div id="adminStudentList" class="space-y-2 text-xs max-h-96 overflow-y-auto"></div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DOI MAT KHAU -->
+  <!-- MODAL DOI MAT KHAU HOC SINH -->
   <div id="changePassModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white p-5 rounded-2xl w-full max-w-sm shadow-xl">
       <h3 class="font-bold text-slate-800 mb-1">Đổi mật khẩu cá nhân</h3>
@@ -117,9 +151,8 @@
     </div>
   </div>
 
-  <!-- MAN HINH 2: DASHBOARD & SO DIEM -->
+  <!-- MAN HINH 2: DASHBOARD & SO DIEM HOC SINH -->
   <div id="dashScreen" class="hidden min-h-screen p-4 max-w-md mx-auto pb-10">
-    <!-- HEADER THONG TIN -->
     <div class="bg-blue-700 text-white p-5 rounded-2xl shadow mb-4 flex justify-between items-start">
       <div>
         <h2 id="txtHoTen" class="font-bold text-lg">---</h2>
@@ -131,38 +164,31 @@
       </div>
     </div>
 
-    <!-- CANH BAO DOI MAT KHAU MAC DINH -->
     <div id="defaultPassBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-800 p-3 rounded-xl text-xs mb-4 flex justify-between items-center">
       <span>Em đang dùng mật khẩu mặc định (<b>123456</b>). Nên đổi mật khẩu riêng!</span>
       <button onclick="moDoiMatKhau()" class="ml-2 underline font-bold whitespace-nowrap">Đổi ngay</button>
     </div>
 
-    <!-- THE KY THI THUONG XUYEN DANG MO -->
     <div id="examCard" class="bg-white p-5 rounded-2xl shadow mb-4 border-l-4 border-emerald-500">
       <h3 class="font-bold text-slate-700 text-sm mb-1">KIỂM TRA THƯỜNG XUYÊN TRÊN LỚP</h3>
       <p id="txtTenKyThi" class="text-emerald-700 font-semibold text-sm mb-3">Đang kiểm tra...</p>
       <button id="btnStartExam" onclick="batDauThi()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">BẮT ĐẦU LÀM BÀI (FULL MÀN HÌNH)</button>
     </div>
 
-    <!-- SO DIEM TOAN CA NAM (HK1, HK2 & CA NAM) -->
     <div class="bg-white p-5 rounded-2xl shadow">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="scoreBoardTitle" class="font-bold text-slate-700 text-sm select-none">SỔ ĐIỂM TOÁN & TÍNH ĐIỂM TB</h3>
+        <h3 class="font-bold text-slate-700 text-sm">SỔ ĐIỂM TOÁN & TÍNH ĐIỂM TB</h3>
         <span id="txtTBCaNam" class="text-xs font-bold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-lg">TB Cả năm: --</span>
       </div>
 
-      <!-- TAB CHUYEN HOC KY -->
       <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-4">
         <button id="tabBtnHK1" onclick="chonHocKy(1)" class="py-2 text-xs font-bold rounded-lg bg-white text-blue-700 shadow-sm">HỌC KỲ 1</button>
         <button id="tabBtnHK2" onclick="chonHocKy(2)" class="py-2 text-xs font-bold rounded-lg text-slate-500">HỌC KỲ 2</button>
       </div>
 
-      <!-- NOI DUNG HOC KY 1 (4 TX + GK1 x2 + CK1 x3) -->
       <div id="panelHK1" class="space-y-3">
         <div>
-          <div class="flex justify-between items-center mb-1.5">
-            <p class="text-xs font-bold text-slate-500">1. Điểm Thường xuyên HK1 (Bấm ô để xem bài con)</p>
-          </div>
+          <p class="text-xs font-bold text-slate-500 mb-1.5">1. Điểm Thường xuyên HK1 (Bấm ô để xem bài con)</p>
           <div id="gridTX_HK1" class="grid grid-cols-4 gap-2"></div>
         </div>
         <div>
@@ -184,7 +210,6 @@
         </div>
       </div>
 
-      <!-- NOI DUNG HOC KY 2 (5 TX + GK2 x2 + CK2 x3) -->
       <div id="panelHK2" class="hidden space-y-3">
         <div>
           <p class="text-xs font-bold text-slate-500 mb-1.5">1. Điểm Thường xuyên HK2 (Bấm ô để xem bài con)</p>
@@ -209,7 +234,6 @@
         </div>
       </div>
 
-      <!-- NUT LUU DIEM GK/CK -->
       <button onclick="luuDiemTruong()" id="btnSaveSchool" class="mt-4 w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-3 rounded-xl shadow">LƯU ĐIỂM GIỮA KỲ / CUỐI KỲ</button>
       <p id="saveSchoolMsg" class="text-xs text-center mt-2 font-medium"></p>
     </div>
@@ -228,6 +252,9 @@
 <script>
   const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfNpRgsQa0Gom20O5kk1ouknjfixWnTmoMUtktwHca44KBdlTyaiL8tTLJQU69YtIh/exec";
   let SCRIPT_URL = localStorage.getItem("TOAN_SCRIPT_URL") || DEFAULT_SCRIPT_URL;
+  let adminPasswordSession = "";
+  let adminDataCache = null;
+
   let currentUser = null, currentExam = null, rawDeGoc = [], questions = [], viPham = 0, isTesting = false, timerInterval;
   let allLichSuDiem = [];
   let scoreRules = {};
@@ -253,6 +280,186 @@
     }
   }
 
+  let tapCount = 0, tapTimer = null;
+  document.getElementById("appTitle").addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      moCaiDat();
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+    }
+  });
+
+  function moCaiDat() {
+    document.getElementById("inpScriptUrl").value = SCRIPT_URL;
+    document.getElementById("configModal").classList.remove("hidden");
+  }
+  function dongCaiDat() {
+    document.getElementById("configModal").classList.add("hidden");
+  }
+  function luuCaiDat() {
+    SCRIPT_URL = document.getElementById("inpScriptUrl").value.trim() || DEFAULT_SCRIPT_URL;
+    localStorage.setItem("TOAN_SCRIPT_URL", SCRIPT_URL);
+    dongCaiDat();
+    alert("Đã lưu cấu hình kết nối!");
+  }
+
+  // --- QUAN TRI ADMIN ---
+  function chonTabAdmin(idx) {
+    [1, 2, 3].forEach(i => {
+      const btn = document.getElementById(`admTabBtn${i}`);
+      const pnl = document.getElementById(`admPanel${i}`);
+      if (i === idx) {
+        btn.className = "py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm";
+        pnl.classList.remove("hidden");
+      } else {
+        btn.className = "py-2 text-xs font-bold rounded-lg text-slate-600";
+        pnl.classList.add("hidden");
+      }
+    });
+  }
+
+  function renderAdminScreen(data) {
+    adminDataCache = data;
+    document.getElementById("loginScreen").classList.add("hidden");
+    document.getElementById("adminScreen").classList.remove("hidden");
+
+    // 1. Danh sach ky thi
+    const examListEl = document.getElementById("adminExamList");
+    examListEl.innerHTML = (data.exams || []).map(ex => {
+      const isOpen = ex.trangThai === "DangMo";
+      return `
+        <div class="flex justify-between items-center p-3 rounded-xl border ${isOpen ? 'bg-emerald-50 border-emerald-300' : 'bg-slate-50'}">
+          <div>
+            <p class="font-bold text-xs text-slate-800">${ex.maKyThi} - ${ex.tenKyThi}</p>
+            <p class="text-[11px] text-slate-500">Thời gian: ${ex.thoiGian} phút | Trạng thái: <b class="${isOpen ? 'text-emerald-700' : 'text-slate-500'}">${ex.trangThai}</b></p>
+          </div>
+          <button onclick="adminToggleExam('${ex.maKyThi}', '${isOpen ? 'DaKhoa' : 'DangMo'}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white ${isOpen ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}">
+            ${isOpen ? 'Khóa bài' : 'Mở thi'}
+          </button>
+        </div>`;
+    }).join("") || "<p class='text-xs text-slate-400'>Chưa có kỳ thi nào trong CauHinhKyThi.</p>";
+
+    // 2. Quy tac tinh diem
+    const cols = ["TX1_HK1", "TX2_HK1", "TX3_HK1", "TX4_HK1", "TX1_HK2", "TX2_HK2", "TX3_HK2", "TX4_HK2", "TX5_HK2"];
+    const rulesEl = document.getElementById("adminRulesList");
+    rulesEl.innerHTML = cols.map(c => {
+      const cur = (data.quyTac && data.quyTac[c]) ? data.quyTac[c] : "CaoNhat";
+      return `
+        <div class="flex justify-between items-center p-2.5 bg-slate-50 border rounded-xl">
+          <span class="font-bold text-xs text-slate-700">${c}</span>
+          <select onchange="adminChangeRule('${c}', this.value)" class="text-xs border rounded-lg p-1.5 bg-white font-semibold text-blue-700">
+            <option value="CaoNhat" ${cur === 'CaoNhat' ? 'selected' : ''}>Lấy điểm cao nhất</option>
+            <option value="TrungBinh05" ${cur === 'TrungBinh05' ? 'selected' : ''}>TB làm tròn 0.5</option>
+          </select>
+        </div>`;
+    }).join("");
+
+    // 3. Bo loc lop
+    const classes = data.classes || [];
+    const classOpts = `<option value="all">Tất cả các lớp (${classes.length})</option>` + classes.map(c => `<option value="${c}">Lớp ${c}</option>`).join("");
+    document.getElementById("admFilterClassScore").innerHTML = classOpts;
+    document.getElementById("admResetClassSel").innerHTML = classOpts;
+
+    renderAdminScores();
+    renderAdminStudents();
+  }
+
+  function renderAdminScores() {
+    if (!adminDataCache) return;
+    const filterLop = document.getElementById("admFilterClassScore").value;
+    const list = (adminDataCache.recentScores || []).filter(s => filterLop === "all" || s.lop === filterLop);
+    const el = document.getElementById("adminScoreTable");
+    if (list.length === 0) {
+      el.innerHTML = "<p class='text-slate-400 text-center py-4'>Chưa có dữ liệu nộp bài.</p>";
+      return;
+    }
+    el.innerHTML = list.map(s => `
+      <div class="flex justify-between items-center p-2.5 rounded-xl border ${s.soLanThoat >= 2 ? 'bg-red-50 border-red-300' : 'bg-slate-50'}">
+        <div>
+          <p class="font-bold text-slate-800">${s.hoTen} <span class="text-slate-400 font-normal">(${s.lop})</span></p>
+          <p class="text-[11px] text-slate-500">${s.maKyThi} • ${s.thoiGian} ${s.soLanThoat > 0 ? `• <b class="text-red-600">Thoát ${s.soLanThoat} lần</b>` : ''}</p>
+        </div>
+        <span class="text-sm font-extrabold text-blue-700">${Number(s.diem).toFixed(2)} đ</span>
+      </div>`).join("");
+  }
+
+  function renderAdminStudents() {
+    if (!adminDataCache) return;
+    const kw = document.getElementById("admSearchStudent").value.trim().toLowerCase();
+    const list = (adminDataCache.students || []).filter(st =>
+      !kw || st.hoTen.toLowerCase().includes(kw) || st.taiKhoan.toLowerCase().includes(kw) || st.lop.toLowerCase().includes(kw)
+    );
+    const el = document.getElementById("adminStudentList");
+    el.innerHTML = list.map(st => `
+      <div class="flex justify-between items-center p-2.5 bg-slate-50 border rounded-xl">
+        <div>
+          <p class="font-bold text-slate-800">${st.hoTen} <span class="text-slate-400 font-normal">(${st.lop})</span></p>
+          <p class="text-[11px] text-slate-500">TK: <b>${st.taiKhoan}</b> • Trạng thái: <span class="${st.trangThaiThi === 'DangThi' ? 'text-red-600 font-bold' : 'text-emerald-700'}">${st.trangThaiThi}</span></p>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="adminResetOneUser('${st.taiKhoan}')" class="px-2 py-1 bg-emerald-100 text-emerald-800 font-bold rounded-lg">Mở thi</button>
+          <button onclick="adminResetPassUser('${st.taiKhoan}')" class="px-2 py-1 bg-amber-100 text-amber-800 font-bold rounded-lg">Reset MK</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function taiLaiDuLieuAdmin() {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminGetData", adminPass: adminPasswordSession })
+    }).then(r => r.json());
+    if (res.status === "success") renderAdminScreen(res);
+  }
+
+  async function adminToggleExam(maKyThi, trangThai) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminToggleExam", adminPass: adminPasswordSession, maKyThi, trangThai })
+    }).then(r => r.json());
+    alert(res.message);
+    taiLaiDuLieuAdmin();
+  }
+
+  async function adminChangeRule(cotDiem, cachTinh) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "saveRule", adminPass: adminPasswordSession, cotDiem, cachTinh })
+    }).then(r => r.json());
+    if (res.status !== "success") alert(res.message);
+  }
+
+  async function adminResetLop() {
+    const lop = document.getElementById("admResetClassSel").value;
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminResetStudents", adminPass: adminPasswordSession, lop })
+    }).then(r => r.json());
+    alert(res.message);
+    taiLaiDuLieuAdmin();
+  }
+
+  async function adminResetOneUser(taiKhoan) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminResetStudents", adminPass: adminPasswordSession, taiKhoan })
+    }).then(r => r.json());
+    alert(res.message);
+    taiLaiDuLieuAdmin();
+  }
+
+  async function adminResetPassUser(taiKhoan) {
+    if (!confirm(`Đặt lại mật khẩu mặc định 123456 cho tài khoản ${taiKhoan}?`)) return;
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminResetPassword", adminPass: adminPasswordSession, taiKhoan })
+    }).then(r => r.json());
+    alert(res.message);
+  }
+
+  // --- HOC SINH ---
   function chonHocKy(hk) {
     const btn1 = document.getElementById("tabBtnHK1");
     const btn2 = document.getElementById("tabBtnHK2");
@@ -269,79 +476,6 @@
       p2.classList.remove("hidden");
       p1.classList.add("hidden");
     }
-  }
-
-  // Cham 5 lan vao tieu de dang nhap -> mo cai dat URL
-  let tapCount = 0, tapTimer = null;
-  document.getElementById("appTitle").addEventListener("click", () => {
-    tapCount++;
-    clearTimeout(tapTimer);
-    if (tapCount >= 5) {
-      tapCount = 0;
-      moCaiDat();
-    } else {
-      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
-    }
-  });
-
-  // Cham 5 lan vao tieu de "SO DIEM TOAN & TINH DIEM TB" -> mo cau hinh quy tac Cao nhat / Trung binh 0.5
-  let ruleTap = 0, ruleTimer = null;
-  document.getElementById("scoreBoardTitle").addEventListener("click", () => {
-    ruleTap++;
-    clearTimeout(ruleTimer);
-    if (ruleTap >= 5) {
-      ruleTap = 0;
-      document.getElementById("ruleMsg").innerText = "";
-      document.getElementById("adminRuleModal").classList.remove("hidden");
-    } else {
-      ruleTimer = setTimeout(() => { ruleTap = 0; }, 1500);
-    }
-  });
-
-  async function luuQuyTacAdmin() {
-    const cotDiem = document.getElementById("selCotDiem").value;
-    const cachTinh = document.getElementById("selCachTinh").value;
-    const adminPass = document.getElementById("inpAdminPass").value.trim();
-    const msg = document.getElementById("ruleMsg");
-    const btn = document.getElementById("btnSaveRule");
-
-    btn.innerText = "Đang lưu..."; btn.disabled = true;
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "saveRule", cotDiem, cachTinh, adminPass })
-      }).then(r => r.json());
-
-      btn.innerText = "Lưu quy tắc"; btn.disabled = false;
-      if (res.status === "success") {
-        scoreRules[cotDiem] = cachTinh;
-        phanBoDiemTX(allLichSuDiem);
-        tinhToanBoDiem();
-        msg.className = "text-xs text-center mb-3 font-medium text-emerald-600";
-        msg.innerText = res.message;
-      } else {
-        msg.className = "text-xs text-center mb-3 font-medium text-red-600";
-        msg.innerText = res.message;
-      }
-    } catch (e) {
-      btn.innerText = "Lưu quy tắc"; btn.disabled = false;
-      msg.className = "text-xs text-center mb-3 font-medium text-red-600";
-      msg.innerText = "Lỗi kết nối máy chủ!";
-    }
-  }
-
-  function moCaiDat() {
-    document.getElementById("inpScriptUrl").value = SCRIPT_URL;
-    document.getElementById("configModal").classList.remove("hidden");
-  }
-  function dongCaiDat() {
-    document.getElementById("configModal").classList.add("hidden");
-  }
-  function luuCaiDat() {
-    SCRIPT_URL = document.getElementById("inpScriptUrl").value.trim() || DEFAULT_SCRIPT_URL;
-    localStorage.setItem("TOAN_SCRIPT_URL", SCRIPT_URL);
-    dongCaiDat();
-    alert("Đã lưu cấu hình kết nối!");
   }
 
   function moDoiMatKhau() {
@@ -407,7 +541,6 @@
     }
   }
 
-  // Tong hop danh sach bai con theo quy tac: CaoNhat hoac TrungBinh05 (lam tron 0.5)
   function tongHopCotTX(colKey, items) {
     if (!items || items.length === 0) return null;
     const scores = items.map(x => Number(x.diem)).filter(n => !isNaN(n));
@@ -416,7 +549,7 @@
     const rule = scoreRules[colKey] || "CaoNhat";
     if (rule === "TrungBinh05") {
       const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-      return Math.round(avg * 2) / 2; // Lam tron den 0.5 (VD: 7.25 -> 7.5; 7.2 -> 7.0)
+      return Math.round(avg * 2) / 2;
     }
     return Math.max(...scores);
   }
@@ -446,7 +579,6 @@
     document.getElementById("subScoresModal").classList.remove("hidden");
   }
 
-  // Gom nhom tat ca bai con (VD: TX1_HK1, TX1_HK1_B1, TX1_HK1_B2 -> nhom vao TX1_HK1)
   function phanBoDiemTX(lichSuDiem) {
     subItemsMap = {
       "TX1_HK1": [], "TX2_HK1": [], "TX3_HK1": [], "TX4_HK1": [],
@@ -666,6 +798,14 @@
         return;
       }
 
+      // Neu la tai khoan ADMIN
+      if (res.role === "admin") {
+        adminPasswordSession = matKhau;
+        renderAdminScreen(res);
+        return;
+      }
+
+      // Neu la HOC SINH
       currentUser = res.user;
       currentExam = res.kyThi;
       rawDeGoc = res.deGoc || [];
@@ -720,7 +860,6 @@
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
 
     isTesting = true;
-    // Ket hop taiKhoan + maKyThi lam seed de moi bai con go diem cung co so lieu moi khac nhau
     questions = taoDeTuSheet(`${currentUser.taiKhoan}_${currentExam.maKyThi}`, rawDeGoc);
     document.getElementById("dashScreen").classList.add("hidden");
     document.getElementById("examScreen").classList.remove("hidden");
