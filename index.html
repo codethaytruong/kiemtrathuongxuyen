@@ -10,6 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <style>
     body { user-select: none; -webkit-user-select: none; }
+    input { user-select: text; -webkit-user-select: text; }
   </style>
 </head>
 <body class="bg-slate-100 font-sans text-slate-800">
@@ -19,8 +20,16 @@
     <div class="bg-white p-6 rounded-2xl shadow-lg w-full max-w-sm">
       <h1 id="appTitle" class="text-xl font-bold text-center text-blue-700 mb-1 select-none">CỔNG KIỂM TRA & SỔ ĐIỂM TOÁN</h1>
       <p class="text-xs text-center text-slate-500 mb-5">Đăng nhập bằng tài khoản giáo viên cấp</p>
-      <input id="inpMaHS" type="text" placeholder="Mã học sinh (VD: 11A9_01)" class="w-full p-3 border rounded-xl mb-3 uppercase">
-      <input id="inpMatKhau" type="password" placeholder="Mật khẩu" class="w-full p-3 border rounded-xl mb-4">
+      
+      <label class="block text-xs font-semibold text-slate-600 mb-1">Tài khoản</label>
+      <input id="inpTaiKhoan" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ví dụ: phuongnm_11a9" class="w-full p-3 border rounded-xl mb-3">
+      
+      <label class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu <span class="font-normal text-slate-400">(Mặc định: 123456)</span></label>
+      <div class="relative mb-4">
+        <input id="inpMatKhau" type="password" placeholder="Mật khẩu mặc định: 123456" class="w-full p-3 pr-14 border rounded-xl">
+        <button type="button" onclick="togglePassVisibility('inpMatKhau', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-blue-600 font-semibold">Hiện</button>
+      </div>
+
       <button onclick="dangNhap()" id="btnLogin" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700">ĐĂNG NHẬP</button>
       <p id="loginMsg" class="text-red-600 text-sm text-center mt-3"></p>
     </div>
@@ -39,14 +48,41 @@
     </div>
   </div>
 
+  <!-- MODAL DOI MAT KHAU -->
+  <div id="changePassModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white p-5 rounded-2xl w-full max-w-sm shadow-xl">
+      <h3 class="font-bold text-slate-800 mb-1">Đổi mật khẩu cá nhân</h3>
+      <p class="text-xs text-slate-500 mb-3">Đặt mật khẩu riêng để bảo mật bài làm và điểm số của em.</p>
+      
+      <input id="inpOldPass" type="password" placeholder="Mật khẩu hiện tại (VD: 123456)" class="w-full p-2.5 border rounded-xl text-sm mb-2.5">
+      <input id="inpNewPass" type="password" placeholder="Mật khẩu mới (tối thiểu 4 ký tự)" class="w-full p-2.5 border rounded-xl text-sm mb-2.5">
+      <input id="inpConfirmPass" type="password" placeholder="Nhập lại mật khẩu mới" class="w-full p-2.5 border rounded-xl text-sm mb-3">
+      <p id="changePassMsg" class="text-xs text-center mb-3 font-medium"></p>
+
+      <div class="flex justify-end gap-2">
+        <button onclick="dongDoiMatKhau()" class="px-4 py-2 text-xs bg-slate-200 rounded-xl font-semibold">Hủy</button>
+        <button onclick="luuMatKhauMoi()" id="btnSavePass" class="px-4 py-2 text-xs bg-blue-600 text-white font-bold rounded-xl">Cập nhật mật khẩu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MAN HINH 2: DASHBOARD & SO DIEM -->
   <div id="dashScreen" class="hidden min-h-screen p-4 max-w-md mx-auto">
-    <div class="bg-blue-700 text-white p-5 rounded-2xl shadow mb-4 flex justify-between items-center">
+    <div class="bg-blue-700 text-white p-5 rounded-2xl shadow mb-4 flex justify-between items-start">
       <div>
         <h2 id="txtHoTen" class="font-bold text-lg">---</h2>
-        <p id="txtLop" class="text-blue-200 text-sm">Lớp: ---</p>
+        <p id="txtLop" class="text-blue-200 text-xs mt-0.5">Lớp: ---</p>
       </div>
-      <button onclick="location.reload()" class="text-xs bg-blue-800 px-3 py-1.5 rounded-lg">Thoát</button>
+      <div class="flex flex-col gap-1.5 items-end">
+        <button onclick="location.reload()" class="text-xs bg-blue-900/70 hover:bg-blue-900 px-3 py-1 rounded-lg">Thoát</button>
+        <button onclick="moDoiMatKhau()" class="text-xs bg-amber-400 text-slate-900 font-bold px-3 py-1 rounded-lg shadow-sm">Đổi mật khẩu</button>
+      </div>
+    </div>
+
+    <!-- CANH BAO DOI MAT KHAU MAC DINH -->
+    <div id="defaultPassBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-800 p-3 rounded-xl text-xs mb-4 flex justify-between items-center">
+      <span>Em đang dùng mật khẩu mặc định (<b>123456</b>). Nên đổi mật khẩu riêng!</span>
+      <button onclick="moDoiMatKhau()" class="ml-2 underline font-bold whitespace-nowrap">Đổi ngay</button>
     </div>
 
     <!-- THE KY THI DANG MO -->
@@ -74,12 +110,29 @@
   </div>
 
 <script>
-  // Ban co the dan co dinh link Web App vao trong dau ngoac kep duoi day neu muon:
   const DEFAULT_SCRIPT_URL = "";
   let SCRIPT_URL = localStorage.getItem("TOAN_SCRIPT_URL") || DEFAULT_SCRIPT_URL;
   let currentUser = null, currentExam = null, questions = [], viPham = 0, isTesting = false, timerInterval;
 
-  // Co che mo an cai dat: cham 5 lan lien tiep vao tieu de "CONG KIEM TRA & SO DIEM TOAN"
+  // Tu dong chuyen chu thuong ngay khi go vao o Tai khoan
+  document.getElementById("inpTaiKhoan").addEventListener("input", function() {
+    const start = this.selectionStart;
+    const end = this.selectionEnd;
+    this.value = this.value.toLowerCase();
+    this.setSelectionRange(start, end);
+  });
+
+  function togglePassVisibility(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (inp.type === "password") {
+      inp.type = "text";
+      btn.innerText = "Ẩn";
+    } else {
+      inp.type = "password";
+      btn.innerText = "Hiện";
+    }
+  }
+
   let tapCount = 0, tapTimer = null;
   document.getElementById("appTitle").addEventListener("click", () => {
     tapCount++;
@@ -106,6 +159,69 @@
     alert("Đã lưu cấu hình kết nối!");
   }
 
+  function moDoiMatKhau() {
+    document.getElementById("inpOldPass").value = "";
+    document.getElementById("inpNewPass").value = "";
+    document.getElementById("inpConfirmPass").value = "";
+    document.getElementById("changePassMsg").innerText = "";
+    document.getElementById("changePassModal").classList.remove("hidden");
+  }
+  function dongDoiMatKhau() {
+    document.getElementById("changePassModal").classList.add("hidden");
+  }
+
+  async function luuMatKhauMoi() {
+    const oldPass = document.getElementById("inpOldPass").value.trim();
+    const newPass = document.getElementById("inpNewPass").value.trim();
+    const confirmPass = document.getElementById("inpConfirmPass").value.trim();
+    const msg = document.getElementById("changePassMsg");
+    const btn = document.getElementById("btnSavePass");
+
+    if (!oldPass || !newPass) {
+      msg.className = "text-xs text-center mb-3 font-medium text-red-600";
+      msg.innerText = "Vui lòng nhập đầy đủ thông tin!";
+      return;
+    }
+    if (newPass.length < 4) {
+      msg.className = "text-xs text-center mb-3 font-medium text-red-600";
+      msg.innerText = "Mật khẩu mới phải từ 4 ký tự trở lên!";
+      return;
+    }
+    if (newPass !== confirmPass) {
+      msg.className = "text-xs text-center mb-3 font-medium text-red-600";
+      msg.innerText = "Mật khẩu nhập lại không khớp!";
+      return;
+    }
+
+    btn.innerText = "Đang lưu..."; btn.disabled = true;
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "changePassword",
+          taiKhoan: currentUser.taiKhoan,
+          oldPass: oldPass,
+          newPass: newPass
+        })
+      }).then(r => r.json());
+
+      btn.innerText = "Cập nhật mật khẩu"; btn.disabled = false;
+      if (res.status === "success") {
+        msg.className = "text-xs text-center mb-3 font-medium text-emerald-600";
+        msg.innerText = res.message;
+        document.getElementById("defaultPassBanner").classList.add("hidden");
+        setTimeout(() => { dongDoiMatKhau(); }, 1000);
+      } else {
+        msg.className = "text-xs text-center mb-3 font-medium text-red-600";
+        msg.innerText = res.message;
+      }
+    } catch (e) {
+      btn.innerText = "Cập nhật mật khẩu"; btn.disabled = false;
+      msg.className = "text-xs text-center mb-3 font-medium text-red-600";
+      msg.innerText = "Lỗi kết nối máy chủ!";
+    }
+  }
+
   function seedRandom(seedStr) {
     let h = 2166136261 >>> 0;
     for (let i = 0; i < seedStr.length; i++) {
@@ -118,8 +234,8 @@
     };
   }
 
-  function taoDeDoiSo(maHS) {
-    const rng = seedRandom(maHS);
+  function taoDeDoiSo(taiKhoan) {
+    const rng = seedRandom(taiKhoan);
     const randInt = (min, max) => Math.floor(rng() * (max - min + 1)) + min;
 
     let a1 = randInt(2, 6), b1 = randInt(1, 5);
@@ -153,7 +269,7 @@
       document.getElementById("loginMsg").innerText = "Hệ thống chưa được kích hoạt dữ liệu.";
       return;
     }
-    const maHS = document.getElementById("inpMaHS").value.trim().toUpperCase();
+    const taiKhoan = document.getElementById("inpTaiKhoan").value.trim().toLowerCase();
     const matKhau = document.getElementById("inpMatKhau").value.trim();
     const btn = document.getElementById("btnLogin");
     btn.innerText = "Đang xác thực..."; btn.disabled = true;
@@ -161,7 +277,7 @@
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "login", maHS, matKhau })
+        body: JSON.stringify({ action: "login", taiKhoan, matKhau })
       }).then(r => r.json());
 
       btn.innerText = "ĐĂNG NHẬP"; btn.disabled = false;
@@ -175,7 +291,11 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("dashScreen").classList.remove("hidden");
       document.getElementById("txtHoTen").innerText = currentUser.hoTen;
-      document.getElementById("txtLop").innerText = `Lớp: ${currentUser.lop} | Mã: ${currentUser.maHS}`;
+      document.getElementById("txtLop").innerText = `Lớp: ${currentUser.lop} | TK: ${currentUser.taiKhoan}`;
+
+      if (currentUser.isDefaultPass) {
+        document.getElementById("defaultPassBanner").classList.remove("hidden");
+      }
 
       if (currentExam && currentUser.trangThaiThi === "SanSang") {
         document.getElementById("txtTenKyThi").innerText = `${currentExam.tenKyThi} (${currentExam.thoiGian} phút)`;
@@ -199,7 +319,7 @@
   async function batDauThi() {
     const res = await fetch(SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ action: "startExam", maHS: currentUser.maHS })
+      body: JSON.stringify({ action: "startExam", taiKhoan: currentUser.taiKhoan })
     }).then(r => r.json());
 
     if (res.status !== "success") { alert(res.message); return; }
@@ -207,7 +327,7 @@
     try { await document.documentElement.requestFullscreen(); } catch (e) {}
 
     isTesting = true;
-    questions = taoDeDoiSo(currentUser.maHS);
+    questions = taoDeDoiSo(currentUser.taiKhoan);
     document.getElementById("dashScreen").classList.add("hidden");
     document.getElementById("examScreen").classList.remove("hidden");
 
@@ -275,7 +395,7 @@
       body: JSON.stringify({
         action: "submitExam",
         maKyThi: currentExam.maKyThi,
-        maHS: currentUser.maHS,
+        taiKhoan: currentUser.taiKhoan,
         hoTen: currentUser.hoTen,
         lop: currentUser.lop,
         diemSo: diemSo,
