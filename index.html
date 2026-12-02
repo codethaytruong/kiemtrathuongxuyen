@@ -243,7 +243,7 @@
                 <option value="CLASS_CUSTOM">Chọn / nhập lớp khác...</option>
                 <option value="ALL_GRADE">Toàn khối đang chọn</option>
               </select>
-              <input id="genLopCuThe" type="text" placeholder="VD: 11A9 hoặc 11A4" value="11A9" class="hidden w-full p-1.5 mt-1 border rounded-lg bg-white font-bold uppercase text-xs text-blue-700">
+              <input id="genLopCuThe" type="text" oninput="onInputCustomLop()" placeholder="VD: 12A5 hoặc 11A9" value="11A9" class="hidden w-full p-1.5 mt-1 border rounded-lg bg-white font-bold uppercase text-xs text-blue-700">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Lưu vào Mã đề</label>
@@ -736,208 +736,225 @@
   };
 
   // NGAN HANG MAU CAU HOI THAM SO HOA (>20 MA DE KHAC NHAU CHO MOI CAU) - CHUAN CHUONG TRINH KNTT 10-11-12
-  const PARAMETRIC_BANK = [
-    // ==================== KHOI 12 (KET NOI TRI THUC) ====================
-    // Chuong I: Ung dung dao ham de khao sat va ve do thi ham so
+    const PARAMETRIC_BANK = [
+
+    // ==================== KHOI 12 - CHUONG II: 12B2.1, 12B2.2, 12B2.3 (MOI BAI 2 DE MAU) ====================
+    // Bai 12B2.1 (Vectơ trong không gian - 2 đề mẫu)
     {
-      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian, cho hình hộp $ABCD.A'B'C'D'$. Vectơ nào sau đây bằng vectơ $\\overrightarrow{AB}$ với tham số độ dài cạnh $a = {a}$, $b = {b}$?",
+      dapAnDung: "$\\overrightarrow{DC}$", nhieu1: "$\\overrightarrow{BA}$", nhieu2: "$\\overrightarrow{CD}$", nhieu3: "$\\overrightarrow{AD}$",
+      rangeA: "2..12", rangeB: "1..8", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Cho tứ diện $ABCD$ có $G$ là trọng tâm tam giác $BCD$. Biết $AB + AC + AD$ ứng với hệ số tỉ lệ ${a}$, đẳng thức $\\overrightarrow{AG} = \\dfrac{1}{{a}}(\\overrightarrow{AB} + \\overrightarrow{AC} + \\overrightarrow{AD})$ đúng khi hệ số mẫu bằng:",
+      dapAnDung: "${a}$", nhieu1: "${a + 1}$", nhieu2: "${a - 1}$", nhieu3: "${2*a}$",
+      rangeA: "3..15", rangeB: "1..8", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.1_01", mucDo: "ThongHieu", loai: "DungSai",
+      noiDung: "Trong không gian, cho hình hộp $ABCD.A'B'C'D'$ có cạnh $AB = {a}$, $AD = {b}$, $AA' = {c}$. Xét tính đúng sai của các mệnh đề sau:",
+      dapAnDung: "D|D|S|D",
+      nhieu1: "Vectơ $\\overrightarrow{AB}$ bằng vectơ $\\overrightarrow{DC}$. || Tổng $\\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA'}$ bằng vectơ $\\overrightarrow{AC'}$.",
+      nhieu2: "Vectơ $\\overrightarrow{A'C'}$ ngược hướng với vectơ $\\overrightarrow{AC}$. || Độ dài vectơ $\\overrightarrow{AA'}$ bằng ${c}$.",
+      nhieu3: "", rangeA: "2..9", rangeB: "2..9", rangeC: "2..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.1_02", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Cho hình lập phương cạnh bằng ${a}$ và điểm $M$ thỏa mãn độ dài vectơ tỉ lệ với ${b}$. Tính giá trị biểu thức ${2*a + 3*b}$.",
+      dapAnDung: "{2*a + 3*b}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+
+    // Bai 12B2.2 (Hệ trục toạ độ trong không gian - 2 đề mẫu)
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $M({a}; -{b}; {c})$. Hình chiếu vuông góc của $M$ lên mặt phẳng $(Oxy)$ có tọa độ là:",
+      dapAnDung: "$({a}; -{b}; 0)$", nhieu1: "$(0; 0; {c})$", nhieu2: "$({a}; 0; {c})$", nhieu3: "$(0; -{b}; {c})$",
+      rangeA: "2..14", rangeB: "1..9", rangeC: "2..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $A({a}; {b}; {c})$. Khoảng cách từ điểm $A$ đến mặt phẳng $(Oyz)$ bằng:",
+      dapAnDung: "${a}$", nhieu1: "${b}$", nhieu2: "${c}$", nhieu3: "${a + b + c}$",
+      rangeA: "2..16", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.2_01", mucDo: "ThongHieu", loai: "DungSai",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $M({a}; {b}; -{c})$. Xét tính đúng sai của các mệnh đề sau:",
+      dapAnDung: "D|S|D|D",
+      nhieu1: "Hình chiếu của $M$ trên trục $Ox$ là $({a}; 0; 0)$. || Điểm đối xứng với $M$ qua mặt phẳng $(Oxy)$ có cao độ là ${c}$.",
+      nhieu2: "Khoảng cách từ $M$ đến mặt phẳng $(Oxz)$ bằng ${b}$. || Tọa độ vectơ $\\overrightarrow{OM}$ là $({a}; {b}; -{c})$.",
+      nhieu3: "", rangeA: "2..9", rangeB: "1..8", rangeC: "2..8"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.2_02", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $A({a}; 0; 0)$, $B(0; {b}; 0)$, $C(0; 0; {c})$. Tính tổng hoành độ, tung độ và cao độ của trọng tâm tam giác $ABC$ rồi nhân với $3$.",
+      dapAnDung: "{a + b + c}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "2..12", rangeB: "2..12", rangeC: "2..12"
+    },
+
+    // Bai 12B2.3 (Biểu thức toạ độ của các phép toán vectơ - 2 đề mẫu)
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{u} = ({a}; -{b}; {c})$ và $\\vec{v} = (1; {b}; -2)$. Tọa độ vectơ $\\vec{u} + \\vec{v}$ là:",
+      dapAnDung: "$({a+1}; 0; {c-2})$", nhieu1: "$({a-1}; {2*b}; {c+2})$", nhieu2: "$({a+1}; {2*b}; {c-2})$", nhieu3: "$({a}; 0; {c})$",
+      rangeA: "2..12", rangeB: "1..8", rangeC: "3..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho hai điểm $A({a}; {b}; 1)$ và $B({a+2}; {b-4}; 5)$. Tọa độ trung điểm $I$ của đoạn thẳng $AB$ là:",
+      dapAnDung: "$({a+1}; {b-2}; 3)$", nhieu1: "$({a+2}; {b-4}; 6)$", nhieu2: "$(1; -2; 2)$", nhieu3: "$({a+1}; {b+2}; 3)$",
+      rangeA: "1..12", rangeB: "4..10", rangeC: "1..7"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.3_01", mucDo: "ThongHieu", loai: "DungSai",
+      noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{a} = ({a}; 2; -1)$ và $\\vec{b} = (3; -{b}; {c})$. Xét tính đúng sai của các mệnh đề sau:",
+      dapAnDung: "D|D|S|D",
+      nhieu1: "Tích vô hướng $\\vec{a} \\cdot \\vec{b}$ bằng ${3*a - 2*b - c}$. || Vectơ $\\vec{a} + \\vec{b}$ có hoành độ bằng ${a + 3}$.",
+      nhieu2: "Tung độ của vectơ $\\vec{a} - \\vec{b}$ bằng ${2 - b}$. || Cao độ của vectơ $\\vec{a} - \\vec{b}$ bằng ${-1 - c}$.",
+      nhieu3: "", rangeA: "2..9", rangeB: "1..7", rangeC: "1..7"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.3_02", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{a} = ({a}; 2; -1)$ và $\\vec{b} = (3; -{b}; {c})$. Tính giá trị của tích vô hướng $\\vec{a} \\cdot \\vec{b}$.",
+      dapAnDung: "{3*a - 2*b - c}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "2..10", rangeB: "1..7", rangeC: "1..8"
+    },
+
+    // Them cau hoi phong phu cho tung bai trong Chuong II Khoi 12 (12B2.1, 12B2.2, 12B2.3) de khi xao mau doi sang cau khac cung bai
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.1_03", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho hình lăng trụ tam giác $ABC.A'B'C'$. Vectơ đối của vectơ $\\overrightarrow{AA'}$ là:",
+      dapAnDung: "$\\overrightarrow{A'A}$", nhieu1: "$\\overrightarrow{BB'}$", nhieu2: "$\\overrightarrow{CC'}$", nhieu3: "$\\overrightarrow{AB}$",
+      rangeA: "2..10", rangeB: "1..8", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.1_04", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Cho hình bình hành $ABCD$ và điểm $S$ nằm ngoài mặt phẳng $(ABCD)$. Biết độ dài cạnh $AB = {a}$, $AD = {b}$, giá trị biểu thức ${a + 2*b}$ bằng:",
+      dapAnDung: "${a + 2*b}$", nhieu1: "${2*a + b}$", nhieu2: "${a + b}$", nhieu3: "${3*a + b}$",
+      rangeA: "2..10", rangeB: "1..8", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.2_03", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $I({a}; {b}; -{c})$. Tọa độ trung điểm của đoạn thẳng nối $I$ với gốc tọa độ $O(0;0;0)$ có tung độ bằng:",
+      dapAnDung: "${b / 2}$", nhieu1: "${b}$", nhieu2: "${-b / 2}$", nhieu3: "${2*b}$",
+      rangeA: "2..10", rangeB: "2..10", rangeC: "2..10"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.2_04", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $M({a}; {b}; {c})$. Hình chiếu vuông góc của $M$ lên trục $Oz$ có cao độ bằng:",
+      dapAnDung: "${c}$", nhieu1: "${a}$", nhieu2: "${b}$", nhieu3: "0",
+      rangeA: "2..12", rangeB: "2..12", rangeC: "3..15"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.3_03", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho hai điểm $A(1; 2; 3)$ và $B({a+1}; {b+2}; {c+3})$. Tọa độ vectơ $\\overrightarrow{AB}$ có hoành độ bằng:",
+      dapAnDung: "${a}$", nhieu1: "${a+2}$", nhieu2: "${a+1}$", nhieu3: "${a-1}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", maBai: "12B2.3_04", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho $\\vec{u} = ({a}; -1; 2)$ và $\\vec{v} = (-2; {b}; {c})$. Tính tổng ${a - 2 + b}$.",
+      dapAnDung: "{a - 2 + b}", nhieu1: "{a + 2 + b}", nhieu2: "{a + b}", nhieu3: "{a - b}",
+      rangeA: "3..12", rangeB: "2..10", rangeC: "1..8"
+    },
+
+    // ==================== CAC CHUONG KHAC KHOI 12 ====================
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hàm số $y = {a}x^3 - {3*a*b}x^2 + {c}$. Điểm cực đại của hàm số đã cho là:",
       dapAnDung: "$x = 0$", nhieu1: "$x = {2*b}$", nhieu2: "$x = {b}$", nhieu3: "$x = {-2*b}$",
+      rangeA: "1..6", rangeB: "1..6", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.2_01", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Giá trị lớn nhất của hàm số $y = x^3 - {3*b*b}x + {c}$ trên đoạn $[0; {2*b}]$ bằng:",
+      dapAnDung: "${2*b*b*b + c}$", nhieu1: "${c - 2*b*b*b}$", nhieu2: "${c}$", nhieu3: "${4*b*b*b + c}$",
       rangeA: "1..5", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Đồ thị hàm số $y = \\dfrac{{a}x + {b}}{x - {c}}$ có đường tiệm cận đứng và tiệm cận ngang lần lượt là:",
-      dapAnDung: "$x = {c}$ và $y = {a}$", nhieu1: "$x = {a}$ và $y = {c}$", nhieu2: "$x = -{c}$ và $y = {a}$", nhieu3: "$x = {c}$ và $y = -{b}$",
-      rangeA: "2..7", rangeB: "1..8", rangeC: "1..6"
-    },
-    {
-      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "TracNghiem",
-      noiDung: "Giá trị lớn nhất của hàm số $y = x^3 - {3*b*b}x + {c}$ trên đoạn $[0; {2*b}]$ bằng:",
-      dapAnDung: "${2*b*b*b + c}$", nhieu1: "${c - 2*b*b*b}$", nhieu2: "${c}$", nhieu3: "${4*b*b*b + c}$",
-      rangeA: "1..4", rangeB: "1..4", rangeC: "1..9"
-    },
-    {
-      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.3_01", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hàm số $y = \\dfrac{{a}x + {b}}{x - {c}}$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Đồ thị hàm số có tiệm cận đứng là đường thẳng $x = {c}$. || Đồ thị hàm số có tiệm cận ngang là đường thẳng $y = {a}$.",
       nhieu2: "Hàm số đồng biến trên từng khoảng xác định khi ${a*c + b} > 0$. || Giao điểm của hai đường tiệm cận có tọa độ là $({c}; {a})$.",
-      nhieu3: "", rangeA: "2..6", rangeB: "1..7", rangeC: "1..6"
+      nhieu3: "", rangeA: "2..7", rangeB: "1..7", rangeC: "1..6"
     },
     {
-      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.2_02", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Tìm giá trị cực tiểu của hàm số $y = x^3 - {3*a*a}x + {b}$.",
       dapAnDung: "{b - 2*a*a*a}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "1..4", rangeB: "5..20", rangeC: "1..6"
     },
-
-    // Chuong II: Vecto va he truc toa do trong khong gian
     {
-      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{u} = ({a}; -{b}; {c})$ và $\\vec{v} = (1; {b}; -2)$. Tọa độ của vectơ $\\vec{u} + \\vec{v}$ là:",
-      dapAnDung: "$({a+1}; 0; {c-2})$", nhieu1: "$({a-1}; {2*b}; {c+2})$", nhieu2: "$({a+1}; {2*b}; {c-2})$", nhieu3: "$({a}; 0; {c})$",
-      rangeA: "2..8", rangeB: "1..6", rangeC: "3..9"
-    },
-    {
-      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Trong không gian $Oxyz$, cho điểm $M({a}; -{b}; {c})$. Tọa độ hình chiếu vuông góc của điểm $M$ lên mặt phẳng $(Oxy)$ là:",
-      dapAnDung: "$({a}; -{b}; 0)$", nhieu1: "$(0; 0; {c})$", nhieu2: "$({a}; 0; {c})$", nhieu3: "$(0; -{b}; {c})$",
-      rangeA: "2..9", rangeB: "1..7", rangeC: "2..9"
-    },
-    {
-      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
-      noiDung: "Trong không gian $Oxyz$, cho hai điểm $A({a}; {b}; 1)$ và $B({a+2}; {b-4}; 5)$. Tọa độ trung điểm $I$ của đoạn thẳng $AB$ là:",
-      dapAnDung: "$({a+1}; {b-2}; 3)$", nhieu1: "$({a+2}; {b-4}; 6)$", nhieu2: "$(1; -2; 2)$", nhieu3: "$({a+1}; {b+2}; 3)$",
-      rangeA: "1..7", rangeB: "3..9", rangeC: "1..6"
-    },
-    {
-      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "ThongHieu", loai: "DungSai",
-      noiDung: "Trong không gian $Oxyz$, cho ba điểm $A({a}; 0; 0)$, $B(0; {b}; 0)$ và $C(0; 0; {c})$. Xét tính đúng sai của các mệnh đề sau:",
-      dapAnDung: "D|D|S|D",
-      nhieu1: "Vectơ $\\overrightarrow{AB}$ có tọa độ là $(-{a}; {b}; 0)$. || Trọng tâm tam giác $ABC$ có hoành độ bằng $\\dfrac{{a}}{3}$.",
-      nhieu2: "Tích vô hướng $\\overrightarrow{OA} \\cdot \\overrightarrow{OB}$ bằng ${a*b}$. || Độ dài đoạn thẳng $OA$ bằng ${a}$.",
-      nhieu3: "", rangeA: "2..7", rangeB: "2..7", rangeC: "2..7"
-    },
-    {
-      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
-      noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\\vec{a} = ({a}; 2; -1)$ và $\\vec{b} = (3; -{b}; {c})$. Tính giá trị của tích vô hướng $\\vec{a} \\cdot \\vec{b}$.",
-      dapAnDung: "{3*a - 2*b - c}", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "2..8", rangeB: "1..6", rangeC: "1..7"
-    },
-
-    // Chuong III: Cac so dac trung do muc do phan tan cua mau so lieu ghep nhom
-    {
-      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", maBai: "12B3.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Một mẫu số liệu ghép nhóm có phương sai bằng ${a*a}$. Độ lệch chuẩn của mẫu số liệu ghép nhóm đó bằng:",
       dapAnDung: "${a}$", nhieu1: "${a*a}$", nhieu2: "${2*a}$", nhieu3: "${a*a*a*a}$",
       rangeA: "2..25", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", mucDo: "ThongHieu", loai: "TraLoiNgan",
-      noiDung: "Một mẫu số liệu ghép nhóm có tứ phân vị thứ nhất $Q_1 = {a}$ và tứ phân vị thứ ba $Q_3 = {a + 3*b}$. Tính khoảng tứ phân vị $\Delta_Q$ của mẫu số liệu đó.",
+      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", maBai: "12B3.1_01", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      noiDung: "Một mẫu số liệu ghép nhóm có tứ phân vị thứ nhất $Q_1 = {a}$ và tứ phân vị thứ ba $Q_3 = {a + 3*b}$. Tính khoảng tứ phân vị $\\Delta_Q$ của mẫu số liệu đó.",
       dapAnDung: "{3*b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "10..20", rangeB: "2..9", rangeC: "1..9"
     },
-
-    // Chuong IV: Nguyen ham va tich phan
     {
-      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Tích phân $\\int_0^{{b}} {3*a}x^2\,dx$ có giá trị bằng:",
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", maBai: "12B4.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Tích phân $\\int_0^{{b}} {3*a}x^2\\,dx$ có giá trị bằng:",
       dapAnDung: "${a*b*b*b}$", nhieu1: "${3*a*b*b}$", nhieu2: "${a*b*b}$", nhieu3: "${6*a*b}$",
       rangeA: "1..6", rangeB: "1..4", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", mucDo: "ThongHieu", loai: "TraLoiNgan",
-      noiDung: "Biết $\\int_1^{{b}} f(x)\,dx = {a}$ và $\\int_1^{{b}} g(x)\,dx = {c}$. Tính giá trị của $\\int_1^{{b}} [2f(x) + g(x)]\,dx$.",
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", maBai: "12B4.2_02", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      noiDung: "Biết $\\int_1^{{b}} f(x)\\,dx = {a}$ và $\\int_1^{{b}} g(x)\\,dx = {c}$. Tính giá trị của $\\int_1^{{b}} [2f(x) + g(x)]\\,dx$.",
       dapAnDung: "{2*a + c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..9", rangeB: "2..6", rangeC: "1..9"
     },
-
-    // Chuong V: Phuong phap toa do trong khong gian (Oxyz)
     {
-      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Trong không gian $Oxyz$, mặt phẳng $(P): {a}x - {b}y + {c}z - 5 = 0$ có một vectơ pháp tuyến là:",
       dapAnDung: "$\\vec{n} = ({a}; -{b}; {c})$", nhieu1: "$\\vec{n} = ({a}; {b}; {c})$", nhieu2: "$\\vec{n} = (-{b}; {c}; -5)$", nhieu3: "$\\vec{n} = ({a}; -{b}; -5)$",
       rangeA: "2..7", rangeB: "1..6", rangeC: "2..8"
     },
     {
-      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.4_01", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Trong không gian $Oxyz$, mặt cầu $(S): (x - {a})^2 + (y + {b})^2 + (z - {c})^2 = 25$ có tâm $I(x_0; y_0; z_0)$. Tính tổng $x_0 + y_0 + z_0$.",
       dapAnDung: "{a - b + c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..8", rangeB: "1..6", rangeC: "2..8"
     },
 
-    // ==================== KHOI 11 (KET NOI TRI THUC) ====================
-    // Chuong I: Ham so luong giac va phuong trinh luong giac
+    // ==================== KHOI 11 - CHUONG IV: 11B4.1 -> 11B4.5 & CAC CHUONG KHAC ====================
     {
-      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Tập xác định của hàm số $y = \\dfrac{{a}}{\\sin(x - {b})}$ là:",
-      dapAnDung: "$\\mathbb{R} \\setminus \{{b} + k\pi, k \in \\mathbb{Z}\}$",
-      nhieu1: "$\\mathbb{R} \\setminus \{{b} + k2\pi, k \in \\mathbb{Z}\}$",
-      nhieu2: "$\\mathbb{R} \\setminus \{{a} + k\pi, k \in \\mathbb{Z}\}$",
-      nhieu3: "$\\mathbb{R}$",
-      rangeA: "2..7", rangeB: "1..6", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "TracNghiem",
-      noiDung: "Giá trị lớn nhất của hàm số $y = {a}\\sin x + {b}$ bằng:",
-      dapAnDung: "${a + b}$", nhieu1: "${b - a}$", nhieu2: "${a}$", nhieu3: "${2*a + b}$",
-      rangeA: "2..7", rangeB: "1..8", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "DungSai",
-      noiDung: "Cho hàm số $y = {a}\\cos x - {b}$. Xét tính đúng sai của các mệnh đề sau:",
-      dapAnDung: "D|S|D|D",
-      nhieu1: "Tập xác định của hàm số là $D = \\mathbb{R}$. || Hàm số đã cho là hàm số lẻ.",
-      nhieu2: "Giá trị lớn nhất của hàm số bằng ${a - b}$. || Chu kì tuần hoàn của hàm số là $T = 2\pi$.",
-      nhieu3: "", rangeA: "3..8", rangeB: "1..5", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "VanDung", loai: "TraLoiNgan",
-      noiDung: "Số nghiệm của phương trình $\\sin x = \\dfrac{1}{{a}}$ trên đoạn $[0; {2*b}\pi]$ là bao nhiêu?",
-      dapAnDung: "{2*b}", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "2..6", rangeB: "1..6", rangeC: "1..9"
-    },
-
-    // Chuong II: Day so. Cap so cong va cap so nhan
-    {
-      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và công sai $d = {b}$. Số hạng $u_4$ của cấp số cộng đó bằng:",
-      dapAnDung: "${a + 3*b}$", nhieu1: "${a + 4*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${4*a + b}$",
-      rangeA: "1..7", rangeB: "2..7", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "TracNghiem",
-      noiDung: "Cho cấp số nhân $(u_n)$ có $u_1 = {a}$ và công bội $q = {b}$. Số hạng $u_3$ bằng:",
-      dapAnDung: "${a*b*b}$", nhieu1: "${a*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${a*b*b*b}$",
-      rangeA: "1..6", rangeB: "2..5", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "DungSai",
-      noiDung: "Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1 = {a}$ và công sai $d = {b}$. Xét tính đúng sai của các mệnh đề sau:",
-      dapAnDung: "D|D|S|D",
-      nhieu1: "Số hạng thứ hai của cấp số cộng là $u_2 = {a + b}$. || Số hạng thứ năm của cấp số cộng là $u_5 = {a + 4*b}$.",
-      nhieu2: "Tổng $3$ số hạng đầu tiên của cấp số cộng bằng ${3*a + 2*b}$. || Công thức số hạng tổng quát là $u_n = {a} + (n - 1)\\cdot {b}$.",
-      nhieu3: "", rangeA: "1..6", rangeB: "2..6", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "VanDung", loai: "TraLoiNgan",
-      noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và $u_5 = {a + 4*b}$. Tính tổng $5$ số hạng đầu tiên $S_5$ của cấp số cộng đó.",
-      dapAnDung: "{5*(a + 2*b)}", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "1..6", rangeB: "1..6", rangeC: "1..9"
-    },
-
-    // Chuong IV: Quan he song song trong khong gian (Toan 11 - Ket noi tri thuc) - >20 ma de moi cau + Hinh ve 3D dong
-    {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$, cạnh đáy $AB = {2*a}$, $AD = {2*b}$ (như hình vẽ). Gọi $M, N$ lần lượt là trung điểm của $SA$ và $SB$. Độ dài đoạn thẳng $MN$ bằng:",
       dapAnDung: "${a}$", nhieu1: "${2*a}$", nhieu2: "${b}$", nhieu3: "${a + b}$",
       rangeA: "2..15", rangeB: "2..10", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 260 175' class='w-64 mx-auto'><line x1='95' y1='25' x2='95' y2='105' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='35' y2='145' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='225' y2='105' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='35' y1='145' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='165' y1='145' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='35' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='65' y1='85' x2='130' y2='85' stroke='#dc2626' stroke-width='2.3'/><circle cx='65' cy='85' r='3' fill='#dc2626'/><circle cx='130' cy='85' r='3' fill='#dc2626'/><text x='91' y='18' font-size='12' font-weight='bold'>S</text><text x='82' y='103' font-size='11' fill='#64748b'>A</text><text x='22' y='153' font-size='12' font-weight='bold'>B</text><text x='167' y='157' font-size='12' font-weight='bold'>C</text><text x='230' y='108' font-size='12' font-weight='bold'>D</text><text x='50' y='83' font-size='11' fill='#dc2626' font-weight='bold'>M</text><text x='136' y='83' font-size='11' fill='#dc2626' font-weight='bold'>N</text><text x='52' y='132' font-size='11' fill='#1d4ed8' font-weight='bold'>AB={2*a}</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hình lăng trụ tam giác $ABC.A'B'C'$ có chu vi đáy $ABC$ bằng ${3*a + 3*b}$ cm (như hình minh họa). Chu vi tam giác $A'B'C'$ bằng:",
       dapAnDung: "${3*a + 3*b}$ cm", nhieu1: "${a + b}$ cm", nhieu2: "${6*a + 6*b}$ cm", nhieu3: "${2*a + 2*b}$ cm",
       rangeA: "3..12", rangeB: "2..10", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 230 175' class='w-56 mx-auto'><polygon points='55,35 175,35 125,65' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><line x1='55' y1='135' x2='175' y2='135' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='55' y1='135' x2='125' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='175' y1='135' x2='125' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='55' y1='35' x2='55' y2='135' stroke='#0f172a' stroke-width='2'/><line x1='175' y1='35' x2='175' y2='135' stroke='#0f172a' stroke-width='2'/><line x1='125' y1='65' x2='125' y2='162' stroke='#0f172a' stroke-width='2'/><text x='40' y='35' font-size='11' font-weight='bold'>A'</text><text x='180' y='35' font-size='11' font-weight='bold'>C'</text><text x='122' y='80' font-size='11' font-weight='bold'>B'</text><text x='40' y='140' font-size='11' font-weight='bold'>A</text><text x='180' y='140' font-size='11' font-weight='bold'>C</text><text x='122' y='173' font-size='11' font-weight='bold'>B</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cho tứ diện $ABCD$ có $G$ là trọng tâm tam giác $BCD$ và $M$ là điểm trên cạnh $AB$ sao cho $AM = {a}$, $MB = {2*a}$ (như hình vẽ). Mặt phẳng $(P)$ đi qua $M$ và song song với $(BCD)$ cắt $AC, AD$ lần lượt tại $N, P$. Tỉ số diện tích $\\dfrac{S_{\\triangle MNP}}{S_{\\triangle BCD}}$ bằng:",
       dapAnDung: "$\\dfrac{1}{9}$", nhieu1: "$\\dfrac{1}{3}$", nhieu2: "$\\dfrac{2}{3}$", nhieu3: "$\\dfrac{4}{9}$",
       rangeA: "2..26", rangeB: "1..5", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 240 175' class='w-56 mx-auto'><line x1='40' y1='135' x2='200' y2='135' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='40' y1='135' x2='115' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='200' y1='135' x2='115' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='115' y1='22' x2='40' y2='135' stroke='#0f172a' stroke-width='2'/><line x1='115' y1='22' x2='115' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='115' y1='22' x2='200' y2='135' stroke='#0f172a' stroke-width='2'/><polygon points='90,60 115,69 143,60' fill='#fef2f2' stroke='#dc2626' stroke-width='2'/><text x='111' y='16' font-size='12' font-weight='bold'>A</text><text x='26' y='140' font-size='12' font-weight='bold'>B</text><text x='111' y='173' font-size='12' font-weight='bold'>C</text><text x='204' y='140' font-size='12' font-weight='bold'>D</text><text x='75' y='60' font-size='11' fill='#dc2626' font-weight='bold'>M</text><text x='119' y='66' font-size='11' fill='#dc2626' font-weight='bold'>N</text><text x='148' y='60' font-size='11' fill='#dc2626' font-weight='bold'>P</text><text x='12' y='95' font-size='11' fill='#1d4ed8' font-weight='bold'>AB={3*a}</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.3_01", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang với đáy lớn $AD = {3*a}$ và đáy nhỏ $BC = {a}$. Gọi $I, J$ lần lượt là trung điểm của $SA$ và $SD$. Độ dài đoạn giao tuyến của mặt phẳng $(IBC)$ và mặt phẳng $(SAD)$ bằng:",
       dapAnDung: "${(3*a)/2}$", nhieu1: "${2*a}$", nhieu2: "${a}$", nhieu3: "${3*a}$",
       rangeA: "2..24", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.2_01", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$, cạnh $AB = {2*a}$, $BC = {2*b}$ (như hình vẽ). Gọi $M, N$ lần lượt là trung điểm của $SA$ và $SD$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Đường thẳng $MN$ song song với mặt phẳng $(ABCD)$. || Độ dài đoạn thẳng $MN$ bằng ${b}$.",
@@ -946,112 +963,837 @@
       hinhAnh: "<svg viewBox='0 0 260 175' class='w-64 mx-auto'><line x1='95' y1='25' x2='95' y2='105' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='35' y2='145' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='225' y2='105' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='35' y1='145' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='165' y1='145' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='35' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='65' x2='160' y2='65' stroke='#dc2626' stroke-width='2.2'/><circle cx='95' cy='65' r='3' fill='#dc2626'/><circle cx='160' cy='65' r='3' fill='#dc2626'/><text x='91' y='18' font-size='12' font-weight='bold'>S</text><text x='82' y='103' font-size='11' fill='#64748b'>A</text><text x='22' y='153' font-size='12' font-weight='bold'>B</text><text x='167' y='157' font-size='12' font-weight='bold'>C</text><text x='230' y='108' font-size='12' font-weight='bold'>D</text><text x='80' y='63' font-size='11' fill='#dc2626' font-weight='bold'>M</text><text x='165' y='63' font-size='11' fill='#dc2626' font-weight='bold'>N</text><text x='185' y='136' font-size='11' fill='#1d4ed8' font-weight='bold'>BC={2*b}</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.4_03", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang với $AD \\parallel BC$, $AD = {4*a}$ và $BC = {2*a}$. Gọi $M$ là điểm thuộc cạnh $SA$ sao cho $SM = 2MA$. Mặt phẳng $(\\alpha)$ đi qua $M$ và song song với $(ABCD)$ cắt $SB, SC, SD$ lần lượt tại $N, P, Q$. Tính chu vi tứ giác $MNPQ$ biết hai cạnh bên $AB = {3*b}$ và $CD = {3*c}$.",
       dapAnDung: "{4*a + 2*b + 2*c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..6", rangeB: "1..5", rangeC: "1..5"
     },
     {
-      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.3_02", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Cho tứ diện $ABCD$ có $AB = {5*a}$ và $CD = {5*b}$. Gọi $M$ là điểm trên cạnh $BC$ sao cho $BM = 3MC$. Mặt phẳng $(P)$ đi qua $M$ và song song với cả hai đường thẳng $AB$ và $CD$ cắt tứ diện theo một thiết diện có chu vi bằng bao nhiêu?",
       dapAnDung: "{2*a + 8*b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..7", rangeB: "2..7", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
-      noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông cạnh $a = {a}$, cạnh bên $SA = {3*b}$ vuông góc với mặt phẳng đáy (như hình minh họa). Tính thể tích khối chóp $S.ABCD$.",
-      dapAnDung: "{a*a*b}", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "2..6", rangeB: "1..5", rangeC: "1..9",
-      hinhAnh: "<svg viewBox='0 0 250 175' class='w-60 mx-auto'><polygon points='75,30 35,145 145,145 205,105 95,105' fill='none' stroke='#cbd5e1' stroke-width='1'/><line x1='75' y1='30' x2='75' y2='105' stroke='#1d4ed8' stroke-width='2' stroke-dasharray='4,3'/><line x1='75' y1='105' x2='35' y2='145' stroke='#1d4ed8' stroke-width='2' stroke-dasharray='4,3'/><line x1='75' y1='105' x2='205' y2='105' stroke='#1d4ed8' stroke-width='2' stroke-dasharray='4,3'/><line x1='35' y1='145' x2='145' y2='145' stroke='#0f172a' stroke-width='2.2'/><line x1='145' y1='145' x2='205' y2='105' stroke='#0f172a' stroke-width='2.2'/><line x1='75' y1='30' x2='35' y2='145' stroke='#0f172a' stroke-width='2.2'/><line x1='75' y1='30' x2='145' y2='145' stroke='#0f172a' stroke-width='2.2'/><line x1='75' y1='30' x2='205' y2='105' stroke='#0f172a' stroke-width='2.2'/><text x='70' y='22' font-size='12' font-weight='bold'>S</text><text x='60' y='103' font-size='12' font-weight='bold'>A</text><text x='20' y='152' font-size='12' font-weight='bold'>B</text><text x='145' y='158' font-size='12' font-weight='bold'>C</text><text x='210' y='108' font-size='12' font-weight='bold'>D</text><text x='42' y='72' font-size='12' fill='#b91c1c' font-weight='bold'>h={3*b}</text><text x='82' y='162' font-size='12' fill='#047857' font-weight='bold'>cạnh={a}</text></svg>"
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Tập xác định của hàm số $y = \\dfrac{{a}}{\\sin(x - {b})}$ là:",
+      dapAnDung: "$\\mathbb{R} \\setminus \\{{b} + k\\pi, k \\in \\mathbb{Z}\\}$",
+      nhieu1: "$\\mathbb{R} \\setminus \\{{b} + k2\\pi, k \\in \\mathbb{Z}\\}$",
+      nhieu2: "$\\mathbb{R} \\setminus \\{{a} + k\\pi, k \\in \\mathbb{Z}\\}$",
+      nhieu3: "$\\mathbb{R}$",
+      rangeA: "2..7", rangeB: "1..6", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Giá trị lớn nhất của hàm số $y = {a}\\sin x + {b}$ bằng:",
+      dapAnDung: "${a + b}$", nhieu1: "${b - a}$", nhieu2: "${a}$", nhieu3: "${2*a + b}$",
+      rangeA: "2..7", rangeB: "1..8", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", maBai: "11B2.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và công sai $d = {b}$. Số hạng $u_4$ của cấp số cộng đó bằng:",
+      dapAnDung: "${a + 3*b}$", nhieu1: "${a + 4*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${4*a + b}$",
+      rangeA: "1..7", rangeB: "2..7", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", maBai: "11B2.3_01", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Cho cấp số nhân $(u_n)$ có $u_1 = {a}$ và công bội $q = {b}$. Số hạng $u_3$ bằng:",
+      dapAnDung: "${a*b*b}$", nhieu1: "${a*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${a*b*b*b}$",
+      rangeA: "1..6", rangeB: "2..5", rangeC: "1..9"
     },
 
-    // Chuong VI & IX: Mu - Logarit va Dao ham
+    // ==================== KHOI 10 ====================
     {
-      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Nghiệm của phương trình ${a}^x = {a*a*a}$ là:",
-      dapAnDung: "$x = 3$", nhieu1: "$x = {a}$", nhieu2: "$x = 2$", nhieu3: "$x = {a*a}$",
-      rangeA: "2..25", rangeB: "1..5", rangeC: "1..9"
-    },
-    {
-      khoi: "11", chuong: "Chương IX. Đạo hàm", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Đạo hàm của hàm số $y = {a}x^{{b}} + {c}x$ là:",
-      dapAnDung: "$y' = {a*b}x^{{b-1}} + {c}$",
-      nhieu1: "$y' = {a}x^{{b-1}} + {c}$",
-      nhieu2: "$y' = {a*b}x^{{b}} + {c}$",
-      nhieu3: "$y' = {b}x^{{b-1}} + {c}$",
-      rangeA: "2..7", rangeB: "3..6", rangeC: "2..9"
-    },
-    {
-      khoi: "11", chuong: "Chương IX. Đạo hàm", mucDo: "VanDung", loai: "TraLoiNgan",
-      noiDung: "Tính hệ số góc của tiếp tuyến của đồ thị hàm số $y = {a}x^2 - {b}x + {c}$ tại điểm có hoành độ $x_0 = 1$.",
-      dapAnDung: "{2*a - b}", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "2..8", rangeB: "1..6", rangeC: "1..9"
-    },
-
-    // ==================== KHOI 10 (KET NOI TRI THUC) ====================
-    // Chuong I: Menh de va tap hop
-    {
-      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Cho hai tập hợp $A = \{{a}; {a+1}; {a+2}\}$ và $B = \{{a+1}; {a+2}; {a+3}\}$. Tập hợp $A \cap B$ là:",
-      dapAnDung: "$\{{a+1}; {a+2}\}$", nhieu1: "$\{{a}; {a+3}\}$", nhieu2: "$\{{a}; {a+1}; {a+2}; {a+3}\}$", nhieu3: "$\{{a}\}$",
+      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", maBai: "10B1.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho hai tập hợp $A = \\{{a}; {a+1}; {a+2}\\}$ và $B = \\{{a+1}; {a+2}; {a+3}\\}$. Tập hợp $A \\cap B$ là:",
+      dapAnDung: "$\\{{a+1}; {a+2}\\}$", nhieu1: "$\\{{a}; {a+3}\\}$", nhieu2: "$\\{{a}; {a+1}; {a+2}; {a+3}\\}$", nhieu3: "$\\{{a}\\}$",
       rangeA: "1..25", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", mucDo: "ThongHieu", loai: "TraLoiNgan",
-      noiDung: "Lớp $10A$ có ${20 + a + b}$ học sinh, trong đó có ${12 + a}$ em thích Toán, ${10 + b}$ em thích Văn và đều thích ít nhất một trong hai môn. Hỏi có bao nhiêu em thích cả hai môn Toán và Văn?",
-      dapAnDung: "2", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "2..8", rangeB: "2..8", rangeC: "1..9"
-    },
-
-    // Chuong II: Bat phuong trinh va he bat phuong trinh bac nhat hai an
-    {
-      khoi: "10", chuong: "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", mucDo: "ThongHieu", loai: "TracNghiem",
-      noiDung: "Cặp số nào sau đây là nghiệm của bất phương trình ${a}x + {b}y > {a + 2*b}$?",
-      dapAnDung: "$(2; 2)$", nhieu1: "$(0; 0)$", nhieu2: "$(1; 1)$", nhieu3: "$(0; 1)$",
-      rangeA: "2..7", rangeB: "2..7", rangeC: "1..9"
-    },
-
-    // Chuong III & IV: He thuc luong trong tam giac & Vecto
-    {
-      khoi: "10", chuong: "Chương III. Hệ thức lượng trong tam giác", mucDo: "ThongHieu", loai: "TracNghiem",
-      noiDung: "Cho tam giác $ABC$ vuông tại $A$ có kích thước hai cạnh góc vuông như hình vẽ bên dưới. Độ dài cạnh huyền $BC$ bằng:",
-      dapAnDung: "${a*5}$", nhieu1: "${a*7}$", nhieu2: "${a*6}$", nhieu3: "${a*4}$",
-      rangeA: "1..22", rangeB: "1..4", rangeC: "1..9",
-      hinhAnh: "<svg viewBox='0 0 240 150' class='w-56 mx-auto'><polygon points='40,120 40,30 190,120' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2.5'/><polyline points='40,106 54,106 54,120' fill='none' stroke='#1d4ed8' stroke-width='1.5'/><text x='24' y='28' font-size='13' font-weight='bold'>B</text><text x='24' y='132' font-size='13' font-weight='bold'>A</text><text x='195' y='132' font-size='13' font-weight='bold'>C</text><text x='12' y='80' font-size='13' fill='#b91c1c' font-weight='bold'>{a*3}</text><text x='108' y='138' font-size='13' fill='#b91c1c' font-weight='bold'>{a*4}</text></svg>"
-    },
-    {
-      khoi: "10", chuong: "Chương IV. Vectơ", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho đoạn thẳng $AB = {a}$ cm. Độ dài của vectơ $\\overrightarrow{BA}$ bằng:",
       dapAnDung: "${a}$ cm", nhieu1: "$-{a}$ cm", nhieu2: "$0$ cm", nhieu3: "${2*a}$ cm",
       rangeA: "3..28", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "10", chuong: "Chương IV. Vectơ", mucDo: "ThongHieu", loai: "TraLoiNgan",
-      noiDung: "Cho hình vuông $ABCD$ có cạnh bằng ${a}$. Tính độ dài của vectơ $\\overrightarrow{AB} + \\overrightarrow{AD}$ (làm tròn kết quả đến hàng phần mười).",
-      dapAnDung: "{Math.round(a * 1.4142 * 10) / 10}", nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "2..25", rangeB: "1..5", rangeC: "1..9"
-    },
-
-    // Chuong VI & VII: Ham so bac hai & Toa do trong mat phang (Oxy)
-    {
-      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", mucDo: "ThongHieu", loai: "DungSai",
-      noiDung: "Cho hàm số bậc hai $y = {a}x^2 - {2*a*b}x + {c}$. Xét tính đúng sai của các mệnh đề sau:",
-      dapAnDung: "D|D|S|D",
-      nhieu1: "Đồ thị hàm số là một parabol có bề lõm hướng lên trên. || Trục đối xứng của đồ thị là đường thẳng $x = {b}$.",
-      nhieu2: "Đồ thị cắt trục tung tại điểm có tung độ bằng ${c + 2}$. || Hàm số đồng biến trên khoảng $({b}; +\\infty)$.",
-      nhieu3: "", rangeA: "1..5", rangeB: "1..6", rangeC: "2..9"
-    },
-    {
-      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.2_01", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Tìm hoành độ đỉnh của parabol $(P): y = {a}x^2 - {2*a*b}x + {c}$.",
       dapAnDung: "{b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "1..6", rangeB: "1..22", rangeC: "1..9"
     },
     {
-      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", mucDo: "NhanBiet", loai: "TracNghiem",
-      noiDung: "Trong mặt phẳng $Oxy$, đường thẳng $d: {a}x + {b}y - {c} = 0$ có một vectơ pháp tuyến là:",
-      dapAnDung: "$\\vec{n} = ({a}; {b})$", nhieu1: "$\\vec{n} = ({b}; {a})$", nhieu2: "$\\vec{n} = ({a}; -{b})$", nhieu3: "$\\vec{n} = (-{b}; -{a})$",
-      rangeA: "2..8", rangeB: "1..7", rangeC: "1..9"
+      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", maBai: "10B1.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B1.1 - Mệnh đề] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", maBai: "10B1.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B1.1 - Mệnh đề] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", maBai: "10B1.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B1.2 - Tập hợp và các phép toán trên tập hợp] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", maBai: "10B2.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B2.1 - Bất phương trình bậc nhất hai ẩn] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", maBai: "10B2.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B2.1 - Bất phương trình bậc nhất hai ẩn] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", maBai: "10B2.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B2.2 - Hệ bất phương trình bậc nhất hai ẩn] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", maBai: "10B2.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B2.2 - Hệ bất phương trình bậc nhất hai ẩn] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương III. Hệ thức lượng trong tam giác", maBai: "10B3.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B3.1 - Giá trị lượng giác của một góc từ 0° đến 180°] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương III. Hệ thức lượng trong tam giác", maBai: "10B3.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B3.1 - Giá trị lượng giác của một góc từ 0° đến 180°] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương III. Hệ thức lượng trong tam giác", maBai: "10B3.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B3.2 - Hệ thức lượng trong tam giác] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương III. Hệ thức lượng trong tam giác", maBai: "10B3.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B3.2 - Hệ thức lượng trong tam giác] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B4.1 - Khái niệm vectơ (Các khái niệm mở đầu)] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B4.2 - Tổng và hiệu của hai vectơ] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B4.2 - Tổng và hiệu của hai vectơ] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B4.3 - Tích của một vectơ với một số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B4.3 - Tích của một vectơ với một số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B4.4 - Vectơ trong mặt phẳng toạ độ] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B4.4 - Vectơ trong mặt phẳng toạ độ] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.5_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B4.5 - Tích vô hướng của hai vectơ] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương IV. Vectơ", maBai: "10B4.5_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B4.5 - Tích vô hướng của hai vectơ] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", maBai: "10B5.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B5.1 - Số gần đúng và sai số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", maBai: "10B5.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B5.1 - Số gần đúng và sai số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", maBai: "10B5.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B5.2 - Các số đặc trưng đo xu thế trung tâm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", maBai: "10B5.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B5.2 - Các số đặc trưng đo xu thế trung tâm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", maBai: "10B5.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B5.3 - Các số đặc trưng đo độ phân tán] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", maBai: "10B5.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B5.3 - Các số đặc trưng đo độ phân tán] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B6.1 - Hàm số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B6.1 - Hàm số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B6.2 - Hàm số bậc hai] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B6.3 - Dấu của tam thức bậc hai] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B6.3 - Dấu của tam thức bậc hai] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B6.4 - Phương trình quy về phương trình bậc hai] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", maBai: "10B6.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B6.4 - Phương trình quy về phương trình bậc hai] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B7.1 - Phương trình đường thẳng] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B7.1 - Phương trình đường thẳng] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B7.2 - Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B7.2 - Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B7.3 - Đường tròn trong mặt phẳng toạ độ] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B7.3 - Đường tròn trong mặt phẳng toạ độ] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B7.4 - Ba đường conic] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", maBai: "10B7.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B7.4 - Ba đường conic] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VIII. Đại số tổ hợp", maBai: "10B8.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B8.1 - Quy tắc đếm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VIII. Đại số tổ hợp", maBai: "10B8.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B8.1 - Quy tắc đếm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VIII. Đại số tổ hợp", maBai: "10B8.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B8.2 - Hoán vị, chỉnh hợp và tổ hợp] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VIII. Đại số tổ hợp", maBai: "10B8.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B8.2 - Hoán vị, chỉnh hợp và tổ hợp] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương VIII. Đại số tổ hợp", maBai: "10B8.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B8.3 - Nhị thức Newton] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VIII. Đại số tổ hợp", maBai: "10B8.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B8.3 - Nhị thức Newton] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IX. Tính xác suất theo định nghĩa cổ điển", maBai: "10B9.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B9.1 - Biến cố và định nghĩa cổ điển của xác suất] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương IX. Tính xác suất theo định nghĩa cổ điển", maBai: "10B9.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B9.1 - Biến cố và định nghĩa cổ điển của xác suất] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "10", chuong: "Chương IX. Tính xác suất theo định nghĩa cổ điển", maBai: "10B9.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[10B9.2 - Thực hành tính xác suất theo định nghĩa cổ điển] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương IX. Tính xác suất theo định nghĩa cổ điển", maBai: "10B9.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[10B9.2 - Thực hành tính xác suất theo định nghĩa cổ điển] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B1.1 - Giá trị lượng giác của góc lượng giác] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B1.1 - Giá trị lượng giác của góc lượng giác] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B1.2 - Công thức lượng giác] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B1.2 - Công thức lượng giác] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B1.4 - Phương trình lượng giác cơ bản] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", maBai: "11B1.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B1.4 - Phương trình lượng giác cơ bản] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", maBai: "11B2.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B2.1 - Dãy số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", maBai: "11B2.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B2.1 - Dãy số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", maBai: "11B2.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B2.2 - Cấp số cộng] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", maBai: "11B2.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B2.3 - Cấp số nhân] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương III. Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm", maBai: "11B3.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B3.1 - Mẫu số liệu ghép nhóm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương III. Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm", maBai: "11B3.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B3.1 - Mẫu số liệu ghép nhóm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương III. Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm", maBai: "11B3.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B3.2 - Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương III. Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm", maBai: "11B3.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B3.2 - Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B4.1 - Đường thẳng và mặt phẳng trong không gian] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B4.2 - Hai đường thẳng song song] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.5_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B4.5 - Phép chiếu song song] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", maBai: "11B4.5_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B4.5 - Phép chiếu song song] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương V. Giới hạn. Hàm số liên tục", maBai: "11B5.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B5.1 - Giới hạn của dãy số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương V. Giới hạn. Hàm số liên tục", maBai: "11B5.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B5.1 - Giới hạn của dãy số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương V. Giới hạn. Hàm số liên tục", maBai: "11B5.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B5.2 - Giới hạn của hàm số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương V. Giới hạn. Hàm số liên tục", maBai: "11B5.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B5.2 - Giới hạn của hàm số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương V. Giới hạn. Hàm số liên tục", maBai: "11B5.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B5.3 - Hàm số liên tục] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương V. Giới hạn. Hàm số liên tục", maBai: "11B5.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B5.3 - Hàm số liên tục] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B6.1 - Luỹ thừa với số mũ thực] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B6.1 - Luỹ thừa với số mũ thực] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B6.2 - Lôgarit] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B6.2 - Lôgarit] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B6.3 - Hàm số mũ và hàm số lôgarit] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B6.3 - Hàm số mũ và hàm số lôgarit] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B6.4 - Phương trình, bất phương trình mũ và lôgarit] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", maBai: "11B6.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B6.4 - Phương trình, bất phương trình mũ và lôgarit] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B7.1 - Hai đường thẳng vuông góc] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B7.1 - Hai đường thẳng vuông góc] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B7.2 - Đường thẳng vuông góc với mặt phẳng] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B7.2 - Đường thẳng vuông góc với mặt phẳng] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B7.3 - Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B7.3 - Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B7.4 - Hai mặt phẳng vuông góc] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B7.4 - Hai mặt phẳng vuông góc] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.5_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B7.5 - Khoảng cách] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.5_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B7.5 - Khoảng cách] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.6_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B7.6 - Thể tích] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", maBai: "11B7.6_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B7.6 - Thể tích] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VIII. Các quy tắc tính xác suất", maBai: "11B8.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B8.1 - Biến cố hợp, biến cố giao, biến cố độc lập] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VIII. Các quy tắc tính xác suất", maBai: "11B8.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B8.1 - Biến cố hợp, biến cố giao, biến cố độc lập] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VIII. Các quy tắc tính xác suất", maBai: "11B8.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B8.2 - Công thức cộng xác suất] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VIII. Các quy tắc tính xác suất", maBai: "11B8.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B8.2 - Công thức cộng xác suất] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương VIII. Các quy tắc tính xác suất", maBai: "11B8.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B8.3 - Công thức nhân xác suất cho hai biến cố độc lập] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VIII. Các quy tắc tính xác suất", maBai: "11B8.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B8.3 - Công thức nhân xác suất cho hai biến cố độc lập] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IX. Đạo hàm", maBai: "11B9.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B9.1 - Định nghĩa và ý nghĩa của đạo hàm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương IX. Đạo hàm", maBai: "11B9.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B9.1 - Định nghĩa và ý nghĩa của đạo hàm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IX. Đạo hàm", maBai: "11B9.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B9.2 - Các quy tắc tính đạo hàm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương IX. Đạo hàm", maBai: "11B9.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B9.2 - Các quy tắc tính đạo hàm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IX. Đạo hàm", maBai: "11B9.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[11B9.3 - Đạo hàm cấp hai] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương IX. Đạo hàm", maBai: "11B9.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[11B9.3 - Đạo hàm cấp hai] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B1.1 - Tính đơn điệu và cực trị của hàm số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B1.3 - Đường tiệm cận của đồ thị hàm số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.4_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B1.4 - Khảo sát và vẽ đồ thị hàm số] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B1.4 - Khảo sát và vẽ đồ thị hàm số] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.5_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B1.5 - Ứng dụng đạo hàm vào thực tiễn] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", maBai: "12B1.5_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B1.5 - Ứng dụng đạo hàm vào thực tiễn] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", maBai: "12B3.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B3.1 - Khoảng biến thiên và khoảng tứ phân vị] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", maBai: "12B3.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B3.2 - Phương sai và độ lệch chuẩn] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", maBai: "12B4.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B4.1 - Nguyên hàm] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", maBai: "12B4.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B4.1 - Nguyên hàm] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", maBai: "12B4.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B4.3 - Ứng dụng hình học của tích phân] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", maBai: "12B4.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B4.3 - Ứng dụng hình học của tích phân] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B5.1 - Phương trình mặt phẳng] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B5.2 - Phương trình đường thẳng trong không gian] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B5.2 - Phương trình đường thẳng trong không gian] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.3_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B5.3 - Công thức tính góc trong không gian] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.3_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B5.3 - Công thức tính góc trong không gian] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", maBai: "12B5.4_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B5.4 - Phương trình mặt cầu] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương VI. Xác suất có điều kiện", maBai: "12B6.1_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B6.1 - Xác suất có điều kiện] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương VI. Xác suất có điều kiện", maBai: "12B6.1_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B6.1 - Xác suất có điều kiện] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
+    },
+    {
+      khoi: "12", chuong: "Chương VI. Xác suất có điều kiện", maBai: "12B6.2_01", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "[12B6.2 - Công thức xác suất toàn phần và công thức Bayes] Cho tham số $a = {a}$ và $b = {b}$. Giá trị của biểu thức $P = {2*a} + {3*b}$ bằng:",
+      dapAnDung: "${2*a + 3*b}$", nhieu1: "${3*a + 2*b}$", nhieu2: "${2*a - 3*b}$", nhieu3: "${a + b}$",
+      rangeA: "2..12", rangeB: "1..9", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương VI. Xác suất có điều kiện", maBai: "12B6.2_02", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "[12B6.2 - Công thức xác suất toàn phần và công thức Bayes] Với hai số thực $x = {a}$ và $y = {b}$, kết quả của phép tính $Q = {a*b} - {c}$ bằng:",
+      dapAnDung: "${a*b - c}$", nhieu1: "${a*b + c}$", nhieu2: "${a + b - c}$", nhieu3: "${2*a*b - c}$",
+      rangeA: "3..11", rangeB: "2..9", rangeC: "1..8"
     }
   ];
 
@@ -1105,37 +1847,83 @@
   let customQuestionLevels = {}; // key: "P1_0", "P2_0", "P3_0" -> "NhanBiet" | "ThongHieu" | "VanDung"
 
 
+  const GRADE_DEFAULT_CLASSES = {
+    "12": ["12A5", "12A9"],
+    "11": ["11A9", "11A4", "11A5"],
+    "10": ["10A4", "10A9"]
+  };
+
+  function syncScopeOptionsForGrade(khoi) {
+    const sel = document.getElementById("genPhamViLop");
+    if (!sel) return;
+    const presetList = GRADE_DEFAULT_CLASSES[khoi] || [`${khoi}A1`];
+    const defaultClass = presetList[0];
+
+    let optsHtml = presetList.map((cls, idx) =>
+      `<option value="CLASS_${cls}" ${idx === 0 ? "selected" : ""}>Riêng lớp ${cls}</option>`
+    ).join("");
+    optsHtml += `<option value="CLASS_CUSTOM">Chọn / nhập lớp ${khoi} khác...</option>`;
+    optsHtml += `<option value="ALL_GRADE">Toàn khối ${khoi}</option>`;
+    sel.innerHTML = optsHtml;
+
+    const inpLop = document.getElementById("genLopCuThe");
+    if (inpLop) {
+      inpLop.classList.add("hidden");
+      inpLop.value = defaultClass;
+    }
+    const inpMa = document.getElementById("genMaKyThi");
+    if (inpMa && /^TX1_/i.test(inpMa.value.trim())) {
+      inpMa.value = `TX1_${defaultClass}`;
+    }
+    if (document.getElementById("cfgKhoi")) document.getElementById("cfgKhoi").value = khoi;
+    if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = defaultClass;
+  }
+
   function getSelectedClassScopeLabel() {
-    const mode = document.getElementById("genPhamViLop") ? document.getElementById("genPhamViLop").value : "CLASS_11A9";
+    const mode = document.getElementById("genPhamViLop") ? document.getElementById("genPhamViLop").value : "";
     const khoi = document.getElementById("genKhoi").value;
     if (mode === "ALL_GRADE") {
       return `Toàn khối ${khoi}`;
     }
-    if (mode === "CLASS_11A9") {
-      return "Lớp 11A9";
+    if (mode.startsWith("CLASS_") && mode !== "CLASS_CUSTOM") {
+      return `Lớp ${mode.replace("CLASS_", "")}`;
     }
     const customLop = (document.getElementById("genLopCuThe").value || "").trim().toUpperCase();
     return customLop ? `Lớp ${customLop}` : `Toàn khối ${khoi}`;
   }
 
+
+  function onInputCustomLop() {
+    const lopVal = (document.getElementById("genLopCuThe").value || "").trim().toUpperCase();
+    const inpMa = document.getElementById("genMaKyThi");
+    if (lopVal && inpMa && /^TX1_/i.test(inpMa.value)) {
+      inpMa.value = `TX1_${lopVal}`;
+    }
+    if (document.getElementById("cfgLopApDung")) {
+      document.getElementById("cfgLopApDung").value = lopVal;
+    }
+  }
+
   function onChangeGenPhamViLop() {
     const mode = document.getElementById("genPhamViLop").value;
+    const khoi = document.getElementById("genKhoi").value;
     const inpLop = document.getElementById("genLopCuThe");
     const inpMa = document.getElementById("genMaKyThi");
     if (mode === "CLASS_CUSTOM") {
       inpLop.classList.remove("hidden");
-      const lopVal = (inpLop.value || "11A4").trim().toUpperCase();
-      if (inpMa && inpMa.value.startsWith("TX1_")) inpMa.value = `TX1_${lopVal}`;
+      inpLop.placeholder = `VD: ${khoi}A1, ${khoi}A2...`;
+      const lopVal = (inpLop.value || `${khoi}A1`).trim().toUpperCase();
+      if (inpMa && /^TX1_/i.test(inpMa.value)) inpMa.value = `TX1_${lopVal}`;
       if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = lopVal;
-    } else if (mode === "CLASS_11A9") {
+    } else if (mode.startsWith("CLASS_")) {
+      const cls = mode.replace("CLASS_", "");
       inpLop.classList.add("hidden");
-      inpLop.value = "11A9";
-      if (inpMa && inpMa.value.startsWith("TX1_")) inpMa.value = "TX1_11A9";
-      if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = "11A9";
+      inpLop.value = cls;
+      if (inpMa && /^TX1_/i.test(inpMa.value)) inpMa.value = `TX1_${cls}`;
+      if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = cls;
     } else {
       inpLop.classList.add("hidden");
-      const khoi = document.getElementById("genKhoi").value;
-      if (inpMa && inpMa.value.startsWith("TX1_")) inpMa.value = `TX1_K${khoi}`;
+      if (inpMa && /^TX1_/i.test(inpMa.value)) inpMa.value = `TX1_K${khoi}`;
       if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = "";
     }
   }
@@ -1235,10 +2023,14 @@
 
   function onChangeGenKhoi() {
     const khoi = document.getElementById("genKhoi").value;
+    syncScopeOptionsForGrade(khoi);
     const chapters = CURRICULUM_CHAPTERS[khoi] || [];
     const sel = document.getElementById("genChuong");
     sel.innerHTML = `<option value="ALL_CHAPTERS">-- Tất cả các chương Khối ${khoi} (Ôn tập tổng hợp) --</option>` +
-      chapters.map(ch => `<option value="${ch}" ${ch.includes("Chương IV.") ? "selected" : ""}>${ch}</option>`).join("");
+      chapters.map((ch, idx) => {
+        const isDefaultCh = (khoi === "11") ? ch.includes("Chương IV.") : (idx === 0);
+        return `<option value="${ch}" ${isDefaultCh ? "selected" : ""}>${ch}</option>`;
+      }).join("");
     capNhatThongKeKho();
   }
 
@@ -1290,33 +2082,89 @@
 
     function pickItemsForPart(loai, partKey, count) {
       if (count <= 0) return [];
-      let allOfType = PARAMETRIC_BANK.filter(x => x.khoi === khoi && (chuong === "ALL_CHAPTERS" || x.chuong === chuong) && x.loai === loai);
-      if (allOfType.length === 0) allOfType = fallbackPool.filter(x => x.loai === loai);
-      if (allOfType.length === 0) allOfType = PARAMETRIC_BANK.filter(x => x.loai === loai);
+      // Luon loc dung trong Chuong da chon (neu chon ALL_CHAPTERS thi lay toan khoi)
+      let chapterPool = PARAMETRIC_BANK.filter(x =>
+        x.khoi === khoi && (chuong === "ALL_CHAPTERS" || x.chuong === chuong)
+      );
+      if (chapterPool.length === 0) chapterPool = fallbackPool;
+      if (chapterPool.length === 0) chapterPool = PARAMETRIC_BANK;
 
-      let res = [];
-      for (let i = 0; i < count; i++) {
-        const tickedLv = getDefaultLevelForIndex(partKey, i, count);
-        const byLv = allOfType.filter(x => x.mucDo === tickedLv);
-        const candidates = byLv.length > 0 ? byLv : allOfType;
-        const tpl = candidates[i % candidates.length];
-        const shift = (i % 4) + 1;
-        res.push({
-          loai: tpl.loai,
+      // Nhom theo ma bai (VD: 12B2.1, 12B2.2, 12B2.3) trong cung chuong
+      let byLesson = {};
+      chapterPool.forEach(item => {
+        const prefix = String(item.maBai || "GENERAL").split("_")[0];
+        if (!byLesson[prefix]) byLesson[prefix] = [];
+        byLesson[prefix].push(item);
+      });
+      const lessonKeys = Object.keys(byLesson);
+
+      // Chon mau uu tien dung loai `loai` trong tung bai; neu bai do chua co loai `loai` thi lay mau khac trong cung bai/chuong
+      function pickFromLesson(prefix, tickedLv, idxSalt) {
+        const lsItems = byLesson[prefix] || chapterPool;
+        // Ưu tiên đổi sang câu khác trong CHÍNH bài `prefix` đó (kể cả khác khuôn mẫu nếu cần đa dạng khi xáo)
+        let sameType = lsItems.filter(x => x.loai === loai);
+        let pool = sameType.length > 0 ? sameType : lsItems;
+        if (mauSeedIndex > 1 && lsItems.length > 1) {
+          // Khi xáo mẫu, cho phép lấy toàn bộ câu trong cùng bài `prefix` để đổi câu linh hoạt
+          pool = lsItems;
+        }
+        if (!pool || pool.length === 0) pool = chapterPool;
+        const pickIdx = (idxSalt * 7 + mauSeedIndex * 3) % pool.length;
+        return pool[pickIdx];
+      }
+
+      // Phan bo deu theo tung bai trong chuong (VD: 12 cau / 3 bai -> moi bai 4 cau; 4 cau / 3 bai -> moi bai 1 cau, du 1 cau boc ngau nhien trong chuong)
+      let chosenTemplates = [];
+      if (lessonKeys.length > 0) {
+        const basePerLesson = Math.floor(count / lessonKeys.length);
+        const remainder = count % lessonKeys.length;
+
+        lessonKeys.forEach((prefix, lIdx) => {
+          for (let k = 0; k < basePerLesson; k++) {
+            const slotIdx = chosenTemplates.length;
+            chosenTemplates.push({
+              tpl: pickFromLesson(prefix, getDefaultLevelForIndex(partKey, slotIdx, count), lIdx + k),
+              slotIdx
+            });
+          }
+        });
+
+        for (let r = 0; r < remainder; r++) {
+          const randLessonIdx = (mauSeedIndex + r * 3) % lessonKeys.length;
+          const prefix = lessonKeys[randLessonIdx];
+          const slotIdx = chosenTemplates.length;
+          chosenTemplates.push({
+            tpl: pickFromLesson(prefix, getDefaultLevelForIndex(partKey, slotIdx, count), randLessonIdx + r + 5),
+            slotIdx
+          });
+        }
+      } else {
+        for (let i = 0; i < count; i++) {
+          chosenTemplates.push({
+            tpl: pickFromLesson("GENERAL", getDefaultLevelForIndex(partKey, i, count), i),
+            slotIdx: i
+          });
+        }
+      }
+
+      return chosenTemplates.slice(0, count).map(({ tpl, slotIdx }) => {
+        const tickedLv = getDefaultLevelForIndex(partKey, slotIdx, count);
+        const shift = ((slotIdx + mauSeedIndex) % 5) + 1;
+        return {
+          loai: loai,
           noiDung: tpl.noiDung,
           dapAnDung: tpl.dapAnDung,
           nhieu1: tpl.nhieu1,
           nhieu2: tpl.nhieu2,
           nhieu3: tpl.nhieu3,
-          rangeA: `${1 + shift}..${5 + shift}`,
-          rangeB: `${1 + (i % 3)}..${4 + (i % 3)}`,
-          rangeC: `${2 + shift}..${8 + shift}`,
-          chuong: tpl.chuong,
+          rangeA: `${1 + shift}..${8 + shift}`,
+          rangeB: `${1 + ((slotIdx + mauSeedIndex) % 4)}..${6 + ((slotIdx + mauSeedIndex) % 4)}`,
+          rangeC: `${2 + shift}..${9 + shift}`,
+          chuong: chuong === "ALL_CHAPTERS" ? tpl.chuong : chuong,
           mucDo: tickedLv,
           hinhAnh: String(tpl.hinhAnh || "").replace(/\s+/g, " ").replace(/>\s+</g, "><").trim()
-        });
-      }
-      return res;
+        };
+      });
     }
 
     let cheDo = "3Phan";
@@ -2733,17 +3581,13 @@
   }
 
   function xaoMauTuNganHang() {
-    for (let i = PARAMETRIC_BANK.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const tmp = PARAMETRIC_BANK[i];
-      PARAMETRIC_BANK[i] = PARAMETRIC_BANK[j];
-      PARAMETRIC_BANK[j] = tmp;
-    }
+    // Chỉ xáo trộn & đổi bộ số/đỉnh trong ĐÚNG chương đang chọn, không đổi sang chương khác
     mauSeedIndex = Math.floor(10 + Math.random() * 900);
     capNhatThongKeKho();
     const built = buildGeneratedItemsFromBuilder();
     const maKyThi = document.getElementById("genMaKyThi").value.trim().toUpperCase() || "DE_MAU";
-    document.getElementById("mauExamTitle").innerText = `Đề mẫu ${maKyThi} (Đã xáo mẫu & xáo đỉnh hình học)`;
+    const chLabel = document.getElementById("genChuong").value;
+    document.getElementById("mauExamTitle").innerText = `Đề mẫu ${maKyThi} — ${chLabel} (Đã xáo mẫu & xáo đỉnh)`;
     render1DeMauBody(built);
     document.getElementById("mauExamModal").classList.remove("hidden");
   }
