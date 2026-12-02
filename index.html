@@ -48,6 +48,24 @@
     </div>
   </div>
 
+  <!-- MODAL XEM 1 DE MAU HOAN CHINH TRUOC KHI SINH DE CON -->
+  <div id="mauExamModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white p-5 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+        <div>
+          <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">BƯỚC 2: XEM TRƯỚC 1 ĐỀ MẪU (CHƯA PHÁT HÀNH)</span>
+          <h3 id="mauExamTitle" class="font-bold text-slate-800 text-sm mt-1">Đề mẫu xem thử</h3>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="doiBoSoDeMau()" class="px-2.5 py-1.5 bg-slate-700 text-white text-xs font-bold rounded-lg">Đổi bộ số mẫu khác</button>
+          <button onclick="document.getElementById('mauExamModal').classList.add('hidden')" class="px-2.5 py-1.5 bg-slate-200 text-slate-800 text-xs font-bold rounded-lg">Sửa lại cấu hình</button>
+          <button onclick="chotSinhDeConSauXemMau()" id="btnConfirmFromMau" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold rounded-lg shadow">3. OK — Sinh đề con & Mở thi</button>
+        </div>
+      </div>
+      <div id="mauExamBody" class="overflow-y-auto space-y-4 text-xs pr-1"></div>
+    </div>
+  </div>
+
   <!-- MODAL XEM THU & SO SANH 2 HOC SINH NGOI CANH NHAU -->
   <div id="previewModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white p-5 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
@@ -246,9 +264,17 @@
             <div id="perQuestionLevelMatrix" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
 
-          <button onclick="adminAutoGenerateExam()" id="btnAutoGen" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow">
-            SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG
-          </button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="adminSaveDraftConfigAndLevels()" id="btnSaveDraft3Step" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl shadow text-xs">
+              1. Lưu cấu hình & Mức độ
+            </button>
+            <button type="button" onclick="moXem1DeMau()" id="btnPreviewOneSample" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl shadow text-xs">
+              2. Ra 1 đề mẫu xem thử
+            </button>
+            <button type="button" onclick="adminAutoGenerateExam()" id="btnAutoGen" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl shadow text-xs">
+              3. OK — Sinh đề con & Mở thi
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1210,32 +1236,16 @@
       `Mẫu đổi số khớp điều kiện: <b>${p1}</b> dạng TN, <b>${p2}</b> dạng Đ/S, <b>${p3}</b> dạng TLN (tự động nhân bản & biến đổi số cho đủ số câu yêu cầu).`;
   }
 
-  async function adminAutoGenerateExam() {
+
+  // --- QUY TRÌNH 3 BƯỚC: LƯU CẤU HÌNH & MỨC ĐỘ -> RA 1 ĐỀ MẪU XEM THỬ -> SINH ĐỀ CON ---
+  let mauSeedIndex = 1;
+
+  function buildGeneratedItemsFromBuilder() {
     const khoi = document.getElementById("genKhoi").value;
     const chuong = document.getElementById("genChuong").value;
-    const levels = getSelectedMucDoList();
-    if (levels.length === 0) {
-      alert("Vui lòng chọn ít nhất 1 mức độ (Nhận biết, Thông hiểu hoặc Vận dụng)!");
-      return;
-    }
-
     const nP1 = Math.max(0, parseInt(document.getElementById("genSoCauP1").value, 10) || 0);
     const nP2 = Math.max(0, parseInt(document.getElementById("genSoCauP2").value, 10) || 0);
     const nP3 = Math.max(0, parseInt(document.getElementById("genSoCauP3").value, 10) || 0);
-    if (nP1 + nP2 + nP3 === 0) {
-      alert("Vui lòng nhập số câu ít nhất cho 1 phần!");
-      return;
-    }
-
-    const maKyThi = document.getElementById("genMaKyThi").value.trim().toUpperCase();
-    const thoiGian = Number(document.getElementById("genThoiGian").value) || 15;
-    const replaceOld = document.getElementById("genReplaceOld").checked;
-    if (!maKyThi) {
-      alert("Vui lòng nhập Mã đề (VD: TX1_HK1)!");
-      return;
-    }
-
-    const pool = filterParametricTemplates();
     const fallbackPool = PARAMETRIC_BANK.filter(x => x.khoi === khoi);
 
     function pickItemsForPart(loai, partKey, count) {
@@ -1263,17 +1273,11 @@
           rangeC: `${2 + shift}..${8 + shift}`,
           chuong: tpl.chuong,
           mucDo: tickedLv,
-          hinhAnh: tpl.hinhAnh || ""
+          hinhAnh: String(tpl.hinhAnh || "").replace(/\s+/g, " ").replace(/>\s+</g, "><").trim()
         });
       }
       return res;
     }
-
-    const generatedItems = [
-      ...pickItemsForPart("TracNghiem", "P1", nP1),
-      ...pickItemsForPart("DungSai", "P2", nP2),
-      ...pickItemsForPart("TraLoiNgan", "P3", nP3)
-    ];
 
     let cheDo = "3Phan";
     let diemP1 = 3, diemP2 = 4, diemP3 = 3;
@@ -1289,41 +1293,223 @@
       }
     }
 
+    const items = [
+      ...pickItemsForPart("TracNghiem", "P1", nP1),
+      ...pickItemsForPart("DungSai", "P2", nP2),
+      ...pickItemsForPart("TraLoiNgan", "P3", nP3)
+    ];
+
+    return { items, cheDo, diemP1, diemP2, diemP3 };
+  }
+
+  async function adminSaveDraftConfigAndLevels() {
+    const khoi = document.getElementById("genKhoi").value;
+    const chuong = document.getElementById("genChuong").value;
+    const maKyThi = document.getElementById("genMaKyThi").value.trim().toUpperCase();
+    const thoiGian = Number(document.getElementById("genThoiGian").value) || 15;
+    if (!maKyThi) { alert("Vui lòng nhập Mã đề!"); return; }
+
+    const built = buildGeneratedItemsFromBuilder();
+    if (built.items.length === 0) { alert("Vui lòng nhập số câu ít nhất cho 1 phần!"); return; }
+
+    const shortChapter = chuong === "ALL_CHAPTERS" ? `Tổng hợp Toán ${khoi}` : chuong.split(":")[0];
+    const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (Khối ${khoi})`;
+    const btn = document.getElementById("btnSaveDraft3Step");
+    btn.innerText = "Đang lưu cấu hình..."; btn.disabled = true;
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminSaveExamConfig",
+          adminPass: adminPasswordSession,
+          maKyThi,
+          tenKyThi,
+          thoiGian,
+          trangThai: "DaKhoa",
+          cheDo: built.cheDo,
+          diemP1: built.diemP1,
+          diemP2: built.diemP2,
+          diemP3: built.diemP3,
+          startTime: "",
+          endTime: "",
+          khoi
+        })
+      }).then(r => r.json());
+
+      btn.innerText = "1. Lưu cấu hình & Mức độ"; btn.disabled = false;
+      alert((res.message || "Đã lưu cấu hình & mức độ") + " (Đang ở trạng thái Nháp DaKhoa, chưa phát đề cho HS). Giờ bạn có thể bấm '2. Ra 1 đề mẫu xem thử'.");
+      await taiLaiDuLieuAdmin();
+    } catch (e) {
+      btn.innerText = "1. Lưu cấu hình & Mức độ"; btn.disabled = false;
+      alert("Lỗi kết nối khi lưu cấu hình: " + (e && e.message ? e.message : ""));
+    }
+  }
+
+  function moXem1DeMau() {
+    const built = buildGeneratedItemsFromBuilder();
+    if (built.items.length === 0) {
+      alert("Vui lòng nhập số câu ít nhất cho 1 phần trước khi xem đề mẫu!");
+      return;
+    }
+    mauSeedIndex = 1;
+    const maKyThi = document.getElementById("genMaKyThi").value.trim().toUpperCase() || "DE_MAU";
+    document.getElementById("mauExamTitle").innerText = `Đề mẫu ${maKyThi} (${built.items.length} câu — Đã áp dụng mức độ tick chọn)`;
+    render1DeMauBody(built);
+    document.getElementById("mauExamModal").classList.remove("hidden");
+  }
+
+  function doiBoSoDeMau() {
+    mauSeedIndex++;
+    const built = buildGeneratedItemsFromBuilder();
+    render1DeMauBody(built);
+  }
+
+  function render1DeMauBody(built) {
+    const ct = { cheDo: built.cheDo, diemP1: built.diemP1, diemP2: built.diemP2, diemP3: built.diemP3 };
+    const parts = taoDe3PhanTuSheet(`de_mau_${mauSeedIndex}`, built.items, ct);
+    const labels = ["A", "B", "C", "D"];
+    const subLabels = ["a", "b", "c", "d"];
+    const mdLabel = { "NhanBiet": "NB", "ThongHieu": "TH", "VanDung": "VD" };
+
+    let html = `<div class="bg-blue-50 border border-blue-200 text-blue-900 p-2.5 rounded-xl font-semibold">Đây là 1 đề mẫu hoàn chỉnh để thầy kiểm tra nội dung, công thức toán & hình vẽ. Khi thấy OK, bấm nút <b>3. OK — Sinh đề con & Mở thi</b>.</div>`;
+
+    if (parts.p1.length > 0) {
+      html += `<div class="font-bold text-blue-700 bg-blue-100/70 px-3 py-1.5 rounded-lg">PHẦN I. TRẮC NGHIỆM 4 LỰA CHỌN (${parts.p1.length} câu)</div>`;
+      parts.p1.forEach((q, i) => {
+        const srcLv = (built.items[i] && built.items[i].mucDo) ? (mdLabel[built.items[i].mucDo] || built.items[i].mucDo) : "";
+        html += `
+          <div class="p-3 border rounded-xl bg-slate-50">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-slate-800">Câu ${i + 1}</span>
+              ${srcLv ? `<span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Mức: ${srcLv}</span>` : ""}
+            </div>
+            <p class="font-medium mb-2">${q.cau}</p>${q.hinhHtml || ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${q.options.map((opt, j) => `<div class="p-2 rounded border ${opt === q.dung ? 'bg-emerald-100 border-emerald-400 font-bold' : 'bg-white'}"><b>${labels[j]}.</b> ${opt}</div>`).join("")}
+            </div>
+          </div>`;
+      });
+    }
+
+    if (parts.p2.length > 0) {
+      html += `<div class="font-bold text-indigo-700 bg-indigo-100/70 px-3 py-1.5 rounded-lg">PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI (${parts.p2.length} câu)</div>`;
+      parts.p2.forEach((q, i) => {
+        html += `
+          <div class="p-3 border rounded-xl bg-slate-50">
+            <p class="font-bold mb-1.5">Câu ${i + 1}: ${q.cau}</p>${q.hinhHtml || ""}
+            ${q.statements.map((st, j) => `<div class="p-1.5 mb-1 bg-white border rounded flex justify-between"><span><b>${subLabels[j]})</b> ${st}</span><b class="${q.ansList[j] === 'D' ? 'text-emerald-700' : 'text-red-600'}">${q.ansList[j]}</b></div>`).join("")}
+          </div>`;
+      });
+    }
+
+    if (parts.p3.length > 0) {
+      html += `<div class="font-bold text-emerald-700 bg-emerald-100/70 px-3 py-1.5 rounded-lg">PHẦN III. TRẢ LỜI NGẮN (${parts.p3.length} câu)</div>`;
+      parts.p3.forEach((q, i) => {
+        html += `
+          <div class="p-3 border rounded-xl bg-slate-50">
+            <p class="font-bold mb-1">Câu ${i + 1}: ${q.cau}</p>${q.hinhHtml || ""}
+            <p class="text-emerald-700 font-bold">Đáp số chuẩn: ${q.dung}</p>
+          </div>`;
+      });
+    }
+
+    const body = document.getElementById("mauExamBody");
+    body.innerHTML = html;
+    renderMathInElement(body, { delimiters: [{left: "$", right: "$", display: false}] });
+  }
+
+  async function chotSinhDeConSauXemMau() {
+    document.getElementById("mauExamModal").classList.add("hidden");
+    await adminAutoGenerateExam();
+  }
+
+  async function adminAutoGenerateExam() {
+    const khoi = document.getElementById("genKhoi").value;
+    const chuong = document.getElementById("genChuong").value;
+    const levels = getSelectedMucDoList();
+    if (levels.length === 0) {
+      alert("Vui lòng chọn ít nhất 1 mức độ (Nhận biết, Thông hiểu hoặc Vận dụng)!");
+      return;
+    }
+
+    const nP1 = Math.max(0, parseInt(document.getElementById("genSoCauP1").value, 10) || 0);
+    const nP2 = Math.max(0, parseInt(document.getElementById("genSoCauP2").value, 10) || 0);
+    const nP3 = Math.max(0, parseInt(document.getElementById("genSoCauP3").value, 10) || 0);
+    if (nP1 + nP2 + nP3 === 0) {
+      alert("Vui lòng nhập số câu ít nhất cho 1 phần!");
+      return;
+    }
+
+    const maKyThi = document.getElementById("genMaKyThi").value.trim().toUpperCase();
+    const thoiGian = Number(document.getElementById("genThoiGian").value) || 15;
+    const replaceOld = document.getElementById("genReplaceOld").checked;
+    if (!maKyThi) {
+      alert("Vui lòng nhập Mã đề (VD: TX1_HK1)!");
+      return;
+    }
+
+    const built = buildGeneratedItemsFromBuilder();
+    const generatedItems = built.items;
+    const cheDo = built.cheDo;
+    const diemP1 = built.diemP1;
+    const diemP2 = built.diemP2;
+    const diemP3 = built.diemP3;
+
     const shortChapter = chuong === "ALL_CHAPTERS" ? `Tổng hợp Toán ${khoi}` : chuong.split(":")[0];
     const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (Khối ${khoi})`;
 
     const btn = document.getElementById("btnAutoGen");
     btn.innerText = "Đang khởi tạo đề đổi số..."; btn.disabled = true;
 
+    // Nén gọn chuỗi SVG & chia lô tối đa 8 câu/lần để tránh lỗi "Failed to fetch" khi đề nhiều câu
+    const compactItems = generatedItems.map(it => ({
+      ...it,
+      hinhAnh: String(it.hinhAnh || "").replace(/\s+/g, " ").replace(/>\s+</g, "><").trim()
+    }));
+
+    const chunkSize = 8;
+    let totalSaved = 0;
+
     try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "adminAutoGenerateExam",
-          adminPass: adminPasswordSession,
-          maKyThi,
-          tenKyThi,
-          thoiGian,
-          trangThai: "DangMo",
-          khoi,
-          chuong,
-          cauTrucStr: `${cheDo}|${diemP1}|${diemP2}|${diemP3}`,
-          replaceOld,
-          items: generatedItems
-        })
-      }).then(r => r.json());
+      for (let start = 0; start < compactItems.length; start += chunkSize) {
+        const batch = compactItems.slice(start, start + chunkSize);
+        const isFirstBatch = (start === 0);
+        btn.innerText = `Đang lưu câu ${start + 1}..${start + batch.length}/${compactItems.length}...`;
+
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminAutoGenerateExam",
+            adminPass: adminPasswordSession,
+            maKyThi,
+            tenKyThi,
+            thoiGian,
+            trangThai: "DangMo",
+            khoi,
+            chuong,
+            cauTrucStr: `${cheDo}|${diemP1}|${diemP2}|${diemP3}`,
+            replaceOld: isFirstBatch ? replaceOld : false,
+            items: batch
+          })
+        }).then(r => r.json());
+
+        if (res.status !== "success") {
+          throw new Error(res.message || "Máy chủ trả về lỗi khi lưu đề.");
+        }
+        totalSaved += batch.length;
+      }
 
       btn.innerText = "SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG"; btn.disabled = false;
-      alert(res.message);
-      if (res.status === "success") {
-        document.getElementById("qMaKyThi").value = maKyThi;
-        document.getElementById("lblCurrentEditExam").innerText = maKyThi;
-        await taiLaiDuLieuAdmin();
-        await taiDanhSachCauHoiDe();
-      }
+      alert(`Đã khởi tạo thành công đề ${maKyThi} (Khối ${khoi} - ${totalSaved} câu hỏi đổi số tự động)!`);
+      document.getElementById("qMaKyThi").value = maKyThi;
+      document.getElementById("lblCurrentEditExam").innerText = maKyThi;
+      await taiLaiDuLieuAdmin();
+      await taiDanhSachCauHoiDe();
     } catch (e) {
       btn.innerText = "SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG"; btn.disabled = false;
-      alert("Lỗi kết nối máy chủ: " + (e && e.message ? e.message : "Hết thời gian chờ hoặc mạng chập chờn. Hãy thử bỏ tích 'Thay thế toàn bộ câu hỏi cũ' hoặc giảm số câu."));
+      const reason = (e && e.message) ? e.message : "Failed to fetch";
+      alert("Lỗi kết nối máy chủ: " + reason + "\n\nGợi ý: Kiểm tra lại quyền triển khai Apps Script (Anyone) hoặc thử lại sau vài giây.");
     }
   }
 
