@@ -48,16 +48,16 @@
     </div>
   </div>
 
-  <!-- MODAL XEM THU DE DOI SO CHO GIAO VIEN -->
+  <!-- MODAL XEM THU & SO SANH 2 HOC SINH NGOI CANH NHAU -->
   <div id="previewModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
-    <div class="bg-white p-5 rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-2xl">
-      <div class="flex justify-between items-center border-b pb-3 mb-3">
+    <div class="bg-white p-5 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
         <div>
-          <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">CHẾ ĐỘ XEM THỬ ĐỀ ĐỔI SỐ</span>
-          <h3 id="previewTitle" class="font-bold text-slate-800 text-sm mt-1">Đề kiểm tra</h3>
+          <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">KIỂM TRA CHỐNG NHÌN BÀI (2 BÀN CẠNH NHAU)</span>
+          <h3 id="previewTitle" class="font-bold text-slate-800 text-sm mt-1">So sánh đề của 2 học sinh</h3>
         </div>
         <div class="flex gap-1.5">
-          <button onclick="sinhLaiSoPreview()" class="px-2.5 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg">Đổi bộ số khác</button>
+          <button onclick="sinhLaiSoPreview()" class="px-2.5 py-1.5 bg-blue-600 text-white text-xs font-bold rounded-lg">Đổi cặp HS khác</button>
           <button onclick="document.getElementById('previewModal').classList.add('hidden')" class="px-2.5 py-1.5 bg-slate-200 text-slate-800 text-xs font-bold rounded-lg">Đóng</button>
         </div>
       </div>
@@ -83,6 +83,47 @@
     </div>
   </div>
 
+  <!-- MAN HINH TV LIVE: GIAM SAT TIEN DO 45 HOC SINH TREN MAN HINH LON -->
+  <div id="tvLiveScreen" class="hidden fixed inset-0 bg-slate-950 text-white z-50 flex flex-col p-4 select-none">
+    <!-- Top Bar TV -->
+    <div class="flex flex-wrap justify-between items-center gap-3 bg-slate-900 border border-slate-800 px-5 py-3 rounded-2xl mb-3">
+      <div class="flex items-center gap-3">
+        <span class="flex h-3.5 w-3.5 relative">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500"></span>
+        </span>
+        <div>
+          <h2 id="tvExamTitle" class="font-extrabold text-lg text-white leading-tight">GIÁM SÁT TIẾN ĐỘ LÀM BÀI TRỰC TIẾP</h2>
+          <p id="tvSubInfo" class="text-xs text-slate-400">Tự động cập nhật mỗi 6 giây từ Google Sheets</p>
+        </div>
+      </div>
+
+      <!-- Bộ đếm thống kê nhanh -->
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <span class="bg-emerald-950 text-emerald-300 border border-emerald-700 px-3 py-1.5 rounded-xl">Đã nộp: <b id="tvCountDone" class="text-base">0</b></span>
+        <span class="bg-blue-950 text-blue-300 border border-blue-700 px-3 py-1.5 rounded-xl">Đang làm: <b id="tvCountTesting" class="text-base">0</b></span>
+        <span class="bg-slate-800 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-xl">Chưa vào: <b id="tvCountWait" class="text-base">0</b></span>
+        <span class="bg-red-950 text-red-300 border border-red-700 px-3 py-1.5 rounded-xl">Cảnh báo: <b id="tvCountAlert" class="text-base">0</b></span>
+      </div>
+
+      <!-- Điều khiển trên TV -->
+      <div class="flex items-center gap-2">
+        <select id="tvClassFilter" onchange="fetchTvLiveData()" class="bg-slate-800 border border-slate-700 text-white text-xs font-bold px-3 py-2 rounded-xl"></select>
+        <button onclick="toggleTvScorePrivacy()" id="btnTvPrivacy" class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl">Ẩn điểm số</button>
+        <button onclick="toggleTvFullScreen()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl">Toàn màn hình</button>
+        <button onclick="dongManHinhTV()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-xl">Đóng TV</button>
+      </div>
+    </div>
+
+    <!-- Thanh tiến độ tổng lớp -->
+    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden mb-3">
+      <div id="tvProgressBar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+    </div>
+
+    <!-- Lưới 45 học sinh (9 cột x 5 hàng trên màn hình TV 16:9) -->
+    <div id="tvStudentGrid" class="flex-1 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 overflow-y-auto content-start"></div>
+  </div>
+
   <!-- MAN HINH ADMIN: BANG DIEU KHIEN GIAO VIEN -->
   <div id="adminScreen" class="hidden min-h-screen p-4 max-w-2xl mx-auto pb-12">
     <div class="bg-slate-900 text-white p-5 rounded-2xl shadow mb-4 flex justify-between items-center">
@@ -90,7 +131,8 @@
         <span class="text-[10px] uppercase tracking-wider bg-amber-400 text-slate-900 font-extrabold px-2 py-0.5 rounded">Quản trị Giáo viên</span>
         <h2 class="font-bold text-lg mt-1">BẢNG ĐIỀU KHIỂN HỆ THỐNG</h2>
       </div>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="moManHinhTV()" class="text-xs bg-emerald-600 hover:bg-emerald-700 px-3 py-2 rounded-xl font-bold shadow">📺 Màn hình TV</button>
         <button onclick="taiLaiDuLieuAdmin()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-xl font-semibold">Làm mới</button>
         <button onclick="location.reload()" class="text-xs bg-red-600 hover:bg-red-700 px-3 py-2 rounded-xl font-semibold">Thoát</button>
       </div>
@@ -98,40 +140,134 @@
 
     <!-- TAB DIEU HUONG ADMIN -->
     <div class="grid grid-cols-3 gap-2 bg-slate-200 p-1 rounded-xl mb-4">
-      <button id="admTabBtn1" onclick="chonTabAdmin(1)" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">1. Tạo & Hẹn giờ Đề</button>
+      <button id="admTabBtn1" onclick="chonTabAdmin(1)" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">1. Sinh Đề Thông Minh</button>
       <button id="admTabBtn2" onclick="chonTabAdmin(2)" class="py-2 text-xs font-bold rounded-lg text-slate-600">2. Giám sát & Điểm</button>
       <button id="admTabBtn3" onclick="chonTabAdmin(3)" class="py-2 text-xs font-bold rounded-lg text-slate-600">3. Lớp học & Quy tắc</button>
     </div>
 
-    <!-- ADMIN TAB 1: TRINH TAO DE, HEN GIO & BAI BO SUNG TX1.1 -->
+    <!-- ADMIN TAB 1: PHAN TICH CHON KHOI - CHUONG - MUC DO - SO CAU & QUAN LY DE -->
     <div id="admPanel1" class="space-y-4">
-      <!-- BƯỚC 1: TẠO MỚI, HẸN GIỜ & CẤU TRÚC ĐỀ -->
-      <div class="bg-white p-5 rounded-2xl shadow">
-        <div class="flex justify-between items-center mb-2">
-          <h3 class="font-bold text-slate-800 text-sm">Bước 1: Thiết lập Đề thi, Thời gian & Hẹn giờ</h3>
-          <button onclick="taoDeMoiTrang()" class="text-xs bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-lg">+ Tạo đề mới</button>
+      <!-- TRINH SINH DE TU DONG THEO KHOI / CHUONG / MUC DO / SO CAU -->
+      <div class="bg-white p-5 rounded-2xl shadow border-t-4 border-blue-600">
+        <div class="flex justify-between items-center mb-1">
+          <h3 class="font-bold text-blue-800 text-sm">Tạo Đề Tự Động Theo Khối & Chương (KNTT)</h3>
+          <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Đổi số riêng từng HS</span>
         </div>
+        <p class="text-xs text-slate-500 mb-3">Chọn Khối lớp, Chương học, Mức độ nhận thức và Số câu để hệ thống tự động sinh đề đổi số:</p>
 
-        <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border text-xs">
-          <div class="grid grid-cols-2 gap-2">
+        <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border text-xs">
+          <!-- Hàng 1: Khối & Chương -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Mã đề / Kỳ thi</label>
-              <input id="cfgMaKyThi" type="text" placeholder="VD: TX1_HK1 hoặc TX1.1_HK1" class="w-full p-2 border rounded-lg bg-white font-bold uppercase">
+              <label class="block font-bold text-slate-700 mb-1">1. Chọn Khối lớp</label>
+              <select id="genKhoi" onchange="onChangeGenKhoi()" class="w-full p-2.5 border rounded-lg bg-white font-bold text-blue-700">
+                <option value="12">Toán Khối 12</option>
+                <option value="11" selected>Toán Khối 11</option>
+                <option value="10">Toán Khối 10</option>
+              </select>
             </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Thời gian làm bài (phút)</label>
-              <div class="flex gap-1">
-                <input id="cfgThoiGian" type="number" value="15" class="w-full p-2 border rounded-lg bg-white font-bold text-center">
-                <button type="button" onclick="setQuickTime(10)" class="px-2 bg-slate-200 rounded font-bold">10p</button>
-                <button type="button" onclick="setQuickTime(15)" class="px-2 bg-slate-200 rounded font-bold">15p</button>
-                <button type="button" onclick="setQuickTime(45)" class="px-2 bg-slate-200 rounded font-bold">45p</button>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">2. Chọn Chương (Sách Kết nối tri thức)</label>
+              <select id="genChuong" onchange="onChangeGenChuong()" class="w-full p-2.5 border rounded-lg bg-white font-semibold text-slate-800"></select>
+            </div>
+          </div>
+
+          <!-- Hàng 2: Chọn Mức độ (có thể chọn nhiều mức độ cùng lúc) -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">3. Lựa chọn Mức độ câu hỏi</label>
+            <div class="grid grid-cols-3 gap-2">
+              <label class="flex items-center gap-1.5 p-2 bg-white border rounded-lg cursor-pointer font-semibold text-emerald-700">
+                <input type="checkbox" id="chkMucDoNB" checked onchange="capNhatThongKeKho()" class="w-4 h-4">
+                <span>Nhận biết</span>
+              </label>
+              <label class="flex items-center gap-1.5 p-2 bg-white border rounded-lg cursor-pointer font-semibold text-blue-700">
+                <input type="checkbox" id="chkMucDoTH" checked onchange="capNhatThongKeKho()" class="w-4 h-4">
+                <span>Thông hiểu</span>
+              </label>
+              <label class="flex items-center gap-1.5 p-2 bg-white border rounded-lg cursor-pointer font-semibold text-amber-700">
+                <input type="checkbox" id="chkMucDoVD" checked onchange="capNhatThongKeKho()" class="w-4 h-4">
+                <span>Vận dụng</span>
+              </label>
+            </div>
+            <p id="lblKhoAvailable" class="text-[11px] text-slate-500 mt-1">Kho mẫu sẵn sàng: --</p>
+          </div>
+
+          <!-- Hàng 3: Số lượng câu cho từng phần -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">4. Nhập Số câu muốn tạo cho từng phần (Để 0 nếu không thi phần đó)</label>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-white p-2.5 rounded-xl border text-center">
+                <span class="block text-[10px] font-bold text-blue-700">Phần I (Trắc nghiệm)</span>
+                <input id="genSoCauP1" type="number" min="0" max="30" value="4" class="w-full text-center font-extrabold text-base text-slate-800 mt-1 border-b">
+                <span class="block text-[10px] text-slate-400 mt-0.5">4 lựa chọn</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border text-center">
+                <span class="block text-[10px] font-bold text-indigo-700">Phần II (Đúng / Sai)</span>
+                <input id="genSoCauP2" type="number" min="0" max="10" value="1" class="w-full text-center font-extrabold text-base text-slate-800 mt-1 border-b">
+                <span class="block text-[10px] text-slate-400 mt-0.5">4 ý a,b,c,d</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border text-center">
+                <span class="block text-[10px] font-bold text-emerald-700">Phần III (Trả lời ngắn)</span>
+                <input id="genSoCauP3" type="number" min="0" max="15" value="2" class="w-full text-center font-extrabold text-base text-slate-800 mt-1 border-b">
+                <span class="block text-[10px] text-slate-400 mt-0.5">Điền đáp số</span>
               </div>
             </div>
           </div>
 
+          <!-- Hàng 4: Mã đề lưu & Thời gian -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Lưu vào Mã đề (VD: TX1_HK1)</label>
+              <input id="genMaKyThi" type="text" value="TX1_HK1" class="w-full p-2 border rounded-lg bg-white font-bold uppercase text-blue-700">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Thời gian làm bài (phút)</label>
+              <input id="genThoiGian" type="number" value="15" class="w-full p-2 border rounded-lg bg-white font-bold text-center">
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <input type="checkbox" id="genReplaceOld" checked class="w-3.5 h-3.5">
+            <span>Thay thế toàn bộ câu hỏi cũ của mã đề này (bỏ chọn nếu muốn nối thêm câu)</span>
+          </label>
+
+          <button onclick="adminAutoGenerateExam()" id="btnAutoGen" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow">
+            SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG
+          </button>
+        </div>
+      </div>
+
+      <!-- BƯỚC 1B: QUẢN LÝ CẤU HÌNH, HẸN GIỜ & BÀI BỔ SUNG TX1.1 -->
+      <div class="bg-white p-5 rounded-2xl shadow">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-bold text-slate-800 text-sm">Cấu hình Giờ thi, Phân bổ điểm & Bài bổ sung</h3>
+          <button onclick="taoDeMoiTrang()" class="text-xs bg-slate-100 text-slate-800 font-bold px-2.5 py-1 rounded-lg">+ Tạo mã đề trống</button>
+        </div>
+
+        <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border text-xs">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Mã kỳ thi</label>
+              <input id="cfgMaKyThi" type="text" placeholder="TX1_HK1" class="w-full p-2 border rounded-lg bg-white font-bold uppercase">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Khối áp dụng</label>
+              <select id="cfgKhoi" class="w-full p-2 border rounded-lg bg-white font-bold text-blue-700">
+                <option value="TatCa">Tất cả khối</option>
+                <option value="12">Khối 12</option>
+                <option value="11">Khối 11</option>
+                <option value="10">Khối 10</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Thời gian (phút)</label>
+              <input id="cfgThoiGian" type="number" value="15" class="w-full p-2 border rounded-lg bg-white font-bold text-center">
+            </div>
+          </div>
+
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Tên đề kiểm tra hiển thị cho học sinh</label>
-            <input id="cfgTenKyThi" type="text" placeholder="VD: Kiểm tra TX1 - Hàm số lượng giác" class="w-full p-2 border rounded-lg bg-white">
+            <label class="block font-semibold text-slate-600 mb-1">Tên bài kiểm tra</label>
+            <input id="cfgTenKyThi" type="text" placeholder="VD: Kiểm tra TX1 - Toán 11" class="w-full p-2 border rounded-lg bg-white">
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -145,7 +281,7 @@
               </select>
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Chế độ mở / Hẹn giờ</label>
+              <label class="block font-semibold text-slate-600 mb-1">Trạng thái / Hẹn giờ</label>
               <select id="cfgTrangThai" onchange="onChangeTrangThaiThi()" class="w-full p-2 border rounded-lg bg-white font-bold text-emerald-700">
                 <option value="DangMo">Mở thi ngay (DangMo)</option>
                 <option value="HenGio">Hẹn giờ tự động mở/đóng</option>
@@ -154,7 +290,6 @@
             </div>
           </div>
 
-          <!-- KHUNG HẸN GIỜ MỞ / ĐÓNG ĐỀ -->
           <div id="boxHenGio" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2">
             <div class="flex justify-between items-center">
               <span class="font-bold text-amber-900">Lịch hẹn giờ tự động mở / khóa đề:</span>
@@ -162,15 +297,14 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Thời điểm BẮT ĐẦU mở đề</label>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Bắt đầu mở đề</label>
                 <input id="cfgStartTime" type="datetime-local" class="w-full p-1.5 border rounded-lg bg-white text-xs">
               </div>
               <div>
-                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Thời điểm TỰ ĐỘNG KHÓA đề</label>
+                <label class="block text-[10px] font-bold text-slate-600 mb-0.5">Tự động khóa đề</label>
                 <input id="cfgEndTime" type="datetime-local" class="w-full p-1.5 border rounded-lg bg-white text-xs">
               </div>
             </div>
-            <p class="text-[10px] text-slate-500">* Hệ thống tự động mở đề cho học sinh đúng giờ bắt đầu và tự khóa sau giờ kết thúc.</p>
           </div>
 
           <div id="cfgScoreSplitBox" class="grid grid-cols-3 gap-2 pt-1">
@@ -188,48 +322,55 @@
             </div>
           </div>
 
-          <button onclick="adminSaveExamConfig()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow-sm">LƯU CẤU HÌNH & LỊCH GIỜ ĐỀ THI</button>
+          <button onclick="adminSaveExamConfig()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl shadow-sm">LƯU CẤU HÌNH ĐỀ THI</button>
         </div>
 
-        <h4 class="font-bold text-xs text-slate-600 mt-4 mb-2">Các đề thi đã tạo (Bấm vào đề để soạn câu hỏi hoặc tạo bài bổ sung):</h4>
+        <h4 class="font-bold text-xs text-slate-600 mt-4 mb-2">Các đề thi đã tạo (Bấm để xem câu hỏi hoặc tạo bài bổ sung TX1.1):</h4>
         <div id="adminExamList" class="space-y-2"></div>
       </div>
 
-      <!-- BƯỚC 2: SOẠN THẢO & QUẢN LÝ CÂU HỎI TRONG ĐỀ -->
+      <!-- BƯỚC 2: XEM, SỬA, XÓA & SOẠN THÊM CÂU HỎI TRONG ĐỀ -->
       <div class="bg-white p-5 rounded-2xl shadow">
         <div class="flex justify-between items-center mb-2">
           <div>
-            <h3 class="font-bold text-slate-800 text-sm">Bước 2: Soạn câu hỏi cho đề <span id="lblCurrentEditExam" class="text-blue-700">TX1_HK1</span></h3>
-            <p class="text-[11px] text-slate-500">Dùng <code>{a}</code>, <code>{b}</code>, <code>{c}</code> hoặc biểu thức <code>{a*b}</code> để tự động đổi số.</p>
+            <h3 class="font-bold text-slate-800 text-sm">Chi tiết câu hỏi đề <span id="lblCurrentEditExam" class="text-blue-700">TX1_HK1</span></h3>
+            <p class="text-[11px] text-slate-500">Mỗi học sinh đăng nhập sẽ tự sinh bộ số riêng từ công thức <code>{a}</code>, <code>{b}</code>, <code>{c}</code>.</p>
           </div>
-          <button onclick="moXemThuDe()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shrink-0">Xem thử đề</button>
+          <button onclick="moXemThuDe()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shrink-0">So sánh 2 HS</button>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl my-3 text-xs">
-          <button id="subQTab1" onclick="chonSubTabQ(1)" class="py-1.5 font-bold rounded-lg bg-white text-blue-700 shadow-sm">Soạn từng câu</button>
-          <button id="subQTab2" onclick="chonSubTabQ(2)" class="py-1.5 font-bold rounded-lg text-slate-600">Nhập nhanh nhiều câu</button>
-          <button id="subQTab3" onclick="chonSubTabQ(3)" class="py-1.5 font-bold rounded-lg text-slate-600">Kho mẫu đổi số</button>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl my-3 text-xs">
+          <button id="subQTab1" onclick="chonSubTabQ(1)" class="py-1.5 font-bold rounded-lg bg-white text-blue-700 shadow-sm">Soạn / Sửa từng câu</button>
+          <button id="subQTab2" onclick="chonSubTabQ(2)" class="py-1.5 font-bold rounded-lg text-slate-600">Dán nhanh nhiều câu</button>
         </div>
 
         <!-- SUB-TAB 1: SOẠN / SỬA TỪNG CÂU -->
         <div id="subQPanel1" class="space-y-2.5 text-xs">
           <input type="hidden" id="editRowIndex" value="0">
           <div class="flex justify-between items-center">
-            <span id="lblFormMode" class="font-bold text-emerald-700">Đang thêm câu hỏi mới:</span>
+            <span id="lblFormMode" class="font-bold text-emerald-700">Thêm câu hỏi thủ công vào đề:</span>
             <button id="btnCancelEdit" onclick="huySuaCauHoi()" class="hidden text-xs text-red-600 underline font-semibold">Hủy sửa (Thêm mới)</button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Mã đề đang soạn</label>
+              <label class="block font-semibold text-slate-600 mb-1">Mã đề</label>
               <input id="qMaKyThi" type="text" readonly class="w-full p-2 border rounded-lg font-bold bg-slate-100 text-slate-700">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Dạng câu hỏi</label>
               <select id="qLoai" onchange="onChangeLoaiCauHoi()" class="w-full p-2 border rounded-lg font-bold bg-white text-blue-700">
-                <option value="TracNghiem">Phần I: Trắc nghiệm 4 lựa chọn</option>
-                <option value="DungSai">Phần II: Đúng / Sai (4 ý a, b, c, d)</option>
-                <option value="TraLoiNgan">Phần III: Trả lời ngắn (Nhập số)</option>
+                <option value="TracNghiem">Phần I: TN 4 lựa chọn</option>
+                <option value="DungSai">Phần II: Đúng / Sai</option>
+                <option value="TraLoiNgan">Phần III: Trả lời ngắn</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Mức độ</label>
+              <select id="qMucDo" class="w-full p-2 border rounded-lg font-bold bg-white text-slate-700">
+                <option value="NhanBiet">Nhận biết</option>
+                <option value="ThongHieu">Thông hiểu</option>
+                <option value="VanDung">Vận dụng</option>
               </select>
             </div>
           </div>
@@ -237,6 +378,23 @@
           <div>
             <label class="block font-semibold text-slate-600 mb-1">Nội dung câu hỏi (hỗ trợ LaTeX $...$)</label>
             <textarea id="qNoiDung" rows="2" placeholder="VD: Tìm nghiệm của phương trình ${a}x - {a*b} = 0$." class="w-full p-2 border rounded-lg"></textarea>
+          </div>
+
+          <!-- HINH MINH HOA (ANH TAI LEN / LINK DRIVE / VE HINH DONG DOI SO) -->
+          <div class="bg-slate-100/80 p-2.5 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-1">
+              <label class="font-bold text-slate-700">Hình minh họa (Tùy chọn):</label>
+              <div class="flex gap-1">
+                <label class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-bold px-2 py-1 rounded text-[11px]">
+                  + Tải ảnh từ máy
+                  <input type="file" id="qFileImg" accept="image/*" onchange="xuLyTaiAnhMinhHoa(this)" class="hidden">
+                </label>
+                <button type="button" onclick="chenMauHinhDongSVG()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2 py-1 rounded text-[11px]">+ Hình vẽ đổi số</button>
+                <button type="button" onclick="xoaHinhMinhHoa()" class="bg-slate-300 text-slate-700 font-bold px-2 py-1 rounded text-[11px]">Xóa hình</button>
+              </div>
+            </div>
+            <input id="qHinhAnh" type="text" oninput="capNhatXemTruocHinh()" placeholder="Dán link ảnh (Google Drive / GitHub) hoặc mã hình vẽ động <svg>...</svg>" class="w-full p-2 border rounded-lg bg-white text-xs font-mono">
+            <div id="qImgPreviewBox" class="hidden bg-white p-2 rounded-lg border text-center"></div>
           </div>
 
           <div id="boxInputP1" class="space-y-2">
@@ -291,24 +449,18 @@
             </div>
           </div>
 
-          <button onclick="adminSaveQuestion()" id="btnSaveQuestion" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl">LƯU CÂU HỎI VÀO ĐỀ</button>
+          <button onclick="adminSaveQuestion()" id="btnSaveQuestion" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">LƯU CÂU HỎI VÀO ĐỀ</button>
         </div>
 
-        <!-- SUB-TAB 2: NHẬP NHANH NHIỀU CÂU HỎI CÙNG LÚC -->
+        <!-- SUB-TAB 2: DÁN NHANH NHIỀU CÂU HỎI -->
         <div id="subQPanel2" class="hidden space-y-2.5 text-xs">
           <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-xl text-[11px] text-amber-900">
             <b>Cú pháp dán nhanh (mỗi câu 1 đoạn cách nhau bởi dòng trống):</b><br>
             • <b>Trắc nghiệm:</b> Dòng 1 là câu hỏi; 4 dòng tiếp theo là A, B, C, D (thêm dấu <code>*</code> trước đáp án đúng).<br>
             • <b>Trả lời ngắn:</b> Dòng 1 là câu hỏi; Dòng 2 ghi <code>Đáp số: ...</code>
           </div>
-          <textarea id="txtBulkQuestions" rows="7" placeholder="Câu 1: Nghiệm của phương trình ${a}x - {a*b} = 0$ là:&#10;*A. $x = {b}$&#10;B. $x = {b+1}$&#10;C. $x = {-b}$&#10;D. $x = {a+b}$&#10;&#10;Câu 2: Cho cấp số cộng có $u_1 = {a}$, công sai $d = {b}$. Tính $u_5$.&#10;Đáp số: {a + 4*b}" class="w-full p-2.5 border rounded-xl font-mono text-xs"></textarea>
+          <textarea id="txtBulkQuestions" rows="6" placeholder="Câu 1: Nghiệm của phương trình ${a}x - {a*b} = 0$ là:&#10;*A. $x = {b}$&#10;B. $x = {b+1}$&#10;C. $x = {-b}$&#10;D. $x = {a+b}$" class="w-full p-2.5 border rounded-xl font-mono text-xs"></textarea>
           <button onclick="adminBulkImport()" id="btnBulkImport" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">NẠP TẤT CẢ CÂU HỎI VÀO ĐỀ</button>
-        </div>
-
-        <!-- SUB-TAB 3: KHO MẪU CÂU HỎI ĐỔI SỐ CÓ SẴN -->
-        <div id="subQPanel3" class="hidden space-y-2 text-xs">
-          <p class="text-slate-500">Bấm <b>Chèn vào đề</b> để nạp ngay câu hỏi mẫu đổi số chuẩn chương trình Toán THPT:</p>
-          <div id="templateBankList" class="space-y-2"></div>
         </div>
 
         <!-- DANH SÁCH CÂU HỎI HIỆN CÓ TRONG ĐỀ ĐANG CHỌN -->
@@ -413,7 +565,9 @@
     </div>
 
     <div id="examCard" class="bg-white p-5 rounded-2xl shadow mb-4 border-l-4 border-emerald-500">
-      <h3 class="font-bold text-slate-700 text-sm mb-1">KIỂM TRA THƯỜNG XUYÊN TRÊN LỚP</h3>
+      <div class="flex justify-between items-center mb-1">
+        <h3 class="font-bold text-slate-700 text-sm">KIỂM TRA THƯỜNG XUYÊN TRÊN LỚP</h3>
+      </div>
       <p id="txtTenKyThi" class="text-emerald-700 font-semibold text-sm mb-1">Đang kiểm tra...</p>
       <p id="txtCauTrucInfo" class="text-[11px] text-slate-500 mb-3"></p>
       <button id="btnStartExam" onclick="batDauThi()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-xl shadow">BẮT ĐẦU LÀM BÀI (FULL MÀN HÌNH)</button>
@@ -486,7 +640,10 @@
   <!-- MAN HINH 3: PHONG THI CHONG GIAN LAN (3 PHAN / 1 PHAN) -->
   <div id="examScreen" class="hidden min-h-screen bg-white p-4 max-w-lg mx-auto">
     <div class="sticky top-0 bg-red-600 text-white p-3 rounded-xl flex justify-between items-center mb-4 shadow z-10">
-      <span class="font-bold text-sm">Cảnh báo thoát: <b id="txtViPham">0</b>/2</span>
+      <div>
+        <span class="font-bold text-xs block">Thoát: <b id="txtViPham">0</b>/2</span>
+        <span id="txtExamSubBadge" class="text-[10px] text-red-100">Đang làm bài</span>
+      </div>
       <span id="txtTimer" class="font-mono font-bold text-lg">15:00</span>
       <button onclick="nopBai(false)" class="bg-white text-red-600 font-bold px-3 py-1 rounded-lg text-sm">NỘP BÀI</button>
     </div>
@@ -509,44 +666,217 @@
   let txScoresHK2 = [null, null, null, null, null];
   let subItemsMap = {};
 
-  const SAMPLE_TEMPLATES = [
+  // DANH MUC CHUONG TRINH TOAN 10 - 11 - 12 (KET NOI TRI THUC VOI CUOC SONG)
+  const CURRICULUM_CHAPTERS = {
+    "12": [
+      "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+      "Chương II: Vectơ và hệ trục tọa độ trong không gian",
+      "Chương III: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",
+      "Chương IV: Nguyên hàm và tích phân",
+      "Chương V: Phương pháp tọa độ trong không gian (Oxyz)",
+      "Chương VI: Xác suất có điều kiện"
+    ],
+    "11": [
+      "Chương I: Hàm số lượng giác và phương trình lượng giác",
+      "Chương II: Dãy số. Cấp số cộng và cấp số nhân",
+      "Chương III: Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm",
+      "Chương IV: Quan hệ song song trong không gian",
+      "Chương V: Giới hạn. Hàm số liên tục",
+      "Chương VI: Hàm số mũ và hàm số lôgarit",
+      "Chương VII: Quan hệ vuông góc trong không gian",
+      "Chương VIII: Các quy tắc tính xác suất",
+      "Chương IX: Đạo hàm"
+    ],
+    "10": [
+      "Chương I: Mệnh đề và tập hợp",
+      "Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
+      "Chương III: Hệ thức lượng trong tam giác",
+      "Chương IV: Vectơ",
+      "Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm",
+      "Chương VI: Hàm số, đồ thị và ứng dụng",
+      "Chương VII: Phương pháp tọa độ trong mặt phẳng (Oxy)",
+      "Chương VIII: Đại số tổ hợp",
+      "Chương IX: Tính xác suất theo định nghĩa cổ điển"
+    ]
+  };
+
+  // NGAN HANG MAU CAU HOI DOI SO THEO TUNG KHOI - CHUONG - MUC DO - PHAN
+  const PARAMETRIC_BANK = [
+    // --- KHOI 12 ---
     {
-      title: "Mẫu Phần I (TN): Phương trình bậc nhất đổi số",
-      loai: "TracNghiem",
-      noiDung: "Tìm nghiệm của phương trình ${a}x - {a*b} = 0$.",
-      dapAnDung: "$x = {b}$",
-      nhieu1: "$x = {b+1}$",
-      nhieu2: "$x = {-b}$",
-      nhieu3: "$x = {a+b}$",
-      rangeA: "2..7", rangeB: "1..6", rangeC: "1..9"
+      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho hàm số $y = {a}x^3 - {3*a*b}x^2 + {c}$. Điểm cực đại của hàm số đã cho là:",
+      dapAnDung: "$x = 0$", nhieu1: "$x = {2*b}$", nhieu2: "$x = {b}$", nhieu3: "$x = {-2*b}$",
+      rangeA: "1..4", rangeB: "1..4", rangeC: "1..9"
     },
     {
-      title: "Mẫu Phần I (TN): Đạo hàm đa thức đổi số",
-      loai: "TracNghiem",
-      noiDung: "Tính đạo hàm của hàm số $y = {a}x^{{b}} - {c}x + 5$.",
-      dapAnDung: "$y' = {a*b}x^{{b-1}} - {c}$",
-      nhieu1: "$y' = {a}x^{{b-1}} - {c}$",
-      nhieu2: "$y' = {a*b}x^{{b}} - {c}$",
-      nhieu3: "$y' = {b}x^{{b-1}} - {c}$",
-      rangeA: "2..5", rangeB: "3..5", rangeC: "2..8"
+      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Giá trị lớn nhất của hàm số $y = x^3 - {3*b*b}x + {c}$ trên đoạn $[0; {2*b}]$ bằng:",
+      dapAnDung: "${2*b*b*b + c}$", nhieu1: "${c - 2*b*b*b}$", nhieu2: "${c}$", nhieu3: "${4*b*b*b + c}$",
+      rangeA: "1..3", rangeB: "1..3", rangeC: "1..8"
     },
     {
-      title: "Mẫu Phần II (Đúng/Sai): Hàm số bậc hai đổi số",
-      loai: "DungSai",
+      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "DungSai",
+      noiDung: "Cho hàm số $y = \dfrac{{a}x + {b}}{x - {c}}$. Xét tính đúng sai của các mệnh đề sau:",
+      dapAnDung: "D|D|S|D",
+      nhieu1: "Đồ thị hàm số có tiệm cận đứng là đường thẳng $x = {c}$. || Đồ thị hàm số có tiệm cận ngang là đường thẳng $y = {a}$.",
+      nhieu2: "Hàm số đồng biến trên từng khoảng xác định khi ${a*c + b} > 0$. || Giao điểm của hai đường tiệm cận có tọa độ là $({c}; {a})$.",
+      nhieu3: "", rangeA: "2..5", rangeB: "1..6", rangeC: "1..5"
+    },
+    {
+      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Tìm giá trị cực tiểu của hàm số $y = x^3 - {3*a*a}x + {b}$.",
+      dapAnDung: "{b - 2*a*a*a}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "1..3", rangeB: "5..15", rangeC: "1..5"
+    },
+    {
+      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\vec{u} = ({a}; -{b}; {c})$ và $\vec{v} = (1; {b}; -2)$. Tọa độ của vectơ $\vec{u} + \vec{v}$ là:",
+      dapAnDung: "$({a+1}; 0; {c-2})$", nhieu1: "$({a-1}; {2*b}; {c+2})$", nhieu2: "$({a+1}; {2*b}; {c-2})$", nhieu3: "$({a}; 0; {c})$",
+      rangeA: "2..7", rangeB: "1..5", rangeC: "3..9"
+    },
+    {
+      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      noiDung: "Trong không gian $Oxyz$, cho điểm $A({a}; {b}; {c})$ và $B({a+2}; {b-1}; {c+2})$. Tính độ dài đoạn thẳng $AB$.",
+      dapAnDung: "3", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "1..6", rangeB: "2..7", rangeC: "1..6"
+    },
+    {
+      khoi: "12", chuong: "Chương IV: Nguyên hàm và tích phân", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Tích phân $\int_0^{{b}} {3*a}x^2\,dx$ có giá trị bằng:",
+      dapAnDung: "${a*b*b*b}$", nhieu1: "${3*a*b*b}$", nhieu2: "${a*b*b}$", nhieu3: "${6*a*b}$",
+      rangeA: "1..5", rangeB: "1..3", rangeC: "1..9"
+    },
+    {
+      khoi: "12", chuong: "Chương V: Phương pháp tọa độ trong không gian (Oxyz)", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong không gian $Oxyz$, mặt phẳng $(P): {a}x - {b}y + {c}z - 5 = 0$ có một vectơ pháp tuyến là:",
+      dapAnDung: "$\vec{n} = ({a}; -{b}; {c})$", nhieu1: "$\vec{n} = ({a}; {b}; {c})$", nhieu2: "$\vec{n} = (-{b}; {c}; -5)$", nhieu3: "$\vec{n} = ({a}; -{b}; -5)$",
+      rangeA: "2..6", rangeB: "1..5", rangeC: "2..7"
+    },
+
+    // --- KHOI 11 ---
+    {
+      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Tập xác định của hàm số $y = \dfrac{{a}}{\sin(x - {b})}$ là:",
+      dapAnDung: "$\mathbb{R} \setminus \{{b} + k\pi, k \in \mathbb{Z}\}$",
+      nhieu1: "$\mathbb{R} \setminus \{{b} + k2\pi, k \in \mathbb{Z}\}$",
+      nhieu2: "$\mathbb{R} \setminus \{{a} + k\pi, k \in \mathbb{Z}\}$",
+      nhieu3: "$\mathbb{R}$",
+      rangeA: "2..6", rangeB: "1..5", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Giá trị lớn nhất của hàm số $y = {a}\sin x + {b}$ bằng:",
+      dapAnDung: "${a + b}$", nhieu1: "${b - a}$", nhieu2: "${a}$", nhieu3: "${2*a + b}$",
+      rangeA: "2..6", rangeB: "1..7", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "DungSai",
+      noiDung: "Cho hàm số $y = {a}\cos x - {b}$. Xét tính đúng sai của các mệnh đề sau:",
+      dapAnDung: "D|S|D|D",
+      nhieu1: "Tập xác định của hàm số là $D = \mathbb{R}$. || Hàm số đã cho là hàm số lẻ.",
+      nhieu2: "Giá trị lớn nhất của hàm số bằng ${a - b}$. || Chu kì tuần hoàn của hàm số là $T = 2\pi$.",
+      nhieu3: "", rangeA: "3..7", rangeB: "1..4", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Số nghiệm của phương trình $\sin x = \dfrac{1}{{a}}$ trên đoạn $[0; {2*b}\pi]$ là bao nhiêu?",
+      dapAnDung: "{2*b}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "2..5", rangeB: "1..4", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và công sai $d = {b}$. Số hạng $u_4$ của cấp số cộng đó bằng:",
+      dapAnDung: "${a + 3*b}$", nhieu1: "${a + 4*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${4*a + b}$",
+      rangeA: "1..6", rangeB: "2..6", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Cho cấp số nhân $(u_n)$ có $u_1 = {a}$ và công bội $q = {b}$. Số hạng $u_3$ bằng:",
+      dapAnDung: "${a*b*b}$", nhieu1: "${a*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${a*b*b*b}$",
+      rangeA: "1..4", rangeB: "2..4", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và $u_5 = {a + 4*b}$. Tính tổng $5$ số hạng đầu tiên $S_5$ của cấp số cộng đó.",
+      dapAnDung: "{5*(a + 2*b)}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "1..5", rangeB: "1..5", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương VI: Hàm số mũ và hàm số lôgarit", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Nghiệm của phương trình ${a}^x = {a*a*a}$ là:",
+      dapAnDung: "$x = 3$", nhieu1: "$x = {a}$", nhieu2: "$x = 2$", nhieu3: "$x = {a*a}$",
+      rangeA: "2..6", rangeB: "1..5", rangeC: "1..9"
+    },
+    {
+      khoi: "11", chuong: "Chương IX: Đạo hàm", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Đạo hàm của hàm số $y = {a}x^{{b}} + {c}x$ là:",
+      dapAnDung: "$y' = {a*b}x^{{b-1}} + {c}$",
+      nhieu1: "$y' = {a}x^{{b-1}} + {c}$",
+      nhieu2: "$y' = {a*b}x^{{b}} + {c}$",
+      nhieu3: "$y' = {b}x^{{b-1}} + {c}$",
+      rangeA: "2..6", rangeB: "3..5", rangeC: "2..8"
+    },
+    {
+      khoi: "11", chuong: "Chương IX: Đạo hàm", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Tính hệ số góc của tiếp tuyến của đồ thị hàm số $y = {a}x^2 - {b}x + {c}$ tại điểm có hoành độ $x_0 = 1$.",
+      dapAnDung: "{2*a - b}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "2..6", rangeB: "1..5", rangeC: "1..9"
+    },
+
+    // --- KHOI 10 ---
+    {
+      khoi: "10", chuong: "Chương I: Mệnh đề và tập hợp", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho hai tập hợp $A = \{{a}; {a+1}; {a+2}\}$ và $B = \{{a+1}; {a+2}; {a+3}\}$. Tập hợp $A \cap B$ là:",
+      dapAnDung: "$\{{a+1}; {a+2}\}$", nhieu1: "$\{{a}; {a+3}\}$", nhieu2: "$\{{a}; {a+1}; {a+2}; {a+3}\}$", nhieu3: "$\{{a}\}$",
+      rangeA: "1..6", rangeB: "1..5", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Cặp số nào sau đây là nghiệm của bất phương trình ${a}x + {b}y > {a + 2*b}$?",
+      dapAnDung: "$(2; 2)$", nhieu1: "$(0; 0)$", nhieu2: "$(1; 1)$", nhieu3: "$(0; 1)$",
+      rangeA: "2..5", rangeB: "2..5", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VI: Hàm số, đồ thị và ứng dụng", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hàm số bậc hai $y = {a}x^2 - {2*a*b}x + {c}$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
-      nhieu1: "Đồ thị hàm số có bề lõm hướng lên trên. || Trục đối xứng của đồ thị là đường thẳng $x = {b}$.",
-      nhieu2: "Giá trị của hàm số tại $x = 0$ bằng ${c + 1}$. || Hàm số đồng biến trên khoảng $({b}; +\infty)$.",
-      nhieu3: "",
-      rangeA: "1..4", rangeB: "1..5", rangeC: "2..9"
+      nhieu1: "Đồ thị hàm số là một parabol có bề lõm hướng lên trên. || Trục đối xứng của đồ thị là đường thẳng $x = {b}$.",
+      nhieu2: "Đồ thị cắt trục tung tại điểm có tung độ bằng ${c + 2}$. || Hàm số đồng biến trên khoảng $({b}; +\infty)$.",
+      nhieu3: "", rangeA: "1..4", rangeB: "1..5", rangeC: "2..8"
     },
     {
-      title: "Mẫu Phần III (Trả lời ngắn): Cấp số cộng đổi số",
-      loai: "TraLoiNgan",
-      noiDung: "Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1 = {a}$ và công sai $d = {b}$. Tính giá trị của số hạng $u_6$.",
-      dapAnDung: "{a + 5*b}",
-      nhieu1: "", nhieu2: "", nhieu3: "",
-      rangeA: "1..6", rangeB: "2..7", rangeC: "1..9"
+      khoi: "10", chuong: "Chương VI: Hàm số, đồ thị và ứng dụng", mucDo: "VanDung", loai: "TraLoiNgan",
+      noiDung: "Tìm hoành độ đỉnh của parabol $(P): y = {a}x^2 - {2*a*b}x + {c}$.",
+      dapAnDung: "{b}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "1..5", rangeB: "1..7", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương VII: Phương pháp tọa độ trong mặt phẳng (Oxy)", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Trong mặt phẳng $Oxy$, đường thẳng $d: {a}x + {b}y - {c} = 0$ có một vectơ pháp tuyến là:",
+      dapAnDung: "$\vec{n} = ({a}; {b})$", nhieu1: "$\vec{n} = ({b}; {a})$", nhieu2: "$\vec{n} = ({a}; -{b})$", nhieu3: "$\vec{n} = (-{b}; -{a})$",
+      rangeA: "2..6", rangeB: "1..5", rangeC: "1..9"
+    },
+    {
+      khoi: "10", chuong: "Chương III: Hệ thức lượng trong tam giác", mucDo: "ThongHieu", loai: "TracNghiem",
+      noiDung: "Cho tam giác $ABC$ vuông tại $A$ có kích thước hai cạnh góc vuông như hình vẽ bên dưới. Độ dài cạnh huyền $BC$ bằng:",
+      dapAnDung: "${a*5}$", nhieu1: "${a*7}$", nhieu2: "${a*6}$", nhieu3: "${a*4}$",
+      rangeA: "1..5", rangeB: "1..4", rangeC: "1..9",
+      hinhAnh: "<svg viewBox='0 0 240 150' class='w-56 mx-auto'><polygon points='40,120 40,30 190,120' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2.5'/><polyline points='40,106 54,106 54,120' fill='none' stroke='#1d4ed8' stroke-width='1.5'/><text x='24' y='28' font-size='13' font-weight='bold'>B</text><text x='24' y='132' font-size='13' font-weight='bold'>A</text><text x='195' y='132' font-size='13' font-weight='bold'>C</text><text x='12' y='80' font-size='13' fill='#b91c1c' font-weight='bold'>{a*3}</text><text x='108' y='138' font-size='13' fill='#b91c1c' font-weight='bold'>{a*4}</text></svg>"
+    },
+    {
+      khoi: "11", chuong: "Chương VII: Quan hệ vuông góc trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông cạnh $a = {a}$, cạnh bên $SA = {3*b}$ vuông góc với mặt phẳng đáy (như hình minh họa). Tính thể tích khối chóp $S.ABCD$.",
+      dapAnDung: "{a*a*b}", nhieu1: "", nhieu2: "", nhieu3: "",
+      rangeA: "2..5", rangeB: "1..4", rangeC: "1..9",
+      hinhAnh: "<svg viewBox='0 0 250 175' class='w-60 mx-auto'><polygon points='75,30 35,145 145,145 205,105 95,105' fill='none' stroke='#cbd5e1' stroke-width='1'/><line x1='75' y1='30' x2='75' y2='105' stroke='#1d4ed8' stroke-width='2' stroke-dasharray='4,3'/><line x1='75' y1='105' x2='35' y2='145' stroke='#1d4ed8' stroke-width='2' stroke-dasharray='4,3'/><line x1='75' y1='105' x2='205' y2='105' stroke='#1d4ed8' stroke-width='2' stroke-dasharray='4,3'/><line x1='35' y1='145' x2='145' y2='145' stroke='#0f172a' stroke-width='2.2'/><line x1='145' y1='145' x2='205' y2='105' stroke='#0f172a' stroke-width='2.2'/><line x1='75' y1='30' x2='35' y2='145' stroke='#0f172a' stroke-width='2.2'/><line x1='75' y1='30' x2='145' y2='145' stroke='#0f172a' stroke-width='2.2'/><line x1='75' y1='30' x2='205' y2='105' stroke='#0f172a' stroke-width='2.2'/><text x='70' y='22' font-size='12' font-weight='bold'>S</text><text x='60' y='103' font-size='12' font-weight='bold'>A</text><text x='20' y='152' font-size='12' font-weight='bold'>B</text><text x='145' y='158' font-size='12' font-weight='bold'>C</text><text x='210' y='108' font-size='12' font-weight='bold'>D</text><text x='42' y='72' font-size='12' fill='#b91c1c' font-weight='bold'>h={3*b}</text><text x='82' y='162' font-size='12' fill='#047857' font-weight='bold'>cạnh={a}</text></svg>"
+    },
+    {
+      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
+      noiDung: "Cho hàm số $y = f(x)$ có đồ thị như hình vẽ bên dưới. Giá trị cực đại của hàm số đã cho bằng:",
+      dapAnDung: "${a + 2}$", nhieu1: "${a - 2}$", nhieu2: "$-1$", nhieu3: "$1$",
+      rangeA: "1..6", rangeB: "1..5", rangeC: "1..9",
+      hinhAnh: "<svg viewBox='0 0 240 165' class='w-56 mx-auto'><line x1='15' y1='115' x2='225' y2='115' stroke='#64748b' stroke-width='1.5'/><line x1='120' y1='155' x2='120' y2='12' stroke='#64748b' stroke-width='1.5'/><polygon points='225,115 218,111 218,119' fill='#64748b'/><polygon points='120,12 116,19 124,19' fill='#64748b'/><path d='M 45,145 Q 85,15 120,75 T 195,20' fill='none' stroke='#2563eb' stroke-width='2.5'/><line x1='85' y1='45' x2='120' y2='45' stroke='#dc2626' stroke-dasharray='3,3'/><line x1='85' y1='45' x2='85' y2='115' stroke='#dc2626' stroke-dasharray='3,3'/><text x='125' y='49' font-size='12' fill='#dc2626' font-weight='bold'>{a + 2}</text><text x='78' y='128' font-size='11'>-1</text><text x='215' y='128' font-size='11'>x</text><text x='126' y='22' font-size='11'>y</text></svg>"
     }
   ];
 
@@ -594,7 +924,167 @@
     alert("Đã lưu cấu hình kết nối!");
   }
 
-  // --- QUAN TRI ADMIN ---
+  // --- QUAN TRI ADMIN: BO CHON KHOI - CHUONG - MUC DO - SO CAU ---
+  function initCurriculumSelector() {
+    onChangeGenKhoi();
+  }
+
+  function onChangeGenKhoi() {
+    const khoi = document.getElementById("genKhoi").value;
+    const chapters = CURRICULUM_CHAPTERS[khoi] || [];
+    const sel = document.getElementById("genChuong");
+    sel.innerHTML = `<option value="ALL_CHAPTERS">-- Tất cả các chương Khối ${khoi} (Ôn tập tổng hợp) --</option>` +
+      chapters.map(ch => `<option value="${ch}">${ch}</option>`).join("");
+    capNhatThongKeKho();
+  }
+
+  function onChangeGenChuong() {
+    capNhatThongKeKho();
+  }
+
+  function getSelectedMucDoList() {
+    let list = [];
+    if (document.getElementById("chkMucDoNB").checked) list.push("NhanBiet");
+    if (document.getElementById("chkMucDoTH").checked) list.push("ThongHieu");
+    if (document.getElementById("chkMucDoVD").checked) list.push("VanDung");
+    return list;
+  }
+
+  function filterParametricTemplates() {
+    const khoi = document.getElementById("genKhoi").value;
+    const chuong = document.getElementById("genChuong").value;
+    const levels = getSelectedMucDoList();
+
+    return PARAMETRIC_BANK.filter(item => {
+      if (item.khoi !== khoi) return false;
+      if (chuong !== "ALL_CHAPTERS" && item.chuong !== chuong) return false;
+      if (levels.length > 0 && !levels.includes(item.mucDo)) return false;
+      return true;
+    });
+  }
+
+  function capNhatThongKeKho() {
+    const pool = filterParametricTemplates();
+    const p1 = pool.filter(x => x.loai === "TracNghiem").length;
+    const p2 = pool.filter(x => x.loai === "DungSai").length;
+    const p3 = pool.filter(x => x.loai === "TraLoiNgan").length;
+    document.getElementById("lblKhoAvailable").innerHTML =
+      `Mẫu đổi số khớp điều kiện: <b>${p1}</b> dạng TN, <b>${p2}</b> dạng Đ/S, <b>${p3}</b> dạng TLN (tự động nhân bản & biến đổi số cho đủ số câu yêu cầu).`;
+  }
+
+  async function adminAutoGenerateExam() {
+    const khoi = document.getElementById("genKhoi").value;
+    const chuong = document.getElementById("genChuong").value;
+    const levels = getSelectedMucDoList();
+    if (levels.length === 0) {
+      alert("Vui lòng chọn ít nhất 1 mức độ (Nhận biết, Thông hiểu hoặc Vận dụng)!");
+      return;
+    }
+
+    const nP1 = Math.max(0, parseInt(document.getElementById("genSoCauP1").value, 10) || 0);
+    const nP2 = Math.max(0, parseInt(document.getElementById("genSoCauP2").value, 10) || 0);
+    const nP3 = Math.max(0, parseInt(document.getElementById("genSoCauP3").value, 10) || 0);
+    if (nP1 + nP2 + nP3 === 0) {
+      alert("Vui lòng nhập số câu ít nhất cho 1 phần!");
+      return;
+    }
+
+    const maKyThi = document.getElementById("genMaKyThi").value.trim().toUpperCase();
+    const thoiGian = Number(document.getElementById("genThoiGian").value) || 15;
+    const replaceOld = document.getElementById("genReplaceOld").checked;
+    if (!maKyThi) {
+      alert("Vui lòng nhập Mã đề (VD: TX1_HK1)!");
+      return;
+    }
+
+    const pool = filterParametricTemplates();
+    const fallbackPool = PARAMETRIC_BANK.filter(x => x.khoi === khoi);
+
+    function pickItems(loai, count) {
+      if (count <= 0) return [];
+      let src = pool.filter(x => x.loai === loai);
+      if (src.length === 0) src = fallbackPool.filter(x => x.loai === loai);
+      if (src.length === 0) src = PARAMETRIC_BANK.filter(x => x.loai === loai);
+      let res = [];
+      for (let i = 0; i < count; i++) {
+        const tpl = src[i % src.length];
+        const shift = (i % 4) + 1;
+        res.push({
+          loai: tpl.loai,
+          noiDung: tpl.noiDung,
+          dapAnDung: tpl.dapAnDung,
+          nhieu1: tpl.nhieu1,
+          nhieu2: tpl.nhieu2,
+          nhieu3: tpl.nhieu3,
+          rangeA: `${1 + shift}..${5 + shift}`,
+          rangeB: `${1 + (i % 3)}..${4 + (i % 3)}`,
+          rangeC: `${2 + shift}..${8 + shift}`,
+          chuong: tpl.chuong,
+          mucDo: tpl.mucDo,
+          hinhAnh: tpl.hinhAnh || ""
+        });
+      }
+      return res;
+    }
+
+    const generatedItems = [
+      ...pickItems("TracNghiem", nP1),
+      ...pickItems("DungSai", nP2),
+      ...pickItems("TraLoiNgan", nP3)
+    ];
+
+    let cheDo = "3Phan";
+    let diemP1 = 3, diemP2 = 4, diemP3 = 3;
+    if (nP1 > 0 && nP2 === 0 && nP3 === 0) { cheDo = "ChiP1"; diemP1 = 10; diemP2 = 0; diemP3 = 0; }
+    else if (nP2 > 0 && nP1 === 0 && nP3 === 0) { cheDo = "ChiP2"; diemP1 = 0; diemP2 = 10; diemP3 = 0; }
+    else if (nP3 > 0 && nP1 === 0 && nP2 === 0) { cheDo = "ChiP3"; diemP1 = 0; diemP2 = 0; diemP3 = 10; }
+    else {
+      const activeParts = (nP1 > 0 ? 1 : 0) + (nP2 > 0 ? 1 : 0) + (nP3 > 0 ? 1 : 0);
+      if (activeParts === 2) {
+        if (nP1 === 0) { diemP1 = 0; diemP2 = 6; diemP3 = 4; }
+        if (nP2 === 0) { diemP1 = 6; diemP2 = 0; diemP3 = 4; }
+        if (nP3 === 0) { diemP1 = 5; diemP2 = 5; diemP3 = 0; }
+      }
+    }
+
+    const shortChapter = chuong === "ALL_CHAPTERS" ? `Tổng hợp Toán ${khoi}` : chuong.split(":")[0];
+    const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (Khối ${khoi})`;
+
+    const btn = document.getElementById("btnAutoGen");
+    btn.innerText = "Đang khởi tạo đề đổi số..."; btn.disabled = true;
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminAutoGenerateExam",
+          adminPass: adminPasswordSession,
+          maKyThi,
+          tenKyThi,
+          thoiGian,
+          trangThai: "DangMo",
+          khoi,
+          chuong,
+          cauTrucStr: `${cheDo}|${diemP1}|${diemP2}|${diemP3}`,
+          replaceOld,
+          items: generatedItems
+        })
+      }).then(r => r.json());
+
+      btn.innerText = "SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG"; btn.disabled = false;
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById("qMaKyThi").value = maKyThi;
+        document.getElementById("lblCurrentEditExam").innerText = maKyThi;
+        await taiLaiDuLieuAdmin();
+        await taiDanhSachCauHoiDe();
+      }
+    } catch (e) {
+      btn.innerText = "SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG"; btn.disabled = false;
+      alert("Lỗi kết nối máy chủ!");
+    }
+  }
+
   function chonTabAdmin(idx) {
     [1, 2, 3].forEach(i => {
       const btn = document.getElementById(`admTabBtn${i}`);
@@ -610,7 +1100,7 @@
   }
 
   function chonSubTabQ(idx) {
-    [1, 2, 3].forEach(i => {
+    [1, 2].forEach(i => {
       const btn = document.getElementById(`subQTab${i}`);
       const pnl = document.getElementById(`subQPanel${i}`);
       if (i === idx) {
@@ -621,10 +1111,6 @@
         pnl.classList.add("hidden");
       }
     });
-  }
-
-  function setQuickTime(mins) {
-    document.getElementById("cfgThoiGian").value = mins;
   }
 
   function onChangeTrangThaiThi() {
@@ -677,45 +1163,6 @@
     }
   }
 
-  function renderTemplateBank() {
-    const el = document.getElementById("templateBankList");
-    el.innerHTML = SAMPLE_TEMPLATES.map((tpl, i) => `
-      <div class="p-3 bg-slate-50 border rounded-xl flex justify-between items-center gap-2">
-        <div>
-          <p class="font-bold text-slate-800">${tpl.title}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${tpl.noiDung}</p>
-        </div>
-        <button onclick="chenMauVaoDe(${i})" class="shrink-0 bg-blue-600 text-white font-bold px-2.5 py-1.5 rounded-lg text-[11px]">Chèn vào đề</button>
-      </div>`).join("");
-  }
-
-  async function chenMauVaoDe(idx) {
-    const maKyThi = document.getElementById("qMaKyThi").value.trim().toUpperCase();
-    if (!maKyThi) { alert("Vui lòng chọn hoặc nhập Mã đề ở Bước 1 trước!"); return; }
-    const tpl = SAMPLE_TEMPLATES[idx];
-    const res = await fetch(SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({
-        action: "adminSaveQuestion",
-        adminPass: adminPasswordSession,
-        rowIndex: 0,
-        maKyThi,
-        loai: tpl.loai,
-        noiDung: tpl.noiDung,
-        dapAnDung: tpl.dapAnDung,
-        nhieu1: tpl.nhieu1,
-        nhieu2: tpl.nhieu2,
-        nhieu3: tpl.nhieu3,
-        rangeA: tpl.rangeA,
-        rangeB: tpl.rangeB,
-        rangeC: tpl.rangeC
-      })
-    }).then(r => r.json());
-    alert(res.message);
-    taiDanhSachCauHoiDe();
-    taiLaiDuLieuAdmin();
-  }
-
   function onChangeCheDoDe() {
     const mode = document.getElementById("cfgCheDo").value;
     const splitBox = document.getElementById("cfgScoreSplitBox");
@@ -733,6 +1180,7 @@
     document.getElementById("cfgMaKyThi").value = "";
     document.getElementById("cfgTenKyThi").value = "";
     document.getElementById("cfgThoiGian").value = 15;
+    document.getElementById("cfgKhoi").value = "TatCa";
     document.getElementById("cfgCheDo").value = "3Phan";
     document.getElementById("cfgTrangThai").value = "DangMo";
     document.getElementById("cfgStartTime").value = "";
@@ -751,6 +1199,7 @@
     document.getElementById("lblCurrentEditExam").innerText = ex.maKyThi;
     document.getElementById("cfgTenKyThi").value = ex.tenKyThi;
     document.getElementById("cfgThoiGian").value = ex.thoiGian;
+    document.getElementById("cfgKhoi").value = ex.khoi || "TatCa";
     document.getElementById("cfgTrangThai").value = ex.trangThai;
     document.getElementById("cfgStartTime").value = ex.startTime || "";
     document.getElementById("cfgEndTime").value = ex.endTime || "";
@@ -769,6 +1218,7 @@
     const maKyThi = document.getElementById("cfgMaKyThi").value.trim().toUpperCase();
     const tenKyThi = document.getElementById("cfgTenKyThi").value.trim();
     const thoiGian = document.getElementById("cfgThoiGian").value;
+    const khoi = document.getElementById("cfgKhoi").value;
     const trangThai = document.getElementById("cfgTrangThai").value;
     const cheDo = document.getElementById("cfgCheDo").value;
     const startTime = document.getElementById("cfgStartTime").value;
@@ -791,7 +1241,7 @@
       body: JSON.stringify({
         action: "adminSaveExamConfig",
         adminPass: adminPasswordSession,
-        maKyThi, tenKyThi, thoiGian, trangThai, cheDo, diemP1, diemP2, diemP3, startTime, endTime
+        maKyThi, tenKyThi, thoiGian, trangThai, cheDo, diemP1, diemP2, diemP3, startTime, endTime, khoi
       })
     }).then(r => r.json());
     document.getElementById("qMaKyThi").value = maKyThi;
@@ -813,28 +1263,116 @@
     }
   }
 
+  function normalizeImageUrl(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    if (!s) return "";
+    // Chuyen link chia se Google Drive thanh link anh hien thi truc tiep
+    const driveMatch = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (driveMatch) {
+      return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+    }
+    const openMatch = s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+    if (openMatch) {
+      return `https://lh3.googleusercontent.com/d/${openMatch[1]}`;
+    }
+    return s;
+  }
+
+  function renderIllustrationHtml(rawImg, vars) {
+    const s = String(rawImg || "").trim();
+    if (!s) return "";
+    // Neu la ma SVG (hinh ve dong doi so theo bien a, b, c)
+    if (s.startsWith("<svg")) {
+      const renderedSvg = vars ? renderTemplate(s, vars) : s;
+      return `<div class="my-2.5 p-2 bg-white rounded-xl border flex justify-center overflow-x-auto">${renderedSvg}</div>`;
+    }
+    // Neu la link anh hoac Base64 data:image
+    const src = normalizeImageUrl(s);
+    return `<div class="my-2.5 p-2 bg-white rounded-xl border flex justify-center"><img src="${src}" alt="Hình minh họa" class="max-h-56 rounded-lg object-contain"></div>`;
+  }
+
+  // Tu dong nen anh chup tu dien thoai / may tinh xuong chieu rong toi da 480px de luu gon vao Google Sheets
+  function xuLyTaiAnhMinhHoa(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const maxW = 460;
+        let w = img.width, h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+        if (dataUrl.length > 45000) {
+          alert("Ảnh quá nặng! Vui lòng chọn ảnh gọn hơn hoặc dán link Google Drive / GitHub.");
+          return;
+        }
+        document.getElementById("qHinhAnh").value = dataUrl;
+        capNhatXemTruocHinh();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function chenMauHinhDongSVG() {
+    document.getElementById("qHinhAnh").value = "<svg viewBox='0 0 240 150' class='w-56 mx-auto'><polygon points='40,120 40,30 190,120' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2.5'/><polyline points='40,106 54,106 54,120' fill='none' stroke='#1d4ed8' stroke-width='1.5'/><text x='24' y='28' font-size='13' font-weight='bold'>B</text><text x='24' y='132' font-size='13' font-weight='bold'>A</text><text x='195' y='132' font-size='13' font-weight='bold'>C</text><text x='12' y='80' font-size='13' fill='#b91c1c' font-weight='bold'>{a*3}</text><text x='108' y='138' font-size='13' fill='#b91c1c' font-weight='bold'>{a*4}</text></svg>";
+    capNhatXemTruocHinh();
+  }
+
+  function xoaHinhMinhHoa() {
+    document.getElementById("qHinhAnh").value = "";
+    const f = document.getElementById("qFileImg");
+    if (f) f.value = "";
+    capNhatXemTruocHinh();
+  }
+
+  function capNhatXemTruocHinh() {
+    const val = document.getElementById("qHinhAnh").value.trim();
+    const box = document.getElementById("qImgPreviewBox");
+    if (!val) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = renderIllustrationHtml(val, { a: 2, b: 3, c: 4 });
+  }
+
   function renderAdminQuestionList() {
     const el = document.getElementById("adminQuestionList");
     document.getElementById("lblCountQuestions").innerText = `(${currentAdminQuestions.length} câu)`;
     if (currentAdminQuestions.length === 0) {
-      el.innerHTML = "<p class='text-slate-400 text-center py-3'>Đề này chưa có câu hỏi nào. Hãy soạn câu hỏi ở phía trên.</p>";
+      el.innerHTML = "<p class='text-slate-400 text-center py-3'>Đề này chưa có câu hỏi nào. Hãy bấm nút Sinh đề tự động ở trên hoặc soạn câu hỏi thủ công.</p>";
       return;
     }
+    const mucDoMap = { "NhanBiet": "Nhận biết", "ThongHieu": "Thông hiểu", "VanDung": "Vận dụng" };
     el.innerHTML = currentAdminQuestions.map((q, idx) => {
       const badge = q.loai === "DungSai" ? `<span class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold">Phần II - Đ/S</span>` :
                     q.loai === "TraLoiNgan" ? `<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Phần III - TLN</span>` :
                     `<span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">Phần I - TN</span>`;
+      const mdBadge = q.mucDo ? `<span class="bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded text-[10px] font-semibold ml-1">${mucDoMap[q.mucDo] || q.mucDo}</span>` : "";
+      const imgBadge = q.hinhAnh ? `<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded text-[10px] font-bold ml-1">Có hình</span>` : "";
       return `
         <div class="p-3 bg-slate-50 border rounded-xl">
           <div class="flex justify-between items-start gap-2 mb-1">
-            <div>${badge} <span class="font-bold text-slate-700 ml-1">Câu ${idx + 1}</span></div>
+            <div>${badge}${mdBadge}${imgBadge} <span class="font-bold text-slate-700 ml-1">Câu ${idx + 1}</span></div>
             <div class="flex gap-1.5 shrink-0">
               <button onclick="batDauSuaCauHoi(${idx})" class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded">Sửa</button>
               <button onclick="xoaCauHoi(${q.rowIndex})" class="px-2 py-0.5 bg-red-100 text-red-700 font-bold rounded">Xóa</button>
             </div>
           </div>
           <p class="text-slate-800 font-medium">${q.noiDung}</p>
-          <p class="text-[11px] text-emerald-700 mt-1">Đáp án chuẩn: <b>${q.dapAnDung}</b> | Biến: a=${q.rangeA}, b=${q.rangeB}, c=${q.rangeC}</p>
+          ${q.hinhAnh ? renderIllustrationHtml(q.hinhAnh, { a: 2, b: 3, c: 4 }) : ""}
+          <p class="text-[11px] text-emerald-700 mt-1">Đáp án chuẩn: <b>${q.dapAnDung}</b> | Biến đổi số: a=${q.rangeA}, b=${q.rangeB}, c=${q.rangeC}</p>
         </div>`;
     }).join("");
   }
@@ -849,8 +1387,11 @@
     document.getElementById("btnSaveQuestion").innerText = "CẬP NHẬT CÂU HỎI NÀY";
 
     document.getElementById("qLoai").value = q.loai;
+    if (q.mucDo) document.getElementById("qMucDo").value = q.mucDo;
     onChangeLoaiCauHoi();
     document.getElementById("qNoiDung").value = q.noiDung;
+    document.getElementById("qHinhAnh").value = q.hinhAnh || "";
+    capNhatXemTruocHinh();
     document.getElementById("qRangeA").value = q.rangeA;
     document.getElementById("qRangeB").value = q.rangeB;
     document.getElementById("qRangeC").value = q.rangeC;
@@ -877,10 +1418,11 @@
 
   function huySuaCauHoi() {
     document.getElementById("editRowIndex").value = "0";
-    document.getElementById("lblFormMode").innerText = "Đang thêm câu hỏi mới:";
+    document.getElementById("lblFormMode").innerText = "Thêm câu hỏi thủ công vào đề:";
     document.getElementById("btnCancelEdit").classList.add("hidden");
     document.getElementById("btnSaveQuestion").innerText = "LƯU CÂU HỎI VÀO ĐỀ";
     document.getElementById("qNoiDung").value = "";
+    xoaHinhMinhHoa();
     document.getElementById("qP1Dung").value = "";
     document.getElementById("qP1Nhieu1").value = "";
     document.getElementById("qP1Nhieu2").value = "";
@@ -893,7 +1435,11 @@
     const rowIndex = Number(document.getElementById("editRowIndex").value) || 0;
     const maKyThi = document.getElementById("qMaKyThi").value.trim().toUpperCase();
     const loai = document.getElementById("qLoai").value;
+    const mucDo = document.getElementById("qMucDo").value;
+    const khoi = document.getElementById("genKhoi").value;
+    const chuong = document.getElementById("genChuong").value;
     const noiDung = document.getElementById("qNoiDung").value.trim();
+    const hinhAnh = document.getElementById("qHinhAnh").value.trim();
     const rangeA = document.getElementById("qRangeA").value.trim();
     const rangeB = document.getElementById("qRangeB").value.trim();
     const rangeC = document.getElementById("qRangeC").value.trim();
@@ -922,7 +1468,7 @@
       body: JSON.stringify({
         action: "adminSaveQuestion",
         adminPass: adminPasswordSession,
-        rowIndex, maKyThi, loai, noiDung, dapAnDung, nhieu1, nhieu2, nhieu3, rangeA, rangeB, rangeC
+        rowIndex, maKyThi, loai, noiDung, dapAnDung, nhieu1, nhieu2, nhieu3, rangeA, rangeB, rangeC, khoi, chuong, mucDo, hinhAnh
       })
     }).then(r => r.json());
     btn.disabled = false;
@@ -952,11 +1498,14 @@
     const raw = document.getElementById("txtBulkQuestions").value.trim();
     if (!maKyThi || !raw) { alert("Vui lòng nhập nội dung câu hỏi!"); return; }
 
-    const blocks = raw.split(/\n\s*\n/).map(b => b.trim()).filter(b => b !== "");
+    const blocks = raw.split(/
+\s*
+/).map(b => b.trim()).filter(b => b !== "");
     let items = [];
 
     blocks.forEach(block => {
-      const lines = block.split("\n").map(l => l.trim()).filter(l => l !== "");
+      const lines = block.split("
+").map(l => l.trim()).filter(l => l !== "");
       if (lines.length < 2) return;
       const qText = lines[0].replace(/^Câu\s*\d+\s*[:.]\s*/i, "");
 
@@ -1004,13 +1553,14 @@
     }
   }
 
+  // SO SANH DE CUA 2 HOC SINH NGOI CANH NHAU DE THAY RO SO KHAC NHAU HOAN TOAN
   function moXemThuDe() {
     if (currentAdminQuestions.length === 0) {
       alert("Đề này chưa có câu hỏi nào để xem thử!");
       return;
     }
     previewSeedCounter = 1;
-    document.getElementById("previewTitle").innerText = `Xem thử đề: ${document.getElementById("qMaKyThi").value}`;
+    document.getElementById("previewTitle").innerText = `So sánh 2 bàn cạnh nhau — Đề ${document.getElementById("qMaKyThi").value}`;
     renderPreviewBody();
     document.getElementById("previewModal").classList.remove("hidden");
   }
@@ -1027,40 +1577,72 @@
       diemP2: Number(document.getElementById("cfgDiemP2").value) || 4,
       diemP3: Number(document.getElementById("cfgDiemP3").value) || 3
     };
-    const parts = taoDe3PhanTuSheet(`preview_seed_${previewSeedCounter}`, currentAdminQuestions, ct);
+    const partsA = taoDe3PhanTuSheet(`ban_trai_${previewSeedCounter}`, currentAdminQuestions, ct);
+    const partsB = taoDe3PhanTuSheet(`ban_phai_${previewSeedCounter}`, currentAdminQuestions, ct);
     const labels = ["A", "B", "C", "D"];
     const subLabels = ["a", "b", "c", "d"];
-    let html = "";
+    let html = `
+      <div class="grid grid-cols-2 gap-2 bg-slate-900 text-white p-2.5 rounded-xl text-center font-bold">
+        <div>BÀN BÊN TRÁI (Học sinh 1)</div>
+        <div>BÀN BÊN PHẢI (Học sinh 2)</div>
+      </div>`;
 
-    if (parts.p1.length > 0) {
+    if (partsA.p1.length > 0) {
       html += `<div class="font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg">PHẦN I. TRẮC NGHIỆM 4 LỰA CHỌN</div>`;
-      html += parts.p1.map((q, i) => `
-        <div class="p-3 border rounded-xl bg-slate-50">
-          <p class="font-bold mb-2">Câu ${i+1}: ${q.cau}</p>
-          <div class="grid grid-cols-2 gap-1.5">
-            ${q.options.map((opt, j) => `<div class="p-2 rounded border ${opt === q.dung ? 'bg-emerald-100 border-emerald-400 font-bold text-emerald-900' : 'bg-white'}"><b>${labels[j]}.</b> ${opt}</div>`).join("")}
-          </div>
-        </div>`).join("");
+      partsA.p1.forEach((qA, i) => {
+        const qB = partsB.p1[i];
+        html += `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="p-2.5 border rounded-xl bg-slate-50">
+              <p class="font-bold mb-1.5">Câu ${i+1}: ${qA.cau}</p>${qA.hinhAnh || qA.hinhHtml || ""}
+              <div class="space-y-1">
+                ${qA.options.map((opt, j) => `<div class="p-1.5 rounded border ${opt === qA.dung ? 'bg-emerald-100 border-emerald-400 font-bold' : 'bg-white'}"><b>${labels[j]}.</b> ${opt}</div>`).join("")}
+              </div>
+            </div>
+            <div class="p-2.5 border rounded-xl bg-amber-50/40">
+              <p class="font-bold mb-1.5">Câu ${i+1}: ${qB.cau}</p>${qB.hinhHtml || ""}
+              <div class="space-y-1">
+                ${qB.options.map((opt, j) => `<div class="p-1.5 rounded border ${opt === qB.dung ? 'bg-emerald-100 border-emerald-400 font-bold' : 'bg-white'}"><b>${labels[j]}.</b> ${opt}</div>`).join("")}
+              </div>
+            </div>
+          </div>`;
+      });
     }
 
-    if (parts.p2.length > 0) {
+    if (partsA.p2.length > 0) {
       html += `<div class="font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg">PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI</div>`;
-      html += parts.p2.map((q, i) => `
-        <div class="p-3 border rounded-xl bg-slate-50">
-          <p class="font-bold mb-2">Câu ${i+1}: ${q.cau}</p>
-          <div class="space-y-1">
-            ${q.statements.map((st, j) => `<div class="p-2 bg-white border rounded flex justify-between"><span><b>${subLabels[j]})</b> ${st}</span><span class="font-bold ${q.ansList[j] === 'D' ? 'text-emerald-700' : 'text-red-600'}">${q.ansList[j] === 'D' ? 'Đúng' : 'Sai'}</span></div>`).join("")}
-          </div>
-        </div>`).join("");
+      partsA.p2.forEach((qA, i) => {
+        const qB = partsB.p2[i];
+        html += `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="p-2.5 border rounded-xl bg-slate-50">
+              <p class="font-bold mb-1.5">Câu ${i+1}: ${qA.cau}</p>${qA.hinhAnh || qA.hinhHtml || ""}
+              ${qA.statements.map((st, j) => `<div class="p-1.5 mb-1 bg-white border rounded flex justify-between"><span><b>${subLabels[j]})</b> ${st}</span><b class="${qA.ansList[j] === 'D' ? 'text-emerald-700' : 'text-red-600'}">${qA.ansList[j]}</b></div>`).join("")}
+            </div>
+            <div class="p-2.5 border rounded-xl bg-amber-50/40">
+              <p class="font-bold mb-1.5">Câu ${i+1}: ${qB.cau}</p>${qB.hinhHtml || ""}
+              ${qB.statements.map((st, j) => `<div class="p-1.5 mb-1 bg-white border rounded flex justify-between"><span><b>${subLabels[j]})</b> ${st}</span><b class="${qB.ansList[j] === 'D' ? 'text-emerald-700' : 'text-red-600'}">${qB.ansList[j]}</b></div>`).join("")}
+            </div>
+          </div>`;
+      });
     }
 
-    if (parts.p3.length > 0) {
+    if (partsA.p3.length > 0) {
       html += `<div class="font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">PHẦN III. TRẢ LỜI NGẮN</div>`;
-      html += parts.p3.map((q, i) => `
-        <div class="p-3 border rounded-xl bg-slate-50">
-          <p class="font-bold mb-1">Câu ${i+1}: ${q.cau}</p>
-          <p class="text-emerald-700 font-bold">Đáp số chuẩn: ${q.dung}</p>
-        </div>`).join("");
+      partsA.p3.forEach((qA, i) => {
+        const qB = partsB.p3[i];
+        html += `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="p-2.5 border rounded-xl bg-slate-50">
+              <p class="font-bold mb-1">Câu ${i+1}: ${qA.cau}</p>${qA.hinhHtml || ""}
+              <p class="text-emerald-700 font-bold">Đáp số: ${qA.dung}</p>
+            </div>
+            <div class="p-2.5 border rounded-xl bg-amber-50/40">
+              <p class="font-bold mb-1">Câu ${i+1}: ${qB.cau}</p>${qB.hinhHtml || ""}
+              <p class="text-emerald-700 font-bold">Đáp số: ${qB.dung}</p>
+            </div>
+          </div>`;
+      });
     }
 
     const body = document.getElementById("previewBody");
@@ -1077,7 +1659,7 @@
     adminDataCache = data;
     document.getElementById("loginScreen").classList.add("hidden");
     document.getElementById("adminScreen").classList.remove("hidden");
-    renderTemplateBank();
+    initCurriculumSelector();
 
     const qCounts = data.questionCounts || {};
     const examListEl = document.getElementById("adminExamList");
@@ -1090,7 +1672,8 @@
       const modeLabel = ct.cheDo === "3Phan" ? `3 Phần (${ct.diemP1}-${ct.diemP2}-${ct.diemP3}đ)` :
                         ct.cheDo === "ChiP1" ? "Chỉ Phần I (TN)" :
                         ct.cheDo === "ChiP2" ? "Chỉ Phần II (Đ/S)" : "Chỉ Phần III (TLN)";
-      const timeInfo = (ex.startTime || ex.endTime) ? `<br><span class="text-amber-700">Lịch: ${formatShortDate(ex.startTime) || 'Ngay'} $\rightarrow$ ${formatShortDate(ex.endTime) || 'Không giới hạn'}</span>` : "";
+      const khoiBadge = (ex.khoi && ex.khoi !== "TatCa") ? `<span class="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold mr-1">Khối ${ex.khoi}</span>` : "";
+      const timeInfo = (ex.startTime || ex.endTime) ? `<br><span class="text-amber-700">Lịch: ${formatShortDate(ex.startTime) || 'Ngay'} &rarr; ${formatShortDate(ex.endTime) || 'Không giới hạn'}</span>` : "";
       const statusBadge = isLiveOpen ? `<span class="text-emerald-700 font-bold">Đang mở</span>` :
                           isScheduled ? `<span class="text-amber-700 font-bold">Chờ đến giờ mở</span>` :
                           `<span class="text-slate-500">Đã khóa</span>`;
@@ -1098,8 +1681,8 @@
         <div class="p-3 rounded-xl border ${isLiveOpen ? 'bg-emerald-50 border-emerald-300' : isScheduled ? 'bg-amber-50 border-amber-300' : 'bg-slate-50'}">
           <div class="flex justify-between items-start gap-2">
             <div onclick='napCauHinhKyThiVaoForm(${JSON.stringify(ex)})' class="cursor-pointer flex-1">
-              <p class="font-bold text-xs text-slate-800">${ex.maKyThi} - ${ex.tenKyThi}</p>
-              <p class="text-[11px] text-slate-500">${ex.thoiGian} phút • ${modeLabel} • ${statusBadge} • Kho: <b>${cnt.p1}</b> TN, <b>${cnt.p2}</b> Đ/S, <b>${cnt.p3}</b> TLN${timeInfo}</p>
+              <p class="font-bold text-xs text-slate-800">${khoiBadge}${ex.maKyThi} - ${ex.tenKyThi}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${ex.thoiGian} phút • ${modeLabel} • ${statusBadge} • Kho: <b>${cnt.p1}</b> TN, <b>${cnt.p2}</b> Đ/S, <b>${cnt.p3}</b> TLN${timeInfo}</p>
             </div>
             <div class="flex flex-col gap-1 shrink-0">
               <button onclick="adminToggleExam('${ex.maKyThi}', '${isLiveOpen ? 'DaKhoa' : 'DangMo'}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white ${isLiveOpen ? 'bg-red-600' : 'bg-emerald-600'}">
@@ -1173,6 +1756,125 @@
           <button onclick="adminResetPassUser('${st.taiKhoan}')" class="px-2 py-1 bg-amber-100 text-amber-800 font-bold rounded-lg">Reset MK</button>
         </div>
       </div>`).join("");
+  }
+
+
+  // --- MAN HINH TV LIVE MONITOR ---
+  let tvPollInterval = null;
+  let tvHideScores = false;
+
+  function moManHinhTV() {
+    document.getElementById("tvLiveScreen").classList.remove("hidden");
+    const classes = (adminDataCache && adminDataCache.classes) ? adminDataCache.classes : [];
+    const sel = document.getElementById("tvClassFilter");
+    sel.innerHTML = classes.map(c => `<option value="${c}">Lớp ${c}</option>`).join("") +
+                    `<option value="all">Tất cả các lớp</option>`;
+    if (classes.includes("11A9")) sel.value = "11A9";
+    fetchTvLiveData();
+    clearInterval(tvPollInterval);
+    tvPollInterval = setInterval(fetchTvLiveData, 6000);
+  }
+
+  function dongManHinhTV() {
+    clearInterval(tvPollInterval);
+    tvPollInterval = null;
+    if (document.fullscreenElement) {
+      try { document.exitFullscreen(); } catch (e) {}
+    }
+    document.getElementById("tvLiveScreen").classList.add("hidden");
+  }
+
+  function toggleTvFullScreen() {
+    const el = document.getElementById("tvLiveScreen");
+    if (!document.fullscreenElement) {
+      el.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  function toggleTvScorePrivacy() {
+    tvHideScores = !tvHideScores;
+    const btn = document.getElementById("btnTvPrivacy");
+    btn.innerText = tvHideScores ? "Hiện điểm số" : "Ẩn điểm số";
+    btn.className = tvHideScores
+      ? "bg-slate-700 text-amber-300 border border-amber-400 text-xs font-extrabold px-3 py-2 rounded-xl"
+      : "bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-2 rounded-xl";
+    fetchTvLiveData();
+  }
+
+  async function fetchTvLiveData() {
+    const lop = document.getElementById("tvClassFilter").value || "all";
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminGetTvLive",
+          adminPass: adminPasswordSession,
+          lop: lop
+        })
+      }).then(r => r.json());
+
+      if (res.status !== "success") return;
+      const ex = res.exam;
+      const roster = res.roster || [];
+
+      document.getElementById("tvExamTitle").innerText = ex
+        ? `${ex.maKyThi} — ${ex.tenKyThi}`
+        : "CHƯA CÓ BÀI KIỂM TRA ĐANG MỞ";
+      document.getElementById("tvSubInfo").innerText =
+        `Lớp: ${lop === 'all' ? 'Tất cả' : lop} • Cập nhật lúc: ${res.serverTime} • Tự động làm mới mỗi 6 giây`;
+
+      let cDone = 0, cTesting = 0, cWait = 0, cAlert = 0;
+      roster.forEach(st => {
+        if (st.viPham > 0) cAlert++;
+        if (st.status === "submitted") cDone++;
+        else if (st.status === "testing") cTesting++;
+        else cWait++;
+      });
+
+      document.getElementById("tvCountDone").innerText = cDone;
+      document.getElementById("tvCountTesting").innerText = cTesting;
+      document.getElementById("tvCountWait").innerText = cWait;
+      document.getElementById("tvCountAlert").innerText = cAlert;
+
+      const pct = roster.length > 0 ? Math.round((cDone / roster.length) * 100) : 0;
+      document.getElementById("tvProgressBar").style.width = `${pct}%`;
+
+      const grid = document.getElementById("tvStudentGrid");
+      grid.innerHTML = roster.map((st, i) => {
+        const shortName = st.hoTen.split(" ").slice(-2).join(" ");
+        let cardCls = "bg-slate-900 border-slate-800 text-slate-400";
+        let statusText = "Chưa vào";
+        let badgeCls = "bg-slate-800 text-slate-400";
+
+        if (st.status === "submitted") {
+          cardCls = "bg-emerald-950/80 border-emerald-500 text-white";
+          badgeCls = "bg-emerald-500 text-slate-950 font-extrabold";
+          statusText = tvHideScores ? "Đã nộp ✓" : `${Number(st.diem).toFixed(2)} đ`;
+        } else if (st.status === "testing") {
+          cardCls = "bg-blue-950/80 border-blue-500 text-white";
+          badgeCls = "bg-blue-500 text-white font-bold";
+          statusText = "Đang làm...";
+        }
+
+        if (st.viPham > 0) {
+          cardCls += " ring-2 ring-red-500";
+        }
+
+        return `
+          <div class="p-2.5 rounded-xl border flex flex-col justify-between min-h-[76px] ${cardCls}">
+            <div class="flex justify-between items-center text-[10px]">
+              <span class="font-mono font-bold opacity-70">#${st.stt || (i + 1)}</span>
+              ${st.viPham > 0 ? `<span class="bg-red-600 text-white px-1.5 rounded font-bold">Thoát ${st.viPham}</span>` : `<span class="opacity-60">${st.lop}</span>`}
+            </div>
+            <p class="font-bold text-xs truncate my-1" title="${st.hoTen}">${shortName}</p>
+            <div class="text-center text-[11px] py-0.5 px-1.5 rounded-lg ${badgeCls}">
+              ${statusText}
+            </div>
+          </div>`;
+      }).join("");
+    } catch (e) {}
   }
 
   async function taiLaiDuLieuAdmin() {
@@ -1483,6 +2185,8 @@
     }
   }
 
+  // HAM BAM SEED RIENG BIET CHO TUNG TAI KHOAN HOC SINH + TUNG CAU HOI
+  // DAM BAO 2 HOC SINH NGOI CANH NHAU CO BO SO KHAC NHAU HOAN TOAN
   function seedRandom(seedStr) {
     let h = 2166136261 >>> 0;
     for (let i = 0; i < seedStr.length; i++) {
@@ -1495,14 +2199,21 @@
     };
   }
 
-  function parseRange(rangeStr, rng) {
+  function getStudentExamCode(seedKey) {
+    const rng = seedRandom(seedKey);
+    return String(Math.floor(100 + rng() * 900));
+  }
+
+  function parseRangeDistinct(rangeStr, rng, salt) {
     if (!rangeStr) return 2;
     const parts = String(rangeStr).split("..");
     const min = parseInt(parts[0], 10);
     const max = parts.length > 1 ? parseInt(parts[1], 10) : min;
     if (isNaN(min)) return 2;
     if (isNaN(max) || max <= min) return min;
-    return Math.floor(rng() * (max - min + 1)) + min;
+    const span = max - min + 1;
+    const base = Math.floor(rng() * span);
+    return min + ((base + salt) % span);
   }
 
   function renderTemplate(str, vars) {
@@ -1523,18 +2234,19 @@
   }
 
   function taoDe3PhanTuSheet(seedKey, deGocList, cauTruc) {
-    const rng = seedRandom(seedKey);
     const mode = (cauTruc && cauTruc.cheDo) ? cauTruc.cheDo : "3Phan";
     let p1 = [], p2 = [], p3 = [];
 
     deGocList.forEach((item, idx) => {
+      const qRng = seedRandom(`${seedKey}_Q${idx + 1}`);
       const vars = {
-        a: parseRange(item.rangeA, rng),
-        b: parseRange(item.rangeB, rng),
-        c: parseRange(item.rangeC, rng)
+        a: parseRangeDistinct(item.rangeA, qRng, idx),
+        b: parseRangeDistinct(item.rangeB, qRng, idx * 2 + 1),
+        c: parseRangeDistinct(item.rangeC, qRng, idx * 3 + 2)
       };
       const cau = renderTemplate(item.noiDung, vars);
       const dung = renderTemplate(item.dapAnDung, vars);
+      const hinhHtml = renderIllustrationHtml(item.hinhAnh, vars);
       const loai = item.loai || "TracNghiem";
 
       if (loai === "DungSai") {
@@ -1547,9 +2259,9 @@
           pair2[1] || "Mệnh đề d)"
         ];
         const ansList = dung.split("|").map(s => s.trim().toUpperCase());
-        p2.push({ id: idx + 1, cau, statements, ansList });
+        p2.push({ id: idx + 1, cau, hinhHtml, statements, ansList });
       } else if (loai === "TraLoiNgan") {
-        p3.push({ id: idx + 1, cau, dung });
+        p3.push({ id: idx + 1, cau, hinhHtml, dung });
       } else {
         const rawOpts = [
           dung,
@@ -1557,8 +2269,9 @@
           renderTemplate(item.nhieu2, vars),
           renderTemplate(item.nhieu3, vars)
         ].filter(x => x !== "");
-        const shuffled = [...rawOpts].sort(() => rng() - 0.5);
-        p1.push({ id: idx + 1, cau, dung, options: shuffled });
+        const uniqueOpts = [...new Set(rawOpts)];
+        const shuffled = uniqueOpts.sort(() => qRng() - 0.5);
+        p1.push({ id: idx + 1, cau, hinhHtml, dung, options: shuffled });
       }
     });
 
@@ -1609,6 +2322,7 @@
       }
 
       if (currentExam && !res.daThiKyNay && currentUser.trangThaiThi !== "DangThi") {
+
         document.getElementById("txtTenKyThi").innerText = `${currentExam.tenKyThi} (${currentExam.thoiGian} phút)`;
         const ct = currentExam.cauTruc || { cheDo: "3Phan" };
         let desc = ct.cheDo === "3Phan" ? "Cấu trúc: Phần I (Trắc nghiệm) • Phần II (Đúng/Sai) • Phần III (Trả lời ngắn)" :
@@ -1640,7 +2354,9 @@
 
   async function batDauThi() {
     const ct = currentExam.cauTruc || { cheDo: "3Phan", diemP1: 3, diemP2: 4, diemP3: 3 };
-    examParts = taoDe3PhanTuSheet(`${currentUser.taiKhoan}_${currentExam.maKyThi}`, rawDeGoc, ct);
+    const seedKey = `${currentUser.taiKhoan}_${currentExam.maKyThi}`;
+
+    examParts = taoDe3PhanTuSheet(seedKey, rawDeGoc, ct);
     const totalQ = examParts.p1.length + examParts.p2.length + examParts.p3.length;
 
     if (totalQ === 0) {
@@ -1664,6 +2380,7 @@
     isTesting = true;
     document.getElementById("dashScreen").classList.add("hidden");
     document.getElementById("examScreen").classList.remove("hidden");
+    document.getElementById("txtExamSubBadge").innerText = `${currentUser.hoTen} (${currentUser.lop})`;
 
     const container = document.getElementById("quizContainer");
     const labels = ["A", "B", "C", "D"];
@@ -1674,7 +2391,7 @@
       html += `<div class="bg-blue-700 text-white px-4 py-2 rounded-xl font-bold text-sm">PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN</div>`;
       html += examParts.p1.map((q, i) => `
         <div class="p-4 border rounded-2xl bg-slate-50">
-          <p class="font-bold mb-3">Câu ${i + 1}: ${q.cau}</p>
+          <p class="font-bold mb-2">Câu ${i + 1}: ${q.cau}</p>${q.hinhHtml || ""}
           <div class="space-y-2">
             ${q.options.map((opt, j) => `
               <label class="flex items-center p-3 bg-white border rounded-xl cursor-pointer">
@@ -1689,7 +2406,7 @@
       html += `<div class="bg-indigo-700 text-white px-4 py-2 rounded-xl font-bold text-sm mt-4">PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI</div>`;
       html += examParts.p2.map((q, i) => `
         <div class="p-4 border rounded-2xl bg-slate-50">
-          <p class="font-bold mb-3">Câu ${i + 1}: ${q.cau}</p>
+          <p class="font-bold mb-2">Câu ${i + 1}: ${q.cau}</p>${q.hinhHtml || ""}
           <div class="space-y-2.5">
             ${q.statements.map((st, j) => `
               <div class="p-3 bg-white border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1711,7 +2428,7 @@
       html += `<div class="bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm mt-4">PHẦN III. TRẮC NGHIỆM TRẢ LỜI NGẮN</div>`;
       html += examParts.p3.map((q, i) => `
         <div class="p-4 border rounded-2xl bg-slate-50">
-          <p class="font-bold mb-3">Câu ${i + 1}: ${q.cau}</p>
+          <p class="font-bold mb-2">Câu ${i + 1}: ${q.cau}</p>${q.hinhHtml || ""}
           <input type="text" id="p3_${i}" placeholder="Nhập đáp số (chỉ ghi số)..." class="w-full p-3 bg-white border rounded-xl font-bold text-blue-700">
         </div>`).join("");
     }
@@ -1758,6 +2475,8 @@
 
     let scoreP1 = 0, scoreP2 = 0, scoreP3 = 0;
     let chiTiet = [];
+    const subCode = getStudentExamCode(`${currentUser.taiKhoan}_${currentExam.maKyThi}`);
+    chiTiet.push(`MD:${subCode}`);
 
     if (examParts.p1.length > 0) {
       const perQ1 = maxP1 / examParts.p1.length;
