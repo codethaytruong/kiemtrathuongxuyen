@@ -17,19 +17,16 @@
   <!-- MAN HINH 1: DANG NHAP -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white p-6 rounded-2xl shadow-lg w-full max-w-sm">
-      <h1 class="text-xl font-bold text-center text-blue-700 mb-1">CỔNG KIỂM TRA & SỔ ĐIỂM TOÁN</h1>
+      <h1 id="appTitle" class="text-xl font-bold text-center text-blue-700 mb-1 select-none">CỔNG KIỂM TRA & SỔ ĐIỂM TOÁN</h1>
       <p class="text-xs text-center text-slate-500 mb-5">Đăng nhập bằng tài khoản giáo viên cấp</p>
       <input id="inpMaHS" type="text" placeholder="Mã học sinh (VD: 11A9_01)" class="w-full p-3 border rounded-xl mb-3 uppercase">
       <input id="inpMatKhau" type="password" placeholder="Mật khẩu" class="w-full p-3 border rounded-xl mb-4">
       <button onclick="dangNhap()" id="btnLogin" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700">ĐĂNG NHẬP</button>
       <p id="loginMsg" class="text-red-600 text-sm text-center mt-3"></p>
-      <div class="mt-4 pt-3 border-t text-center">
-        <button onclick="moCaiDat()" class="text-xs text-slate-400 hover:text-blue-600 underline">Cài đặt kết nối dữ liệu (Giáo viên)</button>
-      </div>
     </div>
   </div>
 
-  <!-- MODAL CAI DAT URL SCRIPT -->
+  <!-- MODAL CAI DAT URL SCRIPT (AN - CHAM 5 LAN VAO TIEU DE DE MO) -->
   <div id="configModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white p-5 rounded-2xl w-full max-w-sm">
       <h3 class="font-bold text-slate-800 mb-2">Kết nối Google Apps Script</h3>
@@ -77,8 +74,23 @@
   </div>
 
 <script>
-  let SCRIPT_URL = localStorage.getItem("TOAN_SCRIPT_URL") || "";
+  // Ban co the dan co dinh link Web App vao trong dau ngoac kep duoi day neu muon:
+  const DEFAULT_SCRIPT_URL = "";
+  let SCRIPT_URL = localStorage.getItem("TOAN_SCRIPT_URL") || DEFAULT_SCRIPT_URL;
   let currentUser = null, currentExam = null, questions = [], viPham = 0, isTesting = false, timerInterval;
+
+  // Co che mo an cai dat: cham 5 lan lien tiep vao tieu de "CONG KIEM TRA & SO DIEM TOAN"
+  let tapCount = 0, tapTimer = null;
+  document.getElementById("appTitle").addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      moCaiDat();
+    } else {
+      tapTimer = setTimeout(() => { tapCount = 0; }, 1500);
+    }
+  });
 
   function moCaiDat() {
     document.getElementById("inpScriptUrl").value = SCRIPT_URL;
@@ -138,7 +150,7 @@
 
   async function dangNhap() {
     if (!SCRIPT_URL) {
-      alert("Chưa cấu hình link kết nối Google Sheets! Bấm vào 'Cài đặt kết nối dữ liệu' ở phía dưới để dán link Web App.");
+      document.getElementById("loginMsg").innerText = "Hệ thống chưa được kích hoạt dữ liệu.";
       return;
     }
     const maHS = document.getElementById("inpMaHS").value.trim().toUpperCase();
