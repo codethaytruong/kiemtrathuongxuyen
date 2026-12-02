@@ -232,14 +232,23 @@
             </div>
           </div>
 
-          <!-- Hàng 4: Mã đề lưu & Thời gian -->
-          <div class="grid grid-cols-2 gap-2 pt-1">
+          <!-- Hàng 4: Phạm vi áp dụng (Từng lớp / Toàn khối), Mã đề & Thời gian -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Lưu vào Mã đề (VD: TX1_HK1)</label>
-              <input id="genMaKyThi" type="text" value="TX1_HK1" class="w-full p-2 border rounded-lg bg-white font-bold uppercase text-blue-700">
+              <label class="block font-bold text-slate-700 mb-1">Áp dụng cho Lớp / Khối</label>
+              <select id="genPhamViLop" onchange="onChangeGenPhamViLop()" class="w-full p-2 border rounded-lg bg-white font-bold text-emerald-700">
+                <option value="CLASS_11A9" selected>Riêng lớp 11A9</option>
+                <option value="CLASS_CUSTOM">Chọn / nhập lớp khác...</option>
+                <option value="ALL_GRADE">Toàn khối đang chọn</option>
+              </select>
+              <input id="genLopCuThe" type="text" placeholder="VD: 11A9 hoặc 11A4" value="11A9" class="hidden w-full p-1.5 mt-1 border rounded-lg bg-white font-bold uppercase text-xs text-blue-700">
             </div>
             <div>
-              <label class="block font-semibold text-slate-600 mb-1">Thời gian làm bài (phút)</label>
+              <label class="block font-semibold text-slate-600 mb-1">Lưu vào Mã đề</label>
+              <input id="genMaKyThi" type="text" value="TX1_11A9" class="w-full p-2 border rounded-lg bg-white font-bold uppercase text-blue-700">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Thời gian (phút)</label>
               <input id="genThoiGian" type="number" value="15" class="w-full p-2 border rounded-lg bg-white font-bold text-center">
             </div>
           </div>
@@ -286,10 +295,10 @@
         </div>
 
         <div class="space-y-2.5 bg-slate-50 p-3.5 rounded-xl border text-xs">
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Mã kỳ thi</label>
-              <input id="cfgMaKyThi" type="text" placeholder="TX1_HK1" class="w-full p-2 border rounded-lg bg-white font-bold uppercase">
+              <input id="cfgMaKyThi" type="text" placeholder="TX1_11A9" class="w-full p-2 border rounded-lg bg-white font-bold uppercase">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Khối áp dụng</label>
@@ -299,6 +308,10 @@
                 <option value="11">Khối 11</option>
                 <option value="10">Khối 10</option>
               </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Lớp (nếu riêng lớp)</label>
+              <input id="cfgLopApDung" type="text" placeholder="VD: 11A9 hoặc Tất cả" class="w-full p-2 border rounded-lg bg-white font-bold uppercase text-emerald-700">
             </div>
             <div>
               <label class="block font-semibold text-slate-600 mb-1">Thời gian (phút)</label>
@@ -709,36 +722,9 @@
 
   // DANH MUC CHUONG TRINH TOAN 10 - 11 - 12 (KET NOI TRI THUC VOI CUOC SONG)
   const CURRICULUM_CHAPTERS = {
-    "12": [
-      "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
-      "Chương II: Vectơ và hệ trục tọa độ trong không gian",
-      "Chương III: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",
-      "Chương IV: Nguyên hàm và tích phân",
-      "Chương V: Phương pháp tọa độ trong không gian (Oxyz)",
-      "Chương VI: Xác suất có điều kiện"
-    ],
-    "11": [
-      "Chương I: Hàm số lượng giác và phương trình lượng giác",
-      "Chương II: Dãy số. Cấp số cộng và cấp số nhân",
-      "Chương III: Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm",
-      "Chương IV: Quan hệ song song trong không gian",
-      "Chương V: Giới hạn. Hàm số liên tục",
-      "Chương VI: Hàm số mũ và hàm số lôgarit",
-      "Chương VII: Quan hệ vuông góc trong không gian",
-      "Chương VIII: Các quy tắc tính xác suất",
-      "Chương IX: Đạo hàm"
-    ],
-    "10": [
-      "Chương I: Mệnh đề và tập hợp",
-      "Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
-      "Chương III: Hệ thức lượng trong tam giác",
-      "Chương IV: Vectơ",
-      "Chương V: Các số đặc trưng của mẫu số liệu không ghép nhóm",
-      "Chương VI: Hàm số, đồ thị và ứng dụng",
-      "Chương VII: Phương pháp tọa độ trong mặt phẳng (Oxy)",
-      "Chương VIII: Đại số tổ hợp",
-      "Chương IX: Tính xác suất theo định nghĩa cổ điển"
-    ]
+    "10": ["Chương I. Mệnh đề và tập hợp", "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", "Chương III. Hệ thức lượng trong tam giác", "Chương IV. Vectơ", "Chương V. Các số đặc trưng của mẫu số liệu không ghép nhóm", "Chương VI. Hàm số, đồ thị và ứng dụng", "Chương VII. Phương pháp toạ độ trong mặt phẳng", "Chương VIII. Đại số tổ hợp", "Chương IX. Tính xác suất theo định nghĩa cổ điển"],
+    "11": ["Chương I. Hàm số lượng giác và phương trình lượng giác", "Chương II. Dãy số. Cấp số cộng và cấp số nhân", "Chương III. Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm", "Chương IV. Quan hệ song song trong không gian", "Chương V. Giới hạn. Hàm số liên tục", "Chương VI. Hàm số mũ và hàm số lôgarit", "Chương VII. Quan hệ vuông góc trong không gian", "Chương VIII. Các quy tắc tính xác suất", "Chương IX. Đạo hàm"],
+    "12": ["Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", "Chương II. Vectơ và hệ toạ độ trong không gian", "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", "Chương IV. Nguyên hàm và tích phân", "Chương V. Phương pháp toạ độ trong không gian", "Chương VI. Xác suất có điều kiện"]
   };
 
   // NGAN HANG MAU CAU HOI THAM SO HOA (>20 MA DE KHAC NHAU CHO MOI CAU) - CHUAN CHUONG TRINH KNTT 10-11-12
@@ -746,25 +732,25 @@
     // ==================== KHOI 12 (KET NOI TRI THUC) ====================
     // Chuong I: Ung dung dao ham de khao sat va ve do thi ham so
     {
-      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hàm số $y = {a}x^3 - {3*a*b}x^2 + {c}$. Điểm cực đại của hàm số đã cho là:",
       dapAnDung: "$x = 0$", nhieu1: "$x = {2*b}$", nhieu2: "$x = {b}$", nhieu3: "$x = {-2*b}$",
       rangeA: "1..5", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Đồ thị hàm số $y = \dfrac{{a}x + {b}}{x - {c}}$ có đường tiệm cận đứng và tiệm cận ngang lần lượt là:",
       dapAnDung: "$x = {c}$ và $y = {a}$", nhieu1: "$x = {a}$ và $y = {c}$", nhieu2: "$x = -{c}$ và $y = {a}$", nhieu3: "$x = {c}$ và $y = -{b}$",
       rangeA: "2..7", rangeB: "1..8", rangeC: "1..6"
     },
     {
-      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Giá trị lớn nhất của hàm số $y = x^3 - {3*b*b}x + {c}$ trên đoạn $[0; {2*b}]$ bằng:",
       dapAnDung: "${2*b*b*b + c}$", nhieu1: "${c - 2*b*b*b}$", nhieu2: "${c}$", nhieu3: "${4*b*b*b + c}$",
       rangeA: "1..4", rangeB: "1..4", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hàm số $y = \dfrac{{a}x + {b}}{x - {c}}$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Đồ thị hàm số có tiệm cận đứng là đường thẳng $x = {c}$. || Đồ thị hàm số có tiệm cận ngang là đường thẳng $y = {a}$.",
@@ -772,7 +758,7 @@
       nhieu3: "", rangeA: "2..6", rangeB: "1..7", rangeC: "1..6"
     },
     {
-      khoi: "12", chuong: "Chương I: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương I. Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Tìm giá trị cực tiểu của hàm số $y = x^3 - {3*a*a}x + {b}$.",
       dapAnDung: "{b - 2*a*a*a}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "1..4", rangeB: "5..20", rangeC: "1..6"
@@ -780,25 +766,25 @@
 
     // Chuong II: Vecto va he truc toa do trong khong gian
     {
-      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\vec{u} = ({a}; -{b}; {c})$ và $\vec{v} = (1; {b}; -2)$. Tọa độ của vectơ $\vec{u} + \vec{v}$ là:",
       dapAnDung: "$({a+1}; 0; {c-2})$", nhieu1: "$({a-1}; {2*b}; {c+2})$", nhieu2: "$({a+1}; {2*b}; {c-2})$", nhieu3: "$({a}; 0; {c})$",
       rangeA: "2..8", rangeB: "1..6", rangeC: "3..9"
     },
     {
-      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Trong không gian $Oxyz$, cho điểm $M({a}; -{b}; {c})$. Tọa độ hình chiếu vuông góc của điểm $M$ lên mặt phẳng $(Oxy)$ là:",
       dapAnDung: "$({a}; -{b}; 0)$", nhieu1: "$(0; 0; {c})$", nhieu2: "$({a}; 0; {c})$", nhieu3: "$(0; -{b}; {c})$",
       rangeA: "2..9", rangeB: "1..7", rangeC: "2..9"
     },
     {
-      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Trong không gian $Oxyz$, cho hai điểm $A({a}; {b}; 1)$ và $B({a+2}; {b-4}; 5)$. Tọa độ trung điểm $I$ của đoạn thẳng $AB$ là:",
       dapAnDung: "$({a+1}; {b-2}; 3)$", nhieu1: "$({a+2}; {b-4}; 6)$", nhieu2: "$(1; -2; 2)$", nhieu3: "$({a+1}; {b+2}; 3)$",
       rangeA: "1..7", rangeB: "3..9", rangeC: "1..6"
     },
     {
-      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Trong không gian $Oxyz$, cho ba điểm $A({a}; 0; 0)$, $B(0; {b}; 0)$ và $C(0; 0; {c})$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Vectơ $\overrightarrow{AB}$ có tọa độ là $(-{a}; {b}; 0)$. || Trọng tâm tam giác $ABC$ có hoành độ bằng $\dfrac{{a}}{3}$.",
@@ -806,7 +792,7 @@
       nhieu3: "", rangeA: "2..7", rangeB: "2..7", rangeC: "2..7"
     },
     {
-      khoi: "12", chuong: "Chương II: Vectơ và hệ trục tọa độ trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương II. Vectơ và hệ toạ độ trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Trong không gian $Oxyz$, cho hai vectơ $\vec{a} = ({a}; 2; -1)$ và $\vec{b} = (3; -{b}; {c})$. Tính giá trị của tích vô hướng $\vec{a} \cdot \vec{b}$.",
       dapAnDung: "{3*a - 2*b - c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..8", rangeB: "1..6", rangeC: "1..7"
@@ -814,13 +800,13 @@
 
     // Chuong III: Cac so dac trung do muc do phan tan cua mau so lieu ghep nhom
     {
-      khoi: "12", chuong: "Chương III: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Một mẫu số liệu ghép nhóm có phương sai bằng ${a*a}$. Độ lệch chuẩn của mẫu số liệu ghép nhóm đó bằng:",
       dapAnDung: "${a}$", nhieu1: "${a*a}$", nhieu2: "${2*a}$", nhieu3: "${a*a*a*a}$",
       rangeA: "2..25", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương III: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương III. Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Một mẫu số liệu ghép nhóm có tứ phân vị thứ nhất $Q_1 = {a}$ và tứ phân vị thứ ba $Q_3 = {a + 3*b}$. Tính khoảng tứ phân vị $\Delta_Q$ của mẫu số liệu đó.",
       dapAnDung: "{3*b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "10..20", rangeB: "2..9", rangeC: "1..9"
@@ -828,13 +814,13 @@
 
     // Chuong IV: Nguyen ham va tich phan
     {
-      khoi: "12", chuong: "Chương IV: Nguyên hàm và tích phân", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Tích phân $\int_0^{{b}} {3*a}x^2\,dx$ có giá trị bằng:",
       dapAnDung: "${a*b*b*b}$", nhieu1: "${3*a*b*b}$", nhieu2: "${a*b*b}$", nhieu3: "${6*a*b}$",
       rangeA: "1..6", rangeB: "1..4", rangeC: "1..9"
     },
     {
-      khoi: "12", chuong: "Chương IV: Nguyên hàm và tích phân", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương IV. Nguyên hàm và tích phân", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Biết $\int_1^{{b}} f(x)\,dx = {a}$ và $\int_1^{{b}} g(x)\,dx = {c}$. Tính giá trị của $\int_1^{{b}} [2f(x) + g(x)]\,dx$.",
       dapAnDung: "{2*a + c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..9", rangeB: "2..6", rangeC: "1..9"
@@ -842,13 +828,13 @@
 
     // Chuong V: Phuong phap toa do trong khong gian (Oxyz)
     {
-      khoi: "12", chuong: "Chương V: Phương pháp tọa độ trong không gian (Oxyz)", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Trong không gian $Oxyz$, mặt phẳng $(P): {a}x - {b}y + {c}z - 5 = 0$ có một vectơ pháp tuyến là:",
       dapAnDung: "$\vec{n} = ({a}; -{b}; {c})$", nhieu1: "$\vec{n} = ({a}; {b}; {c})$", nhieu2: "$\vec{n} = (-{b}; {c}; -5)$", nhieu3: "$\vec{n} = ({a}; -{b}; -5)$",
       rangeA: "2..7", rangeB: "1..6", rangeC: "2..8"
     },
     {
-      khoi: "12", chuong: "Chương V: Phương pháp tọa độ trong không gian (Oxyz)", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "12", chuong: "Chương V. Phương pháp toạ độ trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Trong không gian $Oxyz$, mặt cầu $(S): (x - {a})^2 + (y + {b})^2 + (z - {c})^2 = 25$ có tâm $I(x_0; y_0; z_0)$. Tính tổng $x_0 + y_0 + z_0$.",
       dapAnDung: "{a - b + c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..8", rangeB: "1..6", rangeC: "2..8"
@@ -857,7 +843,7 @@
     // ==================== KHOI 11 (KET NOI TRI THUC) ====================
     // Chuong I: Ham so luong giac va phuong trinh luong giac
     {
-      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Tập xác định của hàm số $y = \dfrac{{a}}{\sin(x - {b})}$ là:",
       dapAnDung: "$\mathbb{R} \setminus \{{b} + k\pi, k \in \mathbb{Z}\}$",
       nhieu1: "$\mathbb{R} \setminus \{{b} + k2\pi, k \in \mathbb{Z}\}$",
@@ -866,13 +852,13 @@
       rangeA: "2..7", rangeB: "1..6", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Giá trị lớn nhất của hàm số $y = {a}\sin x + {b}$ bằng:",
       dapAnDung: "${a + b}$", nhieu1: "${b - a}$", nhieu2: "${a}$", nhieu3: "${2*a + b}$",
       rangeA: "2..7", rangeB: "1..8", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hàm số $y = {a}\cos x - {b}$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|S|D|D",
       nhieu1: "Tập xác định của hàm số là $D = \mathbb{R}$. || Hàm số đã cho là hàm số lẻ.",
@@ -880,7 +866,7 @@
       nhieu3: "", rangeA: "3..8", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương I: Hàm số lượng giác và phương trình lượng giác", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương I. Hàm số lượng giác và phương trình lượng giác", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Số nghiệm của phương trình $\sin x = \dfrac{1}{{a}}$ trên đoạn $[0; {2*b}\pi]$ là bao nhiêu?",
       dapAnDung: "{2*b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..6", rangeB: "1..6", rangeC: "1..9"
@@ -888,19 +874,19 @@
 
     // Chuong II: Day so. Cap so cong va cap so nhan
     {
-      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và công sai $d = {b}$. Số hạng $u_4$ của cấp số cộng đó bằng:",
       dapAnDung: "${a + 3*b}$", nhieu1: "${a + 4*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${4*a + b}$",
       rangeA: "1..7", rangeB: "2..7", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cho cấp số nhân $(u_n)$ có $u_1 = {a}$ và công bội $q = {b}$. Số hạng $u_3$ bằng:",
       dapAnDung: "${a*b*b}$", nhieu1: "${a*b}$", nhieu2: "${a + 2*b}$", nhieu3: "${a*b*b*b}$",
       rangeA: "1..6", rangeB: "2..5", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho cấp số cộng $(u_n)$ có số hạng đầu $u_1 = {a}$ và công sai $d = {b}$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Số hạng thứ hai của cấp số cộng là $u_2 = {a + b}$. || Số hạng thứ năm của cấp số cộng là $u_5 = {a + 4*b}$.",
@@ -908,7 +894,7 @@
       nhieu3: "", rangeA: "1..6", rangeB: "2..6", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương II: Dãy số. Cấp số cộng và cấp số nhân", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương II. Dãy số. Cấp số cộng và cấp số nhân", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Cho cấp số cộng $(u_n)$ có $u_1 = {a}$ và $u_5 = {a + 4*b}$. Tính tổng $5$ số hạng đầu tiên $S_5$ của cấp số cộng đó.",
       dapAnDung: "{5*(a + 2*b)}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "1..6", rangeB: "1..6", rangeC: "1..9"
@@ -916,34 +902,34 @@
 
     // Chuong IV: Quan he song song trong khong gian (Toan 11 - Ket noi tri thuc) - >20 ma de moi cau + Hinh ve 3D dong
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$, cạnh đáy $AB = {2*a}$, $AD = {2*b}$ (như hình vẽ). Gọi $M, N$ lần lượt là trung điểm của $SA$ và $SB$. Độ dài đoạn thẳng $MN$ bằng:",
       dapAnDung: "${a}$", nhieu1: "${2*a}$", nhieu2: "${b}$", nhieu3: "${a + b}$",
       rangeA: "2..15", rangeB: "2..10", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 260 175' class='w-64 mx-auto'><line x1='95' y1='25' x2='95' y2='105' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='35' y2='145' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='225' y2='105' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='35' y1='145' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='165' y1='145' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='35' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='65' y1='85' x2='130' y2='85' stroke='#dc2626' stroke-width='2.3'/><circle cx='65' cy='85' r='3' fill='#dc2626'/><circle cx='130' cy='85' r='3' fill='#dc2626'/><text x='91' y='18' font-size='12' font-weight='bold'>S</text><text x='82' y='103' font-size='11' fill='#64748b'>A</text><text x='22' y='153' font-size='12' font-weight='bold'>B</text><text x='167' y='157' font-size='12' font-weight='bold'>C</text><text x='230' y='108' font-size='12' font-weight='bold'>D</text><text x='50' y='83' font-size='11' fill='#dc2626' font-weight='bold'>M</text><text x='136' y='83' font-size='11' fill='#dc2626' font-weight='bold'>N</text><text x='52' y='132' font-size='11' fill='#1d4ed8' font-weight='bold'>AB={2*a}</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hình lăng trụ tam giác $ABC.A'B'C'$ có chu vi đáy $ABC$ bằng ${3*a + 3*b}$ cm (như hình minh họa). Chu vi tam giác $A'B'C'$ bằng:",
       dapAnDung: "${3*a + 3*b}$ cm", nhieu1: "${a + b}$ cm", nhieu2: "${6*a + 6*b}$ cm", nhieu3: "${2*a + 2*b}$ cm",
       rangeA: "3..12", rangeB: "2..10", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 230 175' class='w-56 mx-auto'><polygon points='55,35 175,35 125,65' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2'/><line x1='55' y1='135' x2='175' y2='135' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='55' y1='135' x2='125' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='175' y1='135' x2='125' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='55' y1='35' x2='55' y2='135' stroke='#0f172a' stroke-width='2'/><line x1='175' y1='35' x2='175' y2='135' stroke='#0f172a' stroke-width='2'/><line x1='125' y1='65' x2='125' y2='162' stroke='#0f172a' stroke-width='2'/><text x='40' y='35' font-size='11' font-weight='bold'>A'</text><text x='180' y='35' font-size='11' font-weight='bold'>C'</text><text x='122' y='80' font-size='11' font-weight='bold'>B'</text><text x='40' y='140' font-size='11' font-weight='bold'>A</text><text x='180' y='140' font-size='11' font-weight='bold'>C</text><text x='122' y='173' font-size='11' font-weight='bold'>B</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cho tứ diện $ABCD$ có $G$ là trọng tâm tam giác $BCD$ và $M$ là điểm trên cạnh $AB$ sao cho $AM = {a}$, $MB = {2*a}$ (như hình vẽ). Mặt phẳng $(P)$ đi qua $M$ và song song với $(BCD)$ cắt $AC, AD$ lần lượt tại $N, P$. Tỉ số diện tích $\dfrac{S_{\triangle MNP}}{S_{\triangle BCD}}$ bằng:",
       dapAnDung: "$\dfrac{1}{9}$", nhieu1: "$\dfrac{1}{3}$", nhieu2: "$\dfrac{2}{3}$", nhieu3: "$\dfrac{4}{9}$",
       rangeA: "2..26", rangeB: "1..5", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 240 175' class='w-56 mx-auto'><line x1='40' y1='135' x2='200' y2='135' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='40' y1='135' x2='115' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='200' y1='135' x2='115' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='115' y1='22' x2='40' y2='135' stroke='#0f172a' stroke-width='2'/><line x1='115' y1='22' x2='115' y2='162' stroke='#0f172a' stroke-width='2'/><line x1='115' y1='22' x2='200' y2='135' stroke='#0f172a' stroke-width='2'/><polygon points='90,60 115,69 143,60' fill='#fef2f2' stroke='#dc2626' stroke-width='2'/><text x='111' y='16' font-size='12' font-weight='bold'>A</text><text x='26' y='140' font-size='12' font-weight='bold'>B</text><text x='111' y='173' font-size='12' font-weight='bold'>C</text><text x='204' y='140' font-size='12' font-weight='bold'>D</text><text x='75' y='60' font-size='11' fill='#dc2626' font-weight='bold'>M</text><text x='119' y='66' font-size='11' fill='#dc2626' font-weight='bold'>N</text><text x='148' y='60' font-size='11' fill='#dc2626' font-weight='bold'>P</text><text x='12' y='95' font-size='11' fill='#1d4ed8' font-weight='bold'>AB={3*a}</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang với đáy lớn $AD = {3*a}$ và đáy nhỏ $BC = {a}$. Gọi $I, J$ lần lượt là trung điểm của $SA$ và $SD$. Độ dài đoạn giao tuyến của mặt phẳng $(IBC)$ và mặt phẳng $(SAD)$ bằng:",
       dapAnDung: "${(3*a)/2}$", nhieu1: "${2*a}$", nhieu2: "${a}$", nhieu3: "${3*a}$",
       rangeA: "2..24", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành tâm $O$, cạnh $AB = {2*a}$, $BC = {2*b}$ (như hình vẽ). Gọi $M, N$ lần lượt là trung điểm của $SA$ và $SD$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Đường thẳng $MN$ song song với mặt phẳng $(ABCD)$. || Độ dài đoạn thẳng $MN$ bằng ${b}$.",
@@ -952,19 +938,19 @@
       hinhAnh: "<svg viewBox='0 0 260 175' class='w-64 mx-auto'><line x1='95' y1='25' x2='95' y2='105' stroke='#94a3b8' stroke-width='1.3' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='35' y2='145' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='95' y1='105' x2='225' y2='105' stroke='#94a3b8' stroke-width='1.5' stroke-dasharray='4,3'/><line x1='35' y1='145' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='165' y1='145' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='35' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='165' y2='145' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='25' x2='225' y2='105' stroke='#0f172a' stroke-width='2'/><line x1='95' y1='65' x2='160' y2='65' stroke='#dc2626' stroke-width='2.2'/><circle cx='95' cy='65' r='3' fill='#dc2626'/><circle cx='160' cy='65' r='3' fill='#dc2626'/><text x='91' y='18' font-size='12' font-weight='bold'>S</text><text x='82' y='103' font-size='11' fill='#64748b'>A</text><text x='22' y='153' font-size='12' font-weight='bold'>B</text><text x='167' y='157' font-size='12' font-weight='bold'>C</text><text x='230' y='108' font-size='12' font-weight='bold'>D</text><text x='80' y='63' font-size='11' fill='#dc2626' font-weight='bold'>M</text><text x='165' y='63' font-size='11' fill='#dc2626' font-weight='bold'>N</text><text x='185' y='136' font-size='11' fill='#1d4ed8' font-weight='bold'>BC={2*b}</text></svg>"
     },
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình thang với $AD \parallel BC$, $AD = {4*a}$ và $BC = {2*a}$. Gọi $M$ là điểm thuộc cạnh $SA$ sao cho $SM = 2MA$. Mặt phẳng $(\alpha)$ đi qua $M$ và song song với $(ABCD)$ cắt $SB, SC, SD$ lần lượt tại $N, P, Q$. Tính chu vi tứ giác $MNPQ$ biết hai cạnh bên $AB = {3*b}$ và $CD = {3*c}$.",
       dapAnDung: "{4*a + 2*b + 2*c}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..6", rangeB: "1..5", rangeC: "1..5"
     },
     {
-      khoi: "11", chuong: "Chương IV: Quan hệ song song trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương IV. Quan hệ song song trong không gian", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Cho tứ diện $ABCD$ có $AB = {5*a}$ và $CD = {5*b}$. Gọi $M$ là điểm trên cạnh $BC$ sao cho $BM = 3MC$. Mặt phẳng $(P)$ đi qua $M$ và song song với cả hai đường thẳng $AB$ và $CD$ cắt tứ diện theo một thiết diện có chu vi bằng bao nhiêu?",
       dapAnDung: "{2*a + 8*b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..7", rangeB: "2..7", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương VII: Quan hệ vuông góc trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương VII. Quan hệ vuông góc trong không gian", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông cạnh $a = {a}$, cạnh bên $SA = {3*b}$ vuông góc với mặt phẳng đáy (như hình minh họa). Tính thể tích khối chóp $S.ABCD$.",
       dapAnDung: "{a*a*b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..6", rangeB: "1..5", rangeC: "1..9",
@@ -973,13 +959,13 @@
 
     // Chuong VI & IX: Mu - Logarit va Dao ham
     {
-      khoi: "11", chuong: "Chương VI: Hàm số mũ và hàm số lôgarit", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương VI. Hàm số mũ và hàm số lôgarit", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Nghiệm của phương trình ${a}^x = {a*a*a}$ là:",
       dapAnDung: "$x = 3$", nhieu1: "$x = {a}$", nhieu2: "$x = 2$", nhieu3: "$x = {a*a}$",
       rangeA: "2..25", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "11", chuong: "Chương IX: Đạo hàm", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "11", chuong: "Chương IX. Đạo hàm", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Đạo hàm của hàm số $y = {a}x^{{b}} + {c}x$ là:",
       dapAnDung: "$y' = {a*b}x^{{b-1}} + {c}$",
       nhieu1: "$y' = {a}x^{{b-1}} + {c}$",
@@ -988,7 +974,7 @@
       rangeA: "2..7", rangeB: "3..6", rangeC: "2..9"
     },
     {
-      khoi: "11", chuong: "Chương IX: Đạo hàm", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "11", chuong: "Chương IX. Đạo hàm", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Tính hệ số góc của tiếp tuyến của đồ thị hàm số $y = {a}x^2 - {b}x + {c}$ tại điểm có hoành độ $x_0 = 1$.",
       dapAnDung: "{2*a - b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..8", rangeB: "1..6", rangeC: "1..9"
@@ -997,13 +983,13 @@
     // ==================== KHOI 10 (KET NOI TRI THUC) ====================
     // Chuong I: Menh de va tap hop
     {
-      khoi: "10", chuong: "Chương I: Mệnh đề và tập hợp", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho hai tập hợp $A = \{{a}; {a+1}; {a+2}\}$ và $B = \{{a+1}; {a+2}; {a+3}\}$. Tập hợp $A \cap B$ là:",
       dapAnDung: "$\{{a+1}; {a+2}\}$", nhieu1: "$\{{a}; {a+3}\}$", nhieu2: "$\{{a}; {a+1}; {a+2}; {a+3}\}$", nhieu3: "$\{{a}\}$",
       rangeA: "1..25", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "10", chuong: "Chương I: Mệnh đề và tập hợp", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "10", chuong: "Chương I. Mệnh đề và tập hợp", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Lớp $10A$ có ${20 + a + b}$ học sinh, trong đó có ${12 + a}$ em thích Toán, ${10 + b}$ em thích Văn và đều thích ít nhất một trong hai môn. Hỏi có bao nhiêu em thích cả hai môn Toán và Văn?",
       dapAnDung: "2", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..8", rangeB: "2..8", rangeC: "1..9"
@@ -1011,7 +997,7 @@
 
     // Chuong II: Bat phuong trinh va he bat phuong trinh bac nhat hai an
     {
-      khoi: "10", chuong: "Chương II: Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "10", chuong: "Chương II. Bất phương trình và hệ bất phương trình bậc nhất hai ẩn", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cặp số nào sau đây là nghiệm của bất phương trình ${a}x + {b}y > {a + 2*b}$?",
       dapAnDung: "$(2; 2)$", nhieu1: "$(0; 0)$", nhieu2: "$(1; 1)$", nhieu3: "$(0; 1)$",
       rangeA: "2..7", rangeB: "2..7", rangeC: "1..9"
@@ -1019,20 +1005,20 @@
 
     // Chuong III & IV: He thuc luong trong tam giac & Vecto
     {
-      khoi: "10", chuong: "Chương III: Hệ thức lượng trong tam giác", mucDo: "ThongHieu", loai: "TracNghiem",
+      khoi: "10", chuong: "Chương III. Hệ thức lượng trong tam giác", mucDo: "ThongHieu", loai: "TracNghiem",
       noiDung: "Cho tam giác $ABC$ vuông tại $A$ có kích thước hai cạnh góc vuông như hình vẽ bên dưới. Độ dài cạnh huyền $BC$ bằng:",
       dapAnDung: "${a*5}$", nhieu1: "${a*7}$", nhieu2: "${a*6}$", nhieu3: "${a*4}$",
       rangeA: "1..22", rangeB: "1..4", rangeC: "1..9",
       hinhAnh: "<svg viewBox='0 0 240 150' class='w-56 mx-auto'><polygon points='40,120 40,30 190,120' fill='#eff6ff' stroke='#1d4ed8' stroke-width='2.5'/><polyline points='40,106 54,106 54,120' fill='none' stroke='#1d4ed8' stroke-width='1.5'/><text x='24' y='28' font-size='13' font-weight='bold'>B</text><text x='24' y='132' font-size='13' font-weight='bold'>A</text><text x='195' y='132' font-size='13' font-weight='bold'>C</text><text x='12' y='80' font-size='13' fill='#b91c1c' font-weight='bold'>{a*3}</text><text x='108' y='138' font-size='13' fill='#b91c1c' font-weight='bold'>{a*4}</text></svg>"
     },
     {
-      khoi: "10", chuong: "Chương IV: Vectơ", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "10", chuong: "Chương IV. Vectơ", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Cho đoạn thẳng $AB = {a}$ cm. Độ dài của vectơ $\overrightarrow{BA}$ bằng:",
       dapAnDung: "${a}$ cm", nhieu1: "$-{a}$ cm", nhieu2: "$0$ cm", nhieu3: "${2*a}$ cm",
       rangeA: "3..28", rangeB: "1..5", rangeC: "1..9"
     },
     {
-      khoi: "10", chuong: "Chương IV: Vectơ", mucDo: "ThongHieu", loai: "TraLoiNgan",
+      khoi: "10", chuong: "Chương IV. Vectơ", mucDo: "ThongHieu", loai: "TraLoiNgan",
       noiDung: "Cho hình vuông $ABCD$ có cạnh bằng ${a}$. Tính độ dài của vectơ $\overrightarrow{AB} + \overrightarrow{AD}$ (làm tròn kết quả đến hàng phần mười).",
       dapAnDung: "{Math.round(a * 1.4142 * 10) / 10}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "2..25", rangeB: "1..5", rangeC: "1..9"
@@ -1040,7 +1026,7 @@
 
     // Chuong VI & VII: Ham so bac hai & Toa do trong mat phang (Oxy)
     {
-      khoi: "10", chuong: "Chương VI: Hàm số, đồ thị và ứng dụng", mucDo: "ThongHieu", loai: "DungSai",
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", mucDo: "ThongHieu", loai: "DungSai",
       noiDung: "Cho hàm số bậc hai $y = {a}x^2 - {2*a*b}x + {c}$. Xét tính đúng sai của các mệnh đề sau:",
       dapAnDung: "D|D|S|D",
       nhieu1: "Đồ thị hàm số là một parabol có bề lõm hướng lên trên. || Trục đối xứng của đồ thị là đường thẳng $x = {b}$.",
@@ -1048,13 +1034,13 @@
       nhieu3: "", rangeA: "1..5", rangeB: "1..6", rangeC: "2..9"
     },
     {
-      khoi: "10", chuong: "Chương VI: Hàm số, đồ thị và ứng dụng", mucDo: "VanDung", loai: "TraLoiNgan",
+      khoi: "10", chuong: "Chương VI. Hàm số, đồ thị và ứng dụng", mucDo: "VanDung", loai: "TraLoiNgan",
       noiDung: "Tìm hoành độ đỉnh của parabol $(P): y = {a}x^2 - {2*a*b}x + {c}$.",
       dapAnDung: "{b}", nhieu1: "", nhieu2: "", nhieu3: "",
       rangeA: "1..6", rangeB: "1..22", rangeC: "1..9"
     },
     {
-      khoi: "10", chuong: "Chương VII: Phương pháp tọa độ trong mặt phẳng (Oxy)", mucDo: "NhanBiet", loai: "TracNghiem",
+      khoi: "10", chuong: "Chương VII. Phương pháp toạ độ trong mặt phẳng", mucDo: "NhanBiet", loai: "TracNghiem",
       noiDung: "Trong mặt phẳng $Oxy$, đường thẳng $d: {a}x + {b}y - {c} = 0$ có một vectơ pháp tuyến là:",
       dapAnDung: "$\vec{n} = ({a}; {b})$", nhieu1: "$\vec{n} = ({b}; {a})$", nhieu2: "$\vec{n} = ({a}; -{b})$", nhieu3: "$\vec{n} = (-{b}; -{a})$",
       rangeA: "2..8", rangeB: "1..7", rangeC: "1..9"
@@ -1110,15 +1096,61 @@
   // --- BẢNG TICK CHỌN MỨC ĐỘ CHO TỪNG CÂU (CẢ 3 PHẦN) ---
   let customQuestionLevels = {}; // key: "P1_0", "P2_0", "P3_0" -> "NhanBiet" | "ThongHieu" | "VanDung"
 
+
+  function getSelectedClassScopeLabel() {
+    const mode = document.getElementById("genPhamViLop") ? document.getElementById("genPhamViLop").value : "CLASS_11A9";
+    const khoi = document.getElementById("genKhoi").value;
+    if (mode === "ALL_GRADE") {
+      return `Toàn khối ${khoi}`;
+    }
+    if (mode === "CLASS_11A9") {
+      return "Lớp 11A9";
+    }
+    const customLop = (document.getElementById("genLopCuThe").value || "").trim().toUpperCase();
+    return customLop ? `Lớp ${customLop}` : `Toàn khối ${khoi}`;
+  }
+
+  function onChangeGenPhamViLop() {
+    const mode = document.getElementById("genPhamViLop").value;
+    const inpLop = document.getElementById("genLopCuThe");
+    const inpMa = document.getElementById("genMaKyThi");
+    if (mode === "CLASS_CUSTOM") {
+      inpLop.classList.remove("hidden");
+      const lopVal = (inpLop.value || "11A4").trim().toUpperCase();
+      if (inpMa && inpMa.value.startsWith("TX1_")) inpMa.value = `TX1_${lopVal}`;
+      if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = lopVal;
+    } else if (mode === "CLASS_11A9") {
+      inpLop.classList.add("hidden");
+      inpLop.value = "11A9";
+      if (inpMa && inpMa.value.startsWith("TX1_")) inpMa.value = "TX1_11A9";
+      if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = "11A9";
+    } else {
+      inpLop.classList.add("hidden");
+      const khoi = document.getElementById("genKhoi").value;
+      if (inpMa && inpMa.value.startsWith("TX1_")) inpMa.value = `TX1_K${khoi}`;
+      if (document.getElementById("cfgLopApDung")) document.getElementById("cfgLopApDung").value = "";
+    }
+  }
+
   function getDefaultLevelForIndex(partKey, idx, total) {
     if (customQuestionLevels[`${partKey}_${idx}`]) {
       return customQuestionLevels[`${partKey}_${idx}`];
     }
-    if (total <= 1) return "ThongHieu";
-    const ratio = idx / total;
-    if (ratio < 0.4) return "NhanBiet";
-    if (ratio < 0.75) return "ThongHieu";
-    return "VanDung";
+    if (partKey === "P1") {
+      if (idx < 10) return "NhanBiet";      // Câu 1-10: Biết
+      if (idx < 12) return "ThongHieu";     // Câu 11-12: Hiểu
+      return "VanDung";
+    }
+    if (partKey === "P2") {
+      if (idx === 0) return "NhanBiet";     // Biết
+      if (idx <= 2) return "ThongHieu";     // Hiểu - Hiểu
+      return "VanDung";                     // Vận dụng
+    }
+    if (partKey === "P3") {
+      if (idx < 2) return "ThongHieu";      // Câu 1-2: Hiểu
+      return "VanDung";                     // Câu 3,4,5,6+: Vận dụng
+    }
+    return "ThongHieu";
   }
 
   function renderPerQuestionLevelMatrix() {
@@ -1198,7 +1230,7 @@
     const chapters = CURRICULUM_CHAPTERS[khoi] || [];
     const sel = document.getElementById("genChuong");
     sel.innerHTML = `<option value="ALL_CHAPTERS">-- Tất cả các chương Khối ${khoi} (Ôn tập tổng hợp) --</option>` +
-      chapters.map(ch => `<option value="${ch}" ${ch.includes("Chương IV: Quan hệ song song") ? "selected" : ""}>${ch}</option>`).join("");
+      chapters.map(ch => `<option value="${ch}" ${ch.includes("Chương IV.") ? "selected" : ""}>${ch}</option>`).join("");
     capNhatThongKeKho();
   }
 
@@ -1313,7 +1345,7 @@
     if (built.items.length === 0) { alert("Vui lòng nhập số câu ít nhất cho 1 phần!"); return; }
 
     const shortChapter = chuong === "ALL_CHAPTERS" ? `Tổng hợp Toán ${khoi}` : chuong.split(":")[0];
-    const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (Khối ${khoi})`;
+    const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (${getSelectedClassScopeLabel()})`;
     const btn = document.getElementById("btnSaveDraft3Step");
     btn.innerText = "Đang lưu cấu hình..."; btn.disabled = true;
 
@@ -1457,7 +1489,7 @@
     const diemP3 = built.diemP3;
 
     const shortChapter = chuong === "ALL_CHAPTERS" ? `Tổng hợp Toán ${khoi}` : chuong.split(":")[0];
-    const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (Khối ${khoi})`;
+    const tenKyThi = `Kiểm tra ${maKyThi} - ${shortChapter} (${getSelectedClassScopeLabel()})`;
 
     const btn = document.getElementById("btnAutoGen");
     btn.innerText = "Đang khởi tạo đề đổi số..."; btn.disabled = true;
@@ -1623,6 +1655,10 @@
 
   function napCauHinhKyThiVaoForm(ex) {
     document.getElementById("cfgMaKyThi").value = ex.maKyThi;
+    if (document.getElementById("cfgLopApDung")) {
+      const mClass = (ex.tenKyThi || "").match(/Lớp\s+([0-9A-Za-z]+)/i);
+      document.getElementById("cfgLopApDung").value = mClass ? mClass[1].toUpperCase() : "";
+    }
     document.getElementById("qMaKyThi").value = ex.maKyThi;
     document.getElementById("lblCurrentEditExam").innerText = ex.maKyThi;
     document.getElementById("cfgTenKyThi").value = ex.tenKyThi;
