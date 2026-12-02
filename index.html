@@ -1323,7 +1323,7 @@
       }
     } catch (e) {
       btn.innerText = "SINH ĐỀ KIỂM TRA ĐỔI SỐ TỰ ĐỘNG"; btn.disabled = false;
-      alert("Lỗi kết nối máy chủ!");
+      alert("Lỗi kết nối máy chủ: " + (e && e.message ? e.message : "Hết thời gian chờ hoặc mạng chập chờn. Hãy thử bỏ tích 'Thay thế toàn bộ câu hỏi cũ' hoặc giảm số câu."));
     }
   }
 
