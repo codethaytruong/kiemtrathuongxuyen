@@ -83,6 +83,26 @@
     </div>
   </div>
 
+  <!-- MODAL XEM THU DE & KIEM TRA HIEN THI CONG THUC / HINH ANH -->
+  <div id="displayCheckModal" class="hidden fixed inset-0 bg-black/65 flex items-center justify-center p-3 z-50">
+    <div class="bg-white p-4 sm:p-5 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl">
+      <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-3">
+        <div>
+          <span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">KIỂM TRA HIỂN THỊ CÔNG THỨC TOÁN & HÌNH ẢNH</span>
+          <h3 id="displayCheckTitle" class="font-bold text-slate-800 text-sm mt-1">Xem thử đề thi</h3>
+          <p id="displayCheckSummary" class="text-[11px] text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <select id="displaySubCodeFilter" onchange="renderDisplayCheckBody()" class="p-1.5 border rounded-lg bg-slate-50 text-xs font-bold text-blue-700"></select>
+          <button type="button" onclick="kiemTraLoiHienThiNhanh()" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg">Quét lỗi công thức/ảnh</button>
+          <button type="button" onclick="document.getElementById('displayCheckModal').classList.add('hidden')" class="px-3 py-1.5 bg-slate-200 text-slate-800 text-xs font-bold rounded-lg">Đóng</button>
+        </div>
+      </div>
+      <div id="displayErrorReport" class="hidden mb-3 p-3 rounded-xl border text-xs"></div>
+      <div id="displayCheckBody" class="overflow-y-auto space-y-4 text-xs pr-1"></div>
+    </div>
+  </div>
+
   <!-- MODAL XEM 1 DE MAU HOAN CHINH TRUOC KHI SINH DE CON -->
   <div id="mauExamModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
     <div class="bg-white p-5 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl">
@@ -195,138 +215,75 @@
 
     <!-- TAB DIEU HUONG ADMIN -->
     <div class="grid grid-cols-3 gap-2 bg-slate-200 p-1 rounded-xl mb-4">
-      <button id="admTabBtn1" onclick="chonTabAdmin(1)" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">1. Sinh Đề Thông Minh</button>
+      <button id="admTabBtn1" onclick="chonTabAdmin(1)" class="py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm">1. Cập Nhật & Cấu Hình Đề</button>
       <button id="admTabBtn2" onclick="chonTabAdmin(2)" class="py-2 text-xs font-bold rounded-lg text-slate-600">2. Giám sát & Điểm</button>
       <button id="admTabBtn3" onclick="chonTabAdmin(3)" class="py-2 text-xs font-bold rounded-lg text-slate-600">3. Lớp học & Quy tắc</button>
     </div>
 
     <!-- ADMIN TAB 1: PHAN TICH CHON KHOI - CHUONG - MUC DO - SO CAU & QUAN LY DE -->
     <div id="admPanel1" class="space-y-4">
-      <!-- TRINH SINH DE TU DONG THEO KHOI / CHUONG / MUC DO / SO CAU -->
+      <!-- CAP NHAT DE TU THU MUC GOOGLE DRIVE (XLSX + HINH ANH) & XEM THU KIEM TRA HIEN THI -->
       <div class="bg-white p-5 rounded-2xl shadow border-t-4 border-blue-600">
-        <div class="flex justify-between items-center mb-1">
-          <h3 class="font-bold text-blue-800 text-sm">Tạo Đề Tự Động Theo Khối & Chương (KNTT)</h3>
-          <span class="text-[10px] font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">Đổi số riêng từng HS</span>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
+          <h3 class="font-bold text-blue-800 text-sm">Cập Nhật Đề Từ Thư Mục Google Drive</h3>
+          <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Tự động ghép 10 mã đề & ảnh</span>
         </div>
-        <p class="text-xs text-slate-500 mb-3">Chọn Khối lớp, Chương học, Mức độ nhận thức và Số câu để hệ thống tự động sinh đề đổi số:</p>
+        <p class="text-xs text-slate-500 mb-3">Dán link thư mục Google Drive chứa các tệp Excel (<code>.xlsx</code>) và ảnh minh họa (<code>.jpg</code>) để nạp đề và kiểm tra hiển thị:</p>
 
         <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border text-xs">
-          <!-- Hàng 1: Khối & Chương -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">1. Link thư mục Google Drive chứa đề & ảnh</label>
+            <input id="drvFolderUrl" type="text" value="https://drive.google.com/drive/folders/1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5?usp=drive_link" placeholder="https://drive.google.com/drive/folders/..." class="w-full p-2.5 border rounded-lg bg-white font-mono text-xs text-blue-700">
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">1. Chọn Khối lớp</label>
-              <select id="genKhoi" onchange="onChangeGenKhoi()" class="w-full p-2.5 border rounded-lg bg-white font-bold text-blue-700">
-                <option value="12">Toán Khối 12</option>
-                <option value="11" selected>Toán Khối 11</option>
-                <option value="10">Toán Khối 10</option>
+              <label class="block font-bold text-slate-700 mb-1">2. Mã kỳ thi lưu vào</label>
+              <input id="drvMaKyThi" type="text" value="TX1_12A5" placeholder="VD: TX1_12A5" class="w-full p-2 border rounded-lg bg-white font-bold uppercase text-blue-700">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">3. Khối lớp</label>
+              <select id="drvKhoi" class="w-full p-2 border rounded-lg bg-white font-bold text-slate-800">
+                <option value="12" selected>Khối 12</option>
+                <option value="11">Khối 11</option>
+                <option value="10">Khối 10</option>
+                <option value="TatCa">Tất cả khối</option>
               </select>
             </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">2. Chọn Chương (Sách Kết nối tri thức)</label>
-              <select id="genChuong" onchange="onChangeGenChuong()" class="w-full p-2.5 border rounded-lg bg-white font-semibold text-slate-800"></select>
-            </div>
-          </div>
-
-          <!-- Hàng 2: Chọn Mức độ (có thể chọn nhiều mức độ cùng lúc) -->
-          <div>
-            <label class="block font-bold text-slate-700 mb-1.5">3. Lựa chọn Mức độ câu hỏi</label>
-            <div class="grid grid-cols-3 gap-2">
-              <label class="flex items-center gap-1.5 p-2 bg-white border rounded-lg cursor-pointer font-semibold text-emerald-700">
-                <input type="checkbox" id="chkMucDoNB" checked onchange="capNhatThongKeKho()" class="w-4 h-4">
-                <span>Nhận biết</span>
-              </label>
-              <label class="flex items-center gap-1.5 p-2 bg-white border rounded-lg cursor-pointer font-semibold text-blue-700">
-                <input type="checkbox" id="chkMucDoTH" checked onchange="capNhatThongKeKho()" class="w-4 h-4">
-                <span>Thông hiểu</span>
-              </label>
-              <label class="flex items-center gap-1.5 p-2 bg-white border rounded-lg cursor-pointer font-semibold text-amber-700">
-                <input type="checkbox" id="chkMucDoVD" checked onchange="capNhatThongKeKho()" class="w-4 h-4">
-                <span>Vận dụng</span>
-              </label>
-            </div>
-            <p id="lblKhoAvailable" class="text-[11px] text-slate-500 mt-1">Kho mẫu sẵn sàng: --</p>
-          </div>
-
-          <!-- Hàng 3: Số lượng câu cho từng phần -->
-          <div>
-            <label class="block font-bold text-slate-700 mb-1.5">4. Nhập Số câu muốn tạo cho từng phần (Để 0 nếu không thi phần đó)</label>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="bg-white p-2.5 rounded-xl border text-center">
-                <span class="block text-[10px] font-bold text-blue-700">Phần I (Trắc nghiệm)</span>
-                <input id="genSoCauP1" type="number" min="0" max="30" value="4" class="w-full text-center font-extrabold text-base text-slate-800 mt-1 border-b">
-                <span class="block text-[10px] text-slate-400 mt-0.5">4 lựa chọn</span>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border text-center">
-                <span class="block text-[10px] font-bold text-indigo-700">Phần II (Đúng / Sai)</span>
-                <input id="genSoCauP2" type="number" min="0" max="10" value="1" class="w-full text-center font-extrabold text-base text-slate-800 mt-1 border-b">
-                <span class="block text-[10px] text-slate-400 mt-0.5">4 ý a,b,c,d</span>
-              </div>
-              <div class="bg-white p-2.5 rounded-xl border text-center">
-                <span class="block text-[10px] font-bold text-emerald-700">Phần III (Trả lời ngắn)</span>
-                <input id="genSoCauP3" type="number" min="0" max="15" value="2" class="w-full text-center font-extrabold text-base text-slate-800 mt-1 border-b">
-                <span class="block text-[10px] text-slate-400 mt-0.5">Điền đáp số</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Hàng 4: Phạm vi áp dụng (Từng lớp / Toàn khối), Mã đề & Thời gian -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Áp dụng cho Lớp / Khối</label>
-              <select id="genPhamViLop" onchange="onChangeGenPhamViLop()" class="w-full p-2 border rounded-lg bg-white font-bold text-emerald-700">
-                <option value="CLASS_11A9" selected>Riêng lớp 11A9</option>
-                <option value="CLASS_CUSTOM">Chọn / nhập lớp khác...</option>
-                <option value="ALL_GRADE">Toàn khối đang chọn</option>
+              <label class="block font-bold text-slate-700 mb-1">4. Thời gian (phút)</label>
+              <input id="drvThoiGian" type="number" value="15" class="w-full p-2 border rounded-lg bg-white font-bold text-center">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Tên bài kiểm tra</label>
+              <input id="drvTenKyThi" type="text" value="Kiểm tra Chương II - Toán 12 (12B2)" class="w-full p-2 border rounded-lg bg-white">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Trạng thái sau khi nạp</label>
+              <select id="drvTrangThai" class="w-full p-2 border rounded-lg bg-white font-bold text-emerald-700">
+                <option value="DangMo" selected>Mở thi ngay (DangMo)</option>
+                <option value="DaKhoa">Lưu nháp / Chưa mở (DaKhoa)</option>
               </select>
-              <input id="genLopCuThe" type="text" oninput="onInputCustomLop()" placeholder="VD: 12A5 hoặc 11A9" value="11A9" class="hidden w-full p-1.5 mt-1 border rounded-lg bg-white font-bold uppercase text-xs text-blue-700">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Lưu vào Mã đề</label>
-              <input id="genMaKyThi" type="text" value="TX1_11A9" class="w-full p-2 border rounded-lg bg-white font-bold uppercase text-blue-700">
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-600 mb-1">Thời gian (phút)</label>
-              <input id="genThoiGian" type="number" value="15" class="w-full p-2 border rounded-lg bg-white font-bold text-center">
             </div>
           </div>
 
           <label class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
-            <input type="checkbox" id="genReplaceOld" checked class="w-3.5 h-3.5">
-            <span>Thay thế toàn bộ câu hỏi cũ của mã đề này (bỏ chọn nếu muốn nối thêm câu)</span>
+            <input type="checkbox" id="drvReplaceOld" checked class="w-3.5 h-3.5">
+            <span>Thay thế toàn bộ câu hỏi cũ của mã kỳ thi này trước khi nạp</span>
           </label>
 
-          <!-- BẢNG TICK CHỌN MỨC ĐỘ CHO TỪNG CÂU HỎI (CẢ 3 PHẦN) -->
-          <div class="bg-white border border-blue-200 rounded-xl p-3 space-y-2">
-            <div class="flex flex-wrap justify-between items-center gap-1">
-              <span class="font-bold text-slate-800">5. Tick chọn Mức độ cho từng câu hỏi (3 Phần):</span>
-              <div class="flex gap-1 text-[10px]">
-                <button type="button" onclick="setAllQuestionLevels('NhanBiet')" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded">Tất cả NB</button>
-                <button type="button" onclick="setAllQuestionLevels('ThongHieu')" class="px-2 py-0.5 bg-blue-100 text-blue-800 font-bold rounded">Tất cả TH</button>
-                <button type="button" onclick="setAllQuestionLevels('VanDung')" class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded">Tất cả VD</button>
-                <button type="button" onclick="setGraduatedLevels()" class="px-2 py-0.5 bg-slate-200 text-slate-800 font-bold rounded">Phân hóa NB→TH→VD</button>
-              </div>
-            </div>
-            <p class="text-[10px] text-slate-500">Bấm nút <b>Cập nhật danh sách câu</b> sau khi đổi số câu ở mục 4, rồi tick mức độ mong muốn cho từng câu:</p>
-            <div id="perQuestionLevelMatrix" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="adminSaveDraftConfigAndLevels()" id="btnSaveDraft3Step" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl shadow text-xs">
-              1. Lưu cấu hình & Mức độ
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="adminImportFromDriveFolder()" id="btnImportDriveFolder" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-3 rounded-xl shadow text-xs">
+              CẬP NHẬT ĐỀ TỪ LINK DRIVE
             </button>
-            <button type="button" onclick="moXem1DeMau()" id="btnPreviewOneSample" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl shadow text-xs">
-              2. Ra 1 đề mẫu xem thử
-            </button>
-            <button type="button" onclick="xaoMauTuNganHang()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow text-xs">
-              Xáo mẫu từ ngân hàng
-            </button>
-            <button type="button" onclick="capNhatTuNganHangLink(this)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl shadow text-xs">
-              Cập nhật từ ngân hàng (Link)
-            </button>
-            <button type="button" onclick="adminAutoGenerateExam()" id="btnAutoGen" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-xl shadow text-xs">
-              3. OK — Sinh đề con & Mở thi
+            <button type="button" onclick="moXemThuKiemTraHienThi()" id="btnInspectDisplay" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-3 rounded-xl shadow text-xs">
+              XEM THỬ ĐỀ & KIỂM TRA HIỂN THỊ
             </button>
           </div>
+          <p id="drvImportStatus" class="text-[11px] text-slate-600 font-medium"></p>
         </div>
       </div>
 
@@ -433,7 +390,7 @@
             <h3 class="font-bold text-slate-800 text-sm">Chi tiết câu hỏi đề <span id="lblCurrentEditExam" class="text-blue-700">TX1_HK1</span></h3>
             <p class="text-[11px] text-slate-500">Mỗi học sinh đăng nhập sẽ tự sinh bộ số riêng từ công thức <code>{a}</code>, <code>{b}</code>, <code>{c}</code>.</p>
           </div>
-          <button onclick="moXemThuDe()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm shrink-0">So sánh 2 HS</button>
+          <div class="flex gap-1.5 shrink-0"><button onclick="moXemThuKiemTraHienThi()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl shadow-sm">Xem thử đề</button><button onclick="moXemThuDe()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm">So sánh 2 HS</button></div>
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl my-3 text-xs">
@@ -2439,6 +2396,276 @@
     }
   }
 
+
+  let cachedImportedPreviewQuestions = [];
+
+  async function adminImportFromDriveFolder() {
+    const folderUrl = document.getElementById("drvFolderUrl").value.trim();
+    const maKyThi = document.getElementById("drvMaKyThi").value.trim().toUpperCase();
+    const khoi = document.getElementById("drvKhoi").value;
+    const thoiGian = Number(document.getElementById("drvThoiGian").value) || 15;
+    const tenKyThi = document.getElementById("drvTenKyThi").value.trim();
+    const trangThai = document.getElementById("drvTrangThai").value;
+    const replaceOld = document.getElementById("drvReplaceOld").checked;
+    const statusEl = document.getElementById("drvImportStatus");
+    const btn = document.getElementById("btnImportDriveFolder");
+
+    if (!folderUrl) { alert("Vui lòng dán link thư mục Google Drive!"); return; }
+    if (!maKyThi) { alert("Vui lòng nhập Mã kỳ thi (ví dụ: TX1_12A5)!"); return; }
+
+    btn.innerText = "Đang đọc Drive & ghép ảnh...";
+    btn.disabled = true;
+    statusEl.innerText = "Đang quét các tệp Excel (.xlsx) và hình minh họa trong thư mục Drive...";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "adminImportFromDriveFolder",
+          adminPass: adminPasswordSession,
+          folderUrl,
+          maKyThi,
+          tenKyThi,
+          thoiGian,
+          khoi,
+          trangThai,
+          replaceOld,
+          cauTrucStr: "3Phan|3|4|3",
+          previewOnly: false
+        })
+      }).then(r => r.json());
+
+      btn.innerText = "CẬP NHẬT ĐỀ TỪ LINK DRIVE";
+      btn.disabled = false;
+
+      if (res.status !== "success") {
+        statusEl.className = "text-[11px] text-red-600 font-bold";
+        statusEl.innerText = res.message || "Không thể đọc dữ liệu từ thư mục Drive.";
+        alert(res.message || "Lỗi cập nhật đề từ Drive!");
+        return;
+      }
+
+      cachedImportedPreviewQuestions = res.questions || [];
+      statusEl.className = "text-[11px] text-emerald-700 font-bold";
+      statusEl.innerText = res.message;
+
+      document.getElementById("qMaKyThi").value = maKyThi;
+      document.getElementById("lblCurrentEditExam").innerText = maKyThi;
+      await taiLaiDuLieuAdmin();
+      await taiDanhSachCauHoiDe();
+      alert(res.message);
+    } catch (e) {
+      btn.innerText = "CẬP NHẬT ĐỀ TỪ LINK DRIVE";
+      btn.disabled = false;
+      statusEl.className = "text-[11px] text-red-600 font-bold";
+      statusEl.innerText = "Lỗi kết nối máy chủ: " + (e && e.message ? e.message : "Failed to fetch");
+      alert("Lỗi kết nối khi đọc thư mục Drive: " + (e && e.message ? e.message : ""));
+    }
+  }
+
+  async function moXemThuKiemTraHienThi() {
+    // Ưu tiên danh sách câu hỏi của đề đang chọn; nếu chưa nạp vào sheet thì đọc xem trước trực tiếp từ link Drive
+    let list = (currentAdminQuestions && currentAdminQuestions.length > 0)
+      ? currentAdminQuestions
+      : cachedImportedPreviewQuestions;
+
+    if (!list || list.length === 0) {
+      const folderUrl = document.getElementById("drvFolderUrl") ? document.getElementById("drvFolderUrl").value.trim() : "";
+      if (!folderUrl) {
+        alert("Chưa có câu hỏi nào để xem thử. Hãy cập nhật đề từ link Drive trước!");
+        return;
+      }
+      const btn = document.getElementById("btnInspectDisplay");
+      if (btn) { btn.innerText = "Đang tải xem thử..."; btn.disabled = true; }
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "adminImportFromDriveFolder",
+            adminPass: adminPasswordSession,
+            folderUrl,
+            previewOnly: true
+          })
+        }).then(r => r.json());
+        if (btn) { btn.innerText = "XEM THỬ ĐỀ & KIỂM TRA HIỂN THỊ"; btn.disabled = false; }
+        if (res.status === "success" && res.questions && res.questions.length > 0) {
+          cachedImportedPreviewQuestions = res.questions;
+          list = res.questions;
+        } else {
+          alert(res.message || "Không đọc được câu hỏi từ link Drive!");
+          return;
+        }
+      } catch (e) {
+        if (btn) { btn.innerText = "XEM THỬ ĐỀ & KIỂM TRA HIỂN THỊ"; btn.disabled = false; }
+        alert("Lỗi tải dữ liệu xem thử: " + (e && e.message ? e.message : ""));
+        return;
+      }
+    }
+
+    // Lấy danh sách các mã đề con (12B2_01..12B2_10) từ trường chuong / maDeCon
+    const subSet = new Set();
+    list.forEach(q => {
+      const code = String(q.maDeCon || q.chuong || "").trim();
+      if (code) subSet.add(code);
+    });
+    const subCodes = Array.from(subSet).sort();
+    const sel = document.getElementById("displaySubCodeFilter");
+    if (subCodes.length > 1) {
+      sel.innerHTML = subCodes.map(c => `<option value="${c}">Mã đề: ${c}</option>`).join("") +
+                      `<option value="ALL">Tất cả (${list.length} câu)</option>`;
+      sel.classList.remove("hidden");
+    } else {
+      sel.innerHTML = `<option value="ALL">Tất cả (${list.length} câu)</option>`;
+    }
+
+    document.getElementById("displayErrorReport").classList.add("hidden");
+    document.getElementById("displayCheckTitle").innerText = `Xem thử hiển thị đề ${document.getElementById("qMaKyThi").value || document.getElementById("drvMaKyThi").value}`;
+    renderDisplayCheckBody();
+    document.getElementById("displayCheckModal").classList.remove("hidden");
+  }
+
+  function renderDisplayCheckBody() {
+    const list = (currentAdminQuestions && currentAdminQuestions.length > 0)
+      ? currentAdminQuestions
+      : cachedImportedPreviewQuestions;
+    const filterCode = document.getElementById("displaySubCodeFilter").value;
+    const filtered = (filterCode === "ALL")
+      ? list
+      : list.filter(q => String(q.maDeCon || q.chuong || "").trim() === filterCode);
+
+    const p1 = filtered.filter(q => q.loai === "TracNghiem");
+    const p2 = filtered.filter(q => q.loai === "DungSai");
+    const p3 = filtered.filter(q => q.loai === "TraLoiNgan");
+    const imgTotal = filtered.filter(q => String(q.hinhAnh || "").trim() !== "").length;
+
+    document.getElementById("displayCheckSummary").innerText =
+      `Đang hiển thị ${filtered.length} câu (${p1.length} TN • ${p2.length} Đ/S • ${p3.length} TLN • ${imgTotal} câu có hình minh họa)`;
+
+    const labels = ["A", "B", "C", "D"];
+    const subLabels = ["a", "b", "c", "d"];
+    let html = "";
+
+    function buildImgCheckBlock(rawImg, qLabel) {
+      const s = String(rawImg || "").trim();
+      if (!s) return "";
+      if (s.startsWith("<svg")) {
+        return `<div class="my-2 p-2 bg-white rounded-xl border flex justify-center">${s}</div>`;
+      }
+      const src = normalizeImageUrl(s);
+      const isDirectUrl = /^https?:\/\//i.test(src) || src.startsWith("data:image");
+      if (!isDirectUrl) {
+        return `<div class="my-2 p-2.5 bg-red-50 border border-red-300 rounded-xl text-red-700 font-bold">⚠ Chưa tìm thấy link ảnh cho tệp: <code>${s}</code></div>`;
+      }
+      return `
+        <div class="my-2 p-2 bg-white rounded-xl border text-center">
+          <img src="${src}" alt="${qLabel}"
+               onload="this.nextElementSibling.innerHTML='✓ Ảnh tải thành công'; this.nextElementSibling.className='text-[10px] text-emerald-700 font-bold mt-1';"
+               onerror="this.style.display='none'; this.nextElementSibling.innerHTML='⚠ Lỗi tải ảnh (kiểm tra quyền chia sẻ file trên Drive): ${src}'; this.nextElementSibling.className='text-[10px] text-red-600 font-bold mt-1';"
+               class="max-h-56 mx-auto rounded-lg object-contain">
+          <div class="text-[10px] text-slate-400 mt-1">Đang tải ảnh...</div>
+        </div>`;
+    }
+
+    if (p1.length > 0) {
+      html += `<div class="font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg">PHẦN I. TRẮC NGHIỆM 4 LỰA CHỌN (${p1.length} câu)</div>`;
+      p1.forEach((q, i) => {
+        const opts = [q.dapAnDung, q.nhieu1, q.nhieu2, q.nhieu3].filter(x => String(x || "").trim() !== "");
+        html += `
+          <div class="p-3 border rounded-xl bg-slate-50">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-slate-800">Câu ${i + 1} <span class="text-[10px] font-normal text-slate-400">(${q.maDeCon || q.chuong || ""})</span></span>
+              ${q.hinhAnh ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">Có hình</span>` : ""}
+            </div>
+            <p class="font-medium mb-1.5">${q.noiDung}</p>
+            ${buildImgCheckBlock(q.hinhAnh, "Câu " + (i + 1))}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-2">
+              ${opts.map((opt, j) => `<div class="p-2 rounded border ${opt === q.dapAnDung ? 'bg-emerald-100 border-emerald-400 font-bold' : 'bg-white'}"><b>${labels[j]}.</b> ${opt}</div>`).join("")}
+            </div>
+          </div>`;
+      });
+    }
+
+    if (p2.length > 0) {
+      html += `<div class="font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg">PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI (${p2.length} câu)</div>`;
+      p2.forEach((q, i) => {
+        const pair1 = String(q.nhieu1 || "").split("||").map(s => s.trim());
+        const pair2 = String(q.nhieu2 || "").split("||").map(s => s.trim());
+        const sts = [pair1[0] || "", pair1[1] || "", pair2[0] || "", pair2[1] || ""];
+        const ansArr = String(q.dapAnDung || "").split("|").map(s => s.trim());
+        html += `
+          <div class="p-3 border rounded-xl bg-slate-50">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-slate-800">Câu ${p1.length + i + 1} <span class="text-[10px] font-normal text-slate-400">(${q.maDeCon || q.chuong || ""})</span></span>
+              ${q.hinhAnh ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">Có hình</span>` : ""}
+            </div>
+            <p class="font-medium mb-1.5">${q.noiDung}</p>
+            ${buildImgCheckBlock(q.hinhAnh, "Câu " + (p1.length + i + 1))}
+            <div class="space-y-1 mt-2">
+              ${sts.map((st, j) => `<div class="p-1.5 bg-white border rounded flex justify-between"><span><b>${subLabels[j]})</b> ${st}</span><b class="${ansArr[j] === 'D' ? 'text-emerald-700' : 'text-red-600'}">${ansArr[j] === 'D' ? 'Đúng' : 'Sai'}</b></div>`).join("")}
+            </div>
+          </div>`;
+      });
+    }
+
+    if (p3.length > 0) {
+      html += `<div class="font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">PHẦN III. TRẢ LỜI NGẮN (${p3.length} câu)</div>`;
+      p3.forEach((q, i) => {
+        html += `
+          <div class="p-3 border rounded-xl bg-slate-50">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-slate-800">Câu ${p1.length + p2.length + i + 1} <span class="text-[10px] font-normal text-slate-400">(${q.maDeCon || q.chuong || ""})</span></span>
+              ${q.hinhAnh ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">Có hình</span>` : ""}
+            </div>
+            <p class="font-medium mb-1">${q.noiDung}</p>
+            ${buildImgCheckBlock(q.hinhAnh, "Câu " + (p1.length + p2.length + i + 1))}
+            <p class="text-emerald-700 font-bold mt-1">Đáp số chuẩn: ${q.dapAnDung}</p>
+          </div>`;
+      });
+    }
+
+    const body = document.getElementById("displayCheckBody");
+    body.innerHTML = html || "<p class='text-center text-slate-400 py-4'>Không có câu hỏi nào.</p>";
+    renderMathInElement(body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+  }
+
+  function kiemTraLoiHienThiNhanh() {
+    const list = (currentAdminQuestions && currentAdminQuestions.length > 0)
+      ? currentAdminQuestions
+      : cachedImportedPreviewQuestions;
+    let issues = [];
+
+    list.forEach((q, idx) => {
+      const label = `${q.maDeCon || "Đề"} - Câu ${q.cauSo || (idx + 1)}`;
+      const texts = [q.noiDung, q.dapAnDung, q.nhieu1, q.nhieu2, q.nhieu3].join(" ");
+      // Kiem tra dau $ bi le (thieu dong/mo LaTeX)
+      const dollarCount = (texts.match(/(?<!\)\$/g) || []).length;
+      if (dollarCount % 2 !== 0) {
+        issues.push(`• <b>${label}:</b> Lẻ dấu <code>$</code> trong công thức LaTeX (có thể làm lỗi hiển thị công thức).`);
+      }
+      // Kiem tra ten anh chua duoc thay bang URL
+      const img = String(q.hinhAnh || "").trim();
+      if (img && !img.startsWith("<svg") && !/^https?:\/\//i.test(img) && !img.startsWith("data:image")) {
+        issues.push(`• <b>${label}:</b> Tên ảnh <code>${img}</code> chưa khớp với tệp ảnh nào trên Drive.`);
+      }
+    });
+
+    const box = document.getElementById("displayErrorReport");
+    box.classList.remove("hidden");
+    if (issues.length === 0) {
+      box.className = "mb-3 p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-semibold";
+      box.innerHTML = `✓ Đã quét toàn bộ ${list.length} câu hỏi: Tất cả cặp dấu <code>$...$</code> đều cân đối và mọi hình minh họa đều đã gắn link Drive hợp lệ!`;
+    } else {
+      box.className = "mb-3 p-3 rounded-xl border border-red-300 bg-red-50 text-red-800 text-xs space-y-1";
+      box.innerHTML = `<div class="font-bold">Phát hiện ${issues.length} cảnh báo hiển thị:</div>` + issues.join("<br>");
+    }
+  }
+
   function chonTabAdmin(idx) {
     [1, 2, 3].forEach(i => {
       const btn = document.getElementById(`admTabBtn${i}`);
@@ -3014,7 +3241,7 @@
     adminDataCache = data;
     document.getElementById("loginScreen").classList.add("hidden");
     document.getElementById("adminScreen").classList.remove("hidden");
-    initCurriculumSelector();
+    if (document.getElementById("genKhoi")) initCurriculumSelector();
 
     const qCounts = data.questionCounts || {};
     const examListEl = document.getElementById("adminExamList");
@@ -4090,7 +4317,7 @@
     }
 
     container.innerHTML = html;
-    renderMathInElement(container, { delimiters: [{left: "$", right: "$", display: false}] });
+    renderMathInElement(container, { delimiters: [{left: "$$", right: "$$", display: true}, {left: "$", right: "$", display: false}], throwOnError: false });
     startTimer(currentExam.thoiGian * 60);
   }
 
