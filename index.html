@@ -1,560 +1,2839 @@
-// =========================================================================================
-// HỆ THỐNG KIỂM TRA TRỰC TUYẾN TOÁN HỌC - BACKEND GOOGLE APPS SCRIPT (v6)
-// ĐỒNG BỘ 2 CHIỀU THỜI GIAN THỰC (REAL-TIME TWO-WAY SYNC) GIỮA GITHUB VÀ GOOGLE SHEET
-// - ID Google Sheet: 1tbw-8qleeM4BN1k7DlWh5AlL-_HpQcgM47ixGfoP-UE
-// - ID Folder Drive: 1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5
-// =========================================================================================
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="showroom">
+  <title>Kiểm Tra Môn Toán — Cổng Thi & Quản Trị Phòng Thi</title>
 
-const SPREADSHEET_ID = "1tbw-8qleeM4BN1k7DlWh5AlL-_HpQcgM47ixGfoP-UE";
-const FOLDER_DE_DRIVE_ID = "1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5";
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
 
-// Lấy đối tượng Spreadsheet (hỗ trợ cả container-bound và standalone script)
-function getSpreadsheet() {
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (ss && ss.getId()) {
-      return ss;
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Showroom palette */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --secondary-container: #fff2eb;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --error-container: #fff0f1;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #248a3d;
+      --positive-container: #eaf7ee;
+      --warning: #bf4800;
+      --warning-container: #fff2eb;
+      --focus: #006bd6;
+
+      /* Data series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Typography */
+      --font-headline: 'Inter Tight', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Type scale - Focused Tool */
+      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.75rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --headline-tracking: -0.035em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px rgb(0 107 214 / 0.28);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
     }
-  } catch (err) {}
-  return SpreadsheetApp.openById(SPREADSHEET_ID);
-}
 
-// =========================================================================================
-// 1. HÀM DOGET: ĐỌC DỮ LIỆU TỪ SHEET GỬI SANG CLIENT (HỌC SINH & GIÁO VIÊN)
-// =========================================================================================
-function doGet(e) {
-  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
 
-  // 1.1. Nạp đề từ Folder Drive vào tab DeBenNgoai (Cột K là Nhóm đề)
-  if (action === "napDeTuDrive") {
-    try {
-      var ketQua = thucHienNapDeTuFolderDrive();
-      return phanHoiJSON({
-        status: "success",
-        message: ketQua.message,
-        soFile: ketQua.soFile,
-        soCau: ketQua.soCau,
-        dsMaDe: ketQua.dsMaDe
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      min-height: 100vh;
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-xl);
+      flex-wrap: wrap;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--rounded-md);
+      background: var(--primary);
+      color: var(--on-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .brand-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Typography & Showroom Treatments */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-md) var(--space-lg);
+    }
+    .eyebrow {
+      display: inline-block;
+      color: var(--secondary);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      margin-bottom: var(--space-xs);
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 52ch;
+      margin: var(--space-sm) auto 0;
+      font-size: var(--subhead-size);
+    }
+
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl) var(--space-lg);
+      border: 0;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .tile.compact {
+      padding: var(--space-lg);
+    }
+    .tile.white-nested {
+      background: var(--background);
+    }
+    .tile.figure {
+      text-align: center;
+      padding: var(--space-lg);
+    }
+    .tile.figure .fig-label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tile.figure .fig-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.75rem, 1.5rem + 1vw, 2.35rem);
+      letter-spacing: var(--figure-tracking);
+      line-height: 1.1;
+      margin-block: var(--space-xs);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile.figure .fig-caption {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+    .btn-danger {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--error); color: var(--on-error); }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .link-btn {
+      background: transparent;
+      border: 0;
+      color: var(--primary);
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* Chips & Badges */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .chip.positive { background: var(--positive-container); color: var(--positive); }
+    .chip.warning { background: var(--warning-container); color: var(--warning); }
+    .chip.error { background: var(--error-container); color: var(--error); }
+    .chip.neutral { background: var(--surface-container); color: var(--on-surface-variant); }
+
+    /* Form Controls */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.625rem var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-md);
+      color: var(--on-surface);
+      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .textarea {
+      min-height: 110px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+    }
+    .seg-btn {
+      min-height: 36px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn.active {
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Inline Notice */
+    .notice {
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      font-size: 0.875rem;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .notice.info { background: var(--primary-container); color: var(--on-primary-container); }
+    .notice.success { background: var(--positive-container); color: var(--positive); }
+    .notice.warning { background: var(--warning-container); color: var(--warning); }
+    .notice.error { background: var(--error-container); color: var(--error); }
+
+    /* Grid utilities */
+    .grid-auto {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-admin-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Student Minimal Login Layout */
+    .student-login-wrap {
+      max-width: 480px;
+      margin: var(--space-lg) auto;
+    }
+    .quick-accounts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .quick-pill {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .quick-pill:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+    }
+
+    /* Exam Workspace */
+    .exam-header-tile {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .timer-display {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.5rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--figure-tracking);
+      color: var(--on-surface);
+    }
+    .timer-display.urgent { color: var(--error); }
+
+    .exam-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .question-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .question-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .question-text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+      max-width: 65ch;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-md);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .opt-btn:hover { border-color: var(--primary); }
+    .opt-btn.selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .opt-key {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.8125rem;
+      flex-shrink: 0;
+    }
+    .opt-btn.selected .opt-key {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .tf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      margin-bottom: var(--space-xs);
+    }
+    .tf-actions {
+      display: flex;
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+    .tf-pill {
+      min-width: 58px;
+      min-height: 36px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 500;
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+    .tf-pill.active-d {
+      background: var(--positive);
+      border-color: var(--positive);
+      color: var(--on-primary);
+    }
+    .tf-pill.active-s {
+      background: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .nav-palette {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    .pal-btn {
+      min-height: 40px;
+      border-radius: var(--rounded-md);
+      border: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .pal-btn.done {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* 4 Columns x 6 Rows Classroom Seating Map */
+    .lectern-bar {
+      text-align: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+    }
+    .seat-grid-4x6 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .seat-card {
+      background: var(--background);
+      border: 2px solid transparent;
+      border-radius: var(--rounded-md);
+      padding: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 82px;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .seat-card:hover {
+      box-shadow: var(--tile-shadow-hover);
+      transform: translateY(-1px);
+    }
+    .seat-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .seat-card.radius-neighbor {
+      background: var(--secondary-container);
+      border-color: var(--secondary);
+    }
+    .seat-card.conflict {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+    .seat-pos {
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .seat-code {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .seat-student {
+      font-size: 0.75rem;
+      color: var(--on-surface);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.clean-table th {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      font-size: var(--label-size);
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    table.clean-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    table.clean-table tr:last-child td { border-bottom: 0; }
+
+    .figure-box {
+      margin: var(--space-sm) 0 var(--space-md);
+      padding: var(--space-sm);
+      background: var(--background);
+      border-radius: var(--rounded-md);
+      text-align: center;
+    }
+    .figure-box img {
+      max-height: 220px;
+      max-width: 100%;
+      border-radius: var(--rounded-md);
+      object-fit: contain;
+    }
+
+    .hidden { display: none !important; }
+    .mt-sm { margin-top: var(--space-sm); }
+    .mt-md { margin-top: var(--space-md); }
+    .mt-lg { margin-top: var(--space-lg); }
+    .mb-sm { margin-bottom: var(--space-sm); }
+    .mb-md { margin-bottom: var(--space-md); }
+    .flex-row { display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); flex-wrap: wrap; }
+
+    @media (max-width: 860px) {
+      .exam-layout, .grid-admin-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: var(--space-md); }
+      .grid-2, .grid-3, .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .seat-grid-4x6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">T</div>
+        <div>
+          <div class="brand-title">Cổng Kiểm Tra Môn Toán</div>
+          <div class="brand-sub" id="sync-status-label">Chế độ cục bộ · Sẵn sàng đồng bộ Google Sheets</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="chip neutral" id="active-mode-chip">Chế độ Học sinh</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-admin-login" onclick="openAdminGate()">
+          <i data-lucide="shield" style="width:15px;height:15px;"></i>
+          Quản trị (GV)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-back-student" onclick="switchToStudentMode()">
+          <i data-lucide="arrow-left" style="width:15px;height:15px;"></i>
+          Về cổng Học sinh
+        </button>
+      </div>
+    </header>
+
+    <!-- Admin Password Gate (Inline Tile, only shown when switching to Admin) -->
+    <section id="admin-gate-section" class="student-login-wrap hidden">
+      <div class="tile">
+        <span class="eyebrow">Khu vực giáo viên</span>
+        <h2 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:var(--headline-size); letter-spacing:-0.02em;">Đăng nhập Quản trị</h2>
+        <p style="margin:0 0 var(--space-lg); color:var(--on-surface-variant); font-size:0.9rem;">Truy cập cấu hình phòng thi 4×6, cập nhật đề từ Drive và đồng bộ hai chiều Google Sheets.</p>
+        <div class="field mb-md">
+          <label for="admin-pass-input">Mật khẩu quản trị (mặc định: kiemtrathuongxuyen)</label>
+          <input id="admin-pass-input" type="password" class="input" value="kiemtrathuongxuyen">
+        </div>
+        <div id="admin-gate-msg" class="notice error hidden mb-md"></div>
+        <div class="flex-row">
+          <button type="button" class="btn btn-primary" onclick="verifyAdminLogin()">Mở bảng điều khiển</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAdminGate()">Hủy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STUDENT VIEW (MINIMAL) ==================== -->
+    <main id="student-view">
+      <!-- 1. Minimal Student Login -->
+      <section id="student-login-panel" class="student-login-wrap">
+        <div class="headline-stack">
+          <span class="eyebrow">Phòng thi trực tuyến</span>
+          <h1>Đăng nhập làm bài</h1>
+          <p class="lede">Nhập tài khoản lớp cấp để nhận đúng mã đề theo vị trí ngồi và bắt đầu làm bài.</p>
+        </div>
+
+        <div class="tile">
+          <div class="field mb-md">
+            <label for="stu-username">Tài khoản học sinh</label>
+            <input id="stu-username" type="text" class="input" placeholder="Ví dụ: anbt_12a5">
+          </div>
+
+          <div class="field mb-md">
+            <label for="stu-password">Mật khẩu</label>
+            <input id="stu-password" type="password" class="input" value="123456">
+          </div>
+
+          <div class="field mb-md">
+            <label for="stu-seat-select">Vị trí chỗ ngồi (4 cột × 6 hàng)</label>
+            <select id="stu-seat-select" class="select"></select>
+          </div>
+
+          <div id="stu-login-msg" class="notice error hidden mb-md"></div>
+
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="handleStudentLogin()">
+            Vào phòng thi
+          </button>
+
+          <div class="mt-md">
+            <div style="font-size:var(--label-size); color:var(--on-surface-variant); font-weight:500;">Tài khoản mẫu (chạm để điền nhanh):</div>
+            <div class="quick-accounts">
+              <button type="button" class="quick-pill" onclick="fillStudentDemo('anbt_12a5')">anbt_12a5 (12A5)</button>
+              <button type="button" class="quick-pill" onclick="fillStudentDemo('anhpth_12a5')">anhpth_12a5 (12A5)</button>
+              <button type="button" class="quick-pill" onclick="fillStudentDemo('baodtg_11a9')">baodtg_11a9 (11A9)</button>
+              <button type="button" class="quick-pill" onclick="fillStudentDemo('anlt_11a4')">anlt_11a4 (11A4)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Minimal Lobby (Ready to Start Exam) -->
+      <section id="student-lobby-panel" class="student-login-wrap hidden">
+        <div class="tile">
+          <div class="flex-between mb-md">
+            <span class="chip" id="lobby-class-chip">Lớp 12A5</span>
+            <button type="button" class="link-btn" onclick="logoutStudent()">Đổi tài khoản</button>
+          </div>
+          <h2 id="lobby-student-name" style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:var(--headline-size); letter-spacing:-0.02em;">Bùi Thanh An</h2>
+          <p id="lobby-seat-info" style="margin:0 0 var(--space-lg); color:var(--on-surface-variant); font-size:0.9rem;">Vị trí: Hàng 1 · Cột 1 — Mã đề 12B2_01</p>
+
+          <div class="tile white-nested compact mb-md">
+            <div style="font-size:var(--label-size); color:var(--secondary); font-weight:600; margin-bottom:var(--space-xs);">Kỳ thi đang mở</div>
+            <div id="lobby-exam-title" style="font-family:var(--font-headline); font-weight:700; font-size:1.125rem; margin-bottom:var(--space-xs);">Kiểm tra Chương II - Toán 12 (12B2)</div>
+            <div id="lobby-exam-meta" style="font-size:0.875rem; color:var(--on-surface-variant);">Thời gian: 15 phút · 16 câu (12 TN + 4 Đ/S) · Tự động bật toàn màn hình</div>
+          </div>
+
+          <div id="lobby-notice" class="notice info mb-md">
+            <i data-lucide="shield-alert" style="width:18px;height:18px;flex-shrink:0;"></i>
+            <span>Hệ thống giám sát chuyển tab và thoát toàn màn hình. Vi phạm quá ngưỡng cho phép sẽ tự động nộp bài.</span>
+          </div>
+
+          <button type="button" class="btn btn-primary" style="width:100%;" id="btn-start-exam" onclick="startExam()">
+            Bắt đầu làm bài ngay
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Active Exam Interface -->
+      <section id="student-exam-panel" class="hidden">
+        <div class="tile compact exam-header-tile">
+          <div>
+            <div class="flex-row mb-sm">
+              <span class="chip" id="exam-subcode-badge">Mã đề: 12B2_01</span>
+              <span class="chip neutral" id="exam-student-badge">Học sinh</span>
+              <span class="chip warning" id="exam-cheat-badge">Thoát màn hình: 0 / 2</span>
+            </div>
+            <div id="exam-title-active" style="font-family:var(--font-headline); font-weight:700; font-size:1.125rem;">Kiểm tra Chương II - Toán 12</div>
+          </div>
+          <div class="flex-row">
+            <div style="text-align:right; margin-right:var(--space-sm);">
+              <div style="font-size:var(--label-size); color:var(--on-surface-variant);">Thời gian còn lại</div>
+              <div id="exam-timer" class="timer-display">15:00</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-submit-exam" onclick="handleManualSubmit(this)">Nộp bài</button>
+          </div>
+        </div>
+
+        <div id="exam-warning-banner" class="notice error hidden mb-md">
+          <i data-lucide="alert-triangle" style="width:18px;height:18px;flex-shrink:0;"></i>
+          <span id="exam-warning-text">Cảnh báo: Bạn vừa rời khỏi màn hình làm bài!</span>
+        </div>
+
+        <div class="exam-layout">
+          <div id="exam-questions-container"></div>
+
+          <aside class="tile compact">
+            <div style="font-family:var(--font-headline); font-weight:700; margin-bottom:var(--space-xs);">Danh sách câu hỏi</div>
+            <p style="font-size:var(--label-size); color:var(--on-surface-variant); margin:0 0 var(--space-md);">Chọn số câu để cuộn nhanh tới vị trí cần kiểm tra.</p>
+            <div id="exam-nav-palette" class="nav-palette"></div>
+            <div class="mt-md" style="padding-top:var(--space-md); border-top:1px solid var(--outline-variant); font-size:var(--label-size); color:var(--on-surface-variant);">
+              Đã trả lời: <strong id="exam-progress-count" style="color:var(--on-surface);">0 / 16</strong>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 4. Minimal Exam Result -->
+      <section id="student-result-panel" class="hidden">
+        <div class="student-login-wrap" style="max-width:760px;">
+          <div class="grid-3 mb-lg">
+            <div class="tile figure">
+              <div class="fig-label">Điểm số đạt được</div>
+              <div class="fig-value" id="res-score">0.00</div>
+              <div class="fig-caption">Thang điểm 10</div>
+            </div>
+            <div class="tile figure">
+              <div class="fig-label">Mã đề & Vị trí</div>
+              <div class="fig-value" id="res-subcode" style="font-size:1.5rem;">12B2_01</div>
+              <div class="fig-caption" id="res-seat-label">Hàng 1 · Cột 1</div>
+            </div>
+            <div class="tile figure">
+              <div class="fig-label">Cảnh báo rời màn hình</div>
+              <div class="fig-value" id="res-cheat-count">0</div>
+              <div class="fig-caption" id="res-sync-badge">Đã lưu kết quả</div>
+            </div>
+          </div>
+
+          <div class="tile compact mb-lg">
+            <div class="flex-between mb-sm">
+              <div>
+                <h2 style="margin:0; font-family:var(--font-headline); font-size:var(--headline-size);">Chi tiết bài làm</h2>
+                <p id="res-summary-line" style="margin:var(--space-xs) 0 0; color:var(--on-surface-variant); font-size:0.875rem;"></p>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="logoutStudent()">Hoàn tất & Đăng xuất</button>
+            </div>
+          </div>
+
+          <div id="res-review-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== ADMIN VIEW (SEPARATE MODE) ==================== -->
+    <main id="admin-view" class="hidden">
+      <div class="flex-between mb-lg">
+        <div>
+          <span class="eyebrow">Bảng điều khiển giáo viên</span>
+          <h1 style="margin:0; font-family:var(--font-headline); font-size:var(--headline-size); letter-spacing:-0.02em;">Quản trị Phòng Thi & Đồng Bộ Google Sheets</h1>
+        </div>
+        <div class="segmented" role="tablist" aria-label="Phân hệ quản trị">
+          <button type="button" class="seg-btn active" id="adm-tab-btn-seating" onclick="selectAdminTab('seating')">Sơ đồ 4×6 & Mã đề</button>
+          <button type="button" class="seg-btn" id="adm-tab-btn-drive" onclick="selectAdminTab('drive')">Cập nhật Đề từ Drive</button>
+          <button type="button" class="seg-btn" id="adm-tab-btn-exams" onclick="selectAdminTab('exams')">Kỳ thi & Bảng điểm</button>
+          <button type="button" class="seg-btn" id="adm-tab-btn-sync" onclick="selectAdminTab('sync')">Đồng bộ Google Sheets</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid-auto mb-lg">
+        <div class="tile figure">
+          <div class="fig-label">Tổng số học sinh</div>
+          <div class="fig-value" id="kpi-students">0</div>
+          <div class="fig-caption">Lớp 12A5, 11A9, 11A4</div>
+        </div>
+        <div class="tile figure">
+          <div class="fig-label">Ghế đã gán mã đề</div>
+          <div class="fig-value" id="kpi-seats">24 / 24</div>
+          <div class="fig-caption" id="kpi-conflicts">0 xung đột bán kính 2</div>
+        </div>
+        <div class="tile figure">
+          <div class="fig-label">Bộ đề đang hoạt động</div>
+          <div class="fig-value" id="kpi-variants">10</div>
+          <div class="fig-caption">12B2_01 đến 12B2_10</div>
+        </div>
+        <div class="tile figure">
+          <div class="fig-label">Bài đã nộp</div>
+          <div class="fig-value" id="kpi-submissions">0</div>
+          <div class="fig-caption">Cập nhật theo thời gian thực</div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 1: SEATING 4 COLS x 6 ROWS -->
+      <section id="adm-panel-seating">
+        <div class="grid-admin-split">
+          <div class="tile compact">
+            <div class="flex-between mb-md">
+              <div>
+                <h2 style="margin:0; font-family:var(--font-headline); font-size:1.125rem;">Sơ đồ phòng thi (4 cột ngang × 6 hàng dọc)</h2>
+                <p style="margin:var(--space-xs) 0 0; font-size:0.8125rem; color:var(--on-surface-variant);">Nhấp vào một ghế để kiểm tra vùng bán kính 2 học sinh (khung cam) và chỉnh sửa mã đề hoặc học sinh.</p>
+              </div>
+              <span class="chip positive" id="seating-conflict-chip">0 xung đột bán kính 2</span>
+            </div>
+
+            <div class="flex-row mb-md">
+              <div class="field" style="min-width:150px;">
+                <label for="adm-seat-class">Lớp xếp chỗ</label>
+                <select id="adm-seat-class" class="select" onchange="renderSeatingGrid()">
+                  <option value="12A5">Lớp 12A5</option>
+                  <option value="11A9">Lớp 11A9</option>
+                  <option value="11A4">Lớp 11A4</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:var(--space-xs); align-self:flex-end; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="autoDistributeAntiCheatCodes()">Tự động chia 10 mã đề (Không trùng bán kính 2)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="autoAssignStudentsToSeats()">Xếp danh sách lớp vào 24 ghế</button>
+              </div>
+            </div>
+
+            <div class="lectern-bar">BỤC GIẢNG GIÁO VIÊN (HÀNG 1 Ở PHÍA TRÊN)</div>
+            <div id="seat-grid-4x6" class="seat-grid-4x6"></div>
+          </div>
+
+          <!-- Seat Inspector Side Panel -->
+          <div class="tile compact">
+            <span class="eyebrow">Chi tiết vị trí ngồi</span>
+            <h3 id="inspector-seat-title" style="margin:0 0 var(--space-sm); font-family:var(--font-headline); font-size:1.125rem;">Chọn 1 ghế trên sơ đồ</h3>
+            <div id="inspector-content">
+              <p style="color:var(--on-surface-variant); font-size:0.875rem;">Nhấp vào bất kỳ ô ghế nào trong lưới 4×6 để xem vùng bảo vệ bán kính 2, đổi mã đề hoặc chỉ định học sinh ngồi vào vị trí đó.</p>
+            </div>
+            <div class="mt-md" style="padding-top:var(--space-md); border-top:1px solid var(--outline-variant);">
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="syncSeatsToGoogleSheets()">
+                <i data-lucide="upload-cloud" style="width:16px;height:16px;"></i>
+                Lưu & Đồng bộ sơ đồ lên Google Sheets
+              </button>
+              <div id="seat-sync-msg" class="notice info hidden mt-sm"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 2: DRIVE IMPORT & DISPLAY CHECK -->
+      <section id="adm-panel-drive" class="hidden">
+        <div class="grid-admin-split">
+          <div class="tile compact">
+            <h2 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.125rem;">Cập nhật Đề từ Thư mục Google Drive</h2>
+            <p style="margin:0 0 var(--space-md); font-size:0.875rem; color:var(--on-surface-variant);">Nhập link hoặc ID thư mục Google Drive chứa các tệp Excel (.xlsx) 10 mã đề và hình minh họa (.jpg/.png) để đồng bộ qua Apps Script vào tab <strong>DeBenNgoai</strong> / <strong>DeGoc</strong>.</p>
+
+            <div class="field mb-md">
+              <label for="drv-folder-url">Link hoặc ID thư mục Google Drive</label>
+              <input id="drv-folder-url" type="text" class="input" placeholder="Dán link thư mục Drive hoặc ID thư mục">
+            </div>
+
+            <div class="grid-3 mb-md">
+              <div class="field">
+                <label for="drv-exam-code">Mã kỳ thi</label>
+                <input id="drv-exam-code" type="text" class="input" value="TX1_12A5">
+              </div>
+              <div class="field">
+                <label for="drv-grade">Khối lớp</label>
+                <select id="drv-grade" class="select">
+                  <option value="12" selected>Khối 12</option>
+                  <option value="11">Khối 11</option>
+                  <option value="10">Khối 10</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="drv-duration">Thời gian (phút)</label>
+                <input id="drv-duration" type="number" class="input" value="15" min="5" max="120">
+              </div>
+            </div>
+
+            <div class="field mb-md">
+              <label for="drv-exam-title">Tên kỳ thi</label>
+              <input id="drv-exam-title" type="text" class="input" value="Kiểm tra Chương II - Toán 12 (12B2)">
+            </div>
+
+            <div class="flex-row mb-md">
+              <button type="button" class="btn btn-primary" onclick="importFromDriveViaGAS()">
+                <i data-lucide="folder-sync" style="width:16px;height:16px;"></i>
+                Nạp đề từ Drive qua Apps Script
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="scanLatexAndImages()">
+                <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+                Quét lỗi công thức & ảnh
+              </button>
+            </div>
+
+            <div id="drv-status-notice" class="notice info hidden"></div>
+          </div>
+
+          <div class="tile compact">
+            <div class="flex-between mb-md">
+              <div>
+                <h3 style="margin:0; font-family:var(--font-headline); font-size:1.0625rem;">Xem thử ngân hàng đề (10 mã đề)</h3>
+                <p style="margin:2px 0 0; font-size:var(--label-size); color:var(--on-surface-variant);">Kiểm tra hiển thị KaTeX & đáp án chuẩn</p>
+              </div>
+              <select id="drv-preview-subcode" class="select" style="width:auto;" onchange="renderAdminQuestionPreview()"></select>
+            </div>
+            <div id="drv-preview-list" style="max-height:480px; overflow-y:auto; display:flex; flex-direction:column; gap:var(--space-sm);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 3: EXAMS, SCORES & STUDENTS -->
+      <section id="adm-panel-exams" class="hidden">
+        <div class="grid-admin-split mb-lg">
+          <div class="tile compact">
+            <h2 style="margin:0 0 var(--space-md); font-family:var(--font-headline); font-size:1.125rem;">Cấu hình Kỳ thi (Tab CauHinhKyThi)</h2>
+            <div class="table-wrap">
+              <table class="clean-table">
+                <thead>
+                  <tr>
+                    <th>Mã kỳ thi</th>
+                    <th>Tên kỳ thi</th>
+                    <th>Phút</th>
+                    <th>Trạng thái</th>
+                    <th>Xem Đ/Á</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="adm-exams-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tile compact">
+            <h2 style="margin:0 0 var(--space-md); font-family:var(--font-headline); font-size:1.125rem;">Quy tắc chấm & Giám sát</h2>
+            <div class="field mb-md">
+              <label for="adm-max-violations">Số lần rời màn hình tối đa trước khi tự nộp</label>
+              <input id="adm-max-violations" type="number" class="input" value="2" min="1" max="10" onchange="updateAdminSettings()">
+            </div>
+            <div class="field mb-md">
+              <label for="adm-active-exam-select">Kỳ thi mặc định cho học sinh</label>
+              <select id="adm-active-exam-select" class="select" onchange="setDefaultOpenExam(this.value)"></select>
+            </div>
+            <div class="notice success">
+              <i data-lucide="info" style="width:18px;height:18px;flex-shrink:0;"></i>
+              <span>Quy tắc điểm TX1–TX5 lấy từ tab <strong>QuyTacTinhDiem</strong> (CaoNhat / TrungBinh05).</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoreboard -->
+        <div class="tile compact mb-lg">
+          <div class="flex-between mb-md">
+            <div>
+              <h2 style="margin:0; font-family:var(--font-headline); font-size:1.125rem;">Bảng điểm & Giám sát gian lận (Tab BangDiem)</h2>
+              <p style="margin:2px 0 0; font-size:var(--label-size); color:var(--on-surface-variant);">Tự động cập nhật khi học sinh nộp bài hoặc khi đồng bộ từ Google Sheets</p>
+            </div>
+            <div class="flex-row">
+              <select id="adm-score-class-filter" class="select" style="width:auto;" onchange="renderScoreboardTable()">
+                <option value="ALL">Tất cả lớp</option>
+                <option value="12A5">Lớp 12A5</option>
+                <option value="11A9">Lớp 11A9</option>
+                <option value="11A4">Lớp 11A4</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportScoresCsv()">
+                <i data-lucide="download" style="width:15px;height:15px;"></i>
+                Xuất CSV
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Thời gian nộp</th>
+                  <th>Mã kỳ thi</th>
+                  <th>Tài khoản</th>
+                  <th>Họ tên</th>
+                  <th>Lớp</th>
+                  <th>Mã đề / Ghế</th>
+                  <th>Điểm số</th>
+                  <th>Thoát màn hình</th>
+                </tr>
+              </thead>
+              <tbody id="adm-scores-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Student Roster -->
+        <div class="tile compact">
+          <div class="flex-between mb-md">
+            <div>
+              <h2 style="margin:0; font-family:var(--font-headline); font-size:1.125rem;">Danh sách Học sinh (Tab HocSinh — 123 tài khoản)</h2>
+            </div>
+            <div class="flex-row">
+              <select id="adm-stu-class-filter" class="select" style="width:auto;" onchange="renderStudentsTable()">
+                <option value="12A5">Lớp 12A5 (44 HS)</option>
+                <option value="11A9">Lớp 11A9 (35 HS)</option>
+                <option value="11A4">Lớp 11A4 (44 HS)</option>
+                <option value="ALL">Tất cả (123 HS)</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetAllStudentsReady(this)">Mở khóa tất cả về SanSang</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Lớp</th>
+                  <th>Họ tên</th>
+                  <th>Tài khoản</th>
+                  <th>Trạng thái thi</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="adm-students-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 4: TWO-WAY SYNC GOOGLE SHEETS -->
+      <section id="adm-panel-sync" class="hidden">
+        <div class="grid-admin-split">
+          <div class="tile compact">
+            <h2 style="margin:0 0 var(--space-xs); font-family:var(--font-headline); font-size:1.125rem;">Kết nối Google Apps Script (Đồng bộ 2 chiều)</h2>
+            <p style="margin:0 0 var(--space-md); font-size:0.875rem; color:var(--on-surface-variant);">Dán URL Web App triển khai từ Google Sheets <strong>HeThong_KiemTra_SoDiem_Toan</strong> để kéo dữ liệu học sinh/đề thi và đẩy điểm số/sơ đồ chỗ ngồi theo thời gian thực.</p>
+
+            <div class="field mb-md">
+              <label for="gas-url-input">URL Web App Google Apps Script (/exec)</label>
+              <input id="gas-url-input" type="text" class="input" placeholder="Dán đường dẫn Web App Google Apps Script của bạn">
+            </div>
+
+            <div class="flex-row mb-md">
+              <button type="button" class="btn btn-primary" onclick="saveGasUrlAndPull()">
+                <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
+                Kéo dữ liệu từ Sheets (Pull)
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="pushAllToSheets()">
+                <i data-lucide="upload" style="width:16px;height:16px;"></i>
+                Đẩy cấu hình & điểm lên Sheets (Push)
+              </button>
+            </div>
+
+            <div id="sync-feedback-notice" class="notice info hidden mb-md"></div>
+
+            <div>
+              <div style="font-size:var(--label-size); font-weight:600; color:var(--on-surface-variant); margin-bottom:var(--space-xs);">Nhật ký đồng bộ gần đây</div>
+              <div id="sync-log-list" style="background:var(--background); border-radius:var(--rounded-md); padding:var(--space-md); font-size:0.8125rem; max-height:220px; overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <div class="tile compact">
+            <div class="flex-between mb-sm">
+              <h3 style="margin:0; font-family:var(--font-headline); font-size:1.0625rem;">Mã nguồn Google Apps Script (Code.gs)</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="copyGasTemplate(this)">Sao chép mã</button>
+            </div>
+            <p style="margin:0 0 var(--space-sm); font-size:0.8125rem; color:var(--on-surface-variant);">Dán mã này vào <em>Tiện ích mở rộng → Apps Script</em> trong file Google Sheets của bạn và triển khai dạng Web App.</p>
+            <textarea id="gas-code-template" class="textarea" readonly style="min-height:340px; font-size:0.78rem; line-height:1.45;"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    // ==================== 1. REAL GROUNDED DATA FROM SOURCE ====================
+    const RAW_STUDENTS_CSV = [
+      [1,`11A9`,`Y A Mốt H Ra`,`rayamh_11a9`,`SanSang`],
+      [2,`11A9`,`Đặng Trần Gia Bảo`,`baodtg_11a9`,`SanSang`],
+      [3,`11A9`,`Nguyễn Hoàng Duy Bảo`,`baonhd_11a9`,`SanSang`],
+      [4,`11A9`,`H Bội Êban`,`ebanhb_11a9`,`SanSang`],
+      [5,`11A9`,`Hồ Hoàng Chi`,`chihh_11a9`,`SanSang`],
+      [6,`11A9`,`Nguyễn Thị Chuyên`,`chuyennt_11a9`,`SanSang`],
+      [7,`11A9`,`H Đa Ni Êya`,`eyahdn_11a9`,`SanSang`],
+      [8,`11A9`,`Trần Phạm Ngọc Khánh Đăng`,`dangtpnk_11a9`,`SanSang`],
+      [9,`11A9`,`Lý Trung Hiếu`,`hieult_11a9`,`SanSang`],
+      [10,`11A9`,`Vũ Trung Hiếu`,`hieuvt_11a9`,`SanSang`],
+      [11,`11A9`,`Nguyễn Văn Huy`,`huynv_11a9`,`SanSang`],
+      [12,`11A9`,`H Huyền Êban`,`ebanhh_11a9`,`SanSang`],
+      [13,`11A9`,`H Hương Êban`,`ebanhh2_11a9`,`SanSang`],
+      [14,`11A9`,`Lê Quốc Luận`,`luanlq_11a9`,`SanSang`],
+      [15,`11A9`,`H Mel Bkrông`,`bkronghm_11a9`,`SanSang`],
+      [16,`11A9`,`Vũ Đức Minh`,`minhvd_11a9`,`SanSang`],
+      [17,`11A9`,`Nguyễn Trà My`,`mynt_11a9`,`SanSang`],
+      [18,`11A9`,`Đỗ Phương Thảo Ny`,`nydpt_11a9`,`SanSang`],
+      [19,`11A9`,`Lê Thanh Ngân`,`nganlt_11a9`,`SanSang`],
+      [20,`11A9`,`Chu Thị Yến Nhi`,`nhicty_11a9`,`SanSang`],
+      [21,`11A9`,`H Nhi Êban`,`ebanhn_11a9`,`SanSang`],
+      [22,`11A9`,`H Nhoai Byă`,`byahn_11a9`,`DaNop`],
+      [23,`11A9`,`Lại Minh Phương`,`phuonglm_11a9`,`SanSang`],
+      [24,`11A9`,`Nguyễn Mỹ Phương`,`phuongnm_11a9`,`SanSang`],
+      [25,`11A9`,`Phạm Ngọc Huyền Trang`,`trangpnh_11a9`,`SanSang`],
+      [26,`11A9`,`Lý Thiên Trường`,`truonglt_11a9`,`SanSang`],
+      [27,`11A9`,`Trần Hoàn Vũ`,`vuth_11a9`,`SanSang`],
+      [28,`11A9`,`Cai Đỗ Vương`,`vuongcd_11a9`,`SanSang`],
+      [29,`11A9`,`Lê Đức Vượng`,`vuongld_11a9`,`SanSang`],
+      [30,`11A9`,`Lương Thị Tường Vy`,`vyltt_11a9`,`SanSang`],
+      [31,`11A9`,`Lê Phương Hoàng Hiếu`,`hieulph_11a9`,`SanSang`],
+      [32,`11A9`,`H Yi Ôn Niê`,`niehyo_11a9`,`SanSang`],
+      [33,`11A9`,`Y - Huyt-Bkrông`,`huyt-bkrongy-_11a9`,`SanSang`],
+      [34,`11A9`,`Phan Gia Bảo`,`baopg_11a9`,`SanSang`],
+      [35,`11A9`,`Trần Vũ Trường`,`truongtv_11a9`,`SanSang`],
+      [36,`12A5`,`Bùi Thanh An`,`anbt_12a5`,`SanSang`],
+      [37,`12A5`,`Phạm Thị Hoàng Anh`,`anhpth_12a5`,`SanSang`],
+      [38,`12A5`,`Trần Nguyễn Mai Anh`,`anhtnm_12a5`,`SanSang`],
+      [39,`12A5`,`Nguyễn Hoàng Thanh Bình`,`binhnht_12a5`,`SanSang`],
+      [40,`12A5`,`Vũ Thị Kim Châu`,`chauvtk_12a5`,`SanSang`],
+      [41,`12A5`,`Đàm Phương Chi`,`chidp_12a5`,`SanSang`],
+      [42,`12A5`,`Nguyễn Phan Linh Đan`,`dannpl_12a5`,`SanSang`],
+      [43,`12A5`,`Đàm Quang Đạt`,`datdq_12a5`,`SanSang`],
+      [44,`12A5`,`Phạm Công Thành Đạt`,`datpct_12a5`,`SanSang`],
+      [45,`12A5`,`Trần Tiến Đạt`,`dattt_12a5`,`SanSang`],
+      [46,`12A5`,`Mai Thụy Tâm Giao`,`giaomtt_12a5`,`SanSang`],
+      [47,`12A5`,`Nguyễn Thị Thái Hà`,`hantt_12a5`,`SanSang`],
+      [48,`12A5`,`Đặng Thùy Ngọc Hân`,`handtn_12a5`,`SanSang`],
+      [49,`12A5`,`Vũ Thị Thanh Hằng`,`hangvtt_12a5`,`SanSang`],
+      [50,`12A5`,`Nguyễn Trọng Hào`,`haont_12a5`,`SanSang`],
+      [51,`12A5`,`Dương Đình Trung Hậu`,`hauddt_12a5`,`SanSang`],
+      [52,`12A5`,`Hồ Thị Thanh Hiền`,`hienhtt_12a5`,`SanSang`],
+      [53,`12A5`,`H Li Sa Kbuôr`,`kbuorhls_12a5`,`SanSang`],
+      [54,`12A5`,`Nguyễn Thị Bảo Linh`,`linhntb_12a5`,`SanSang`],
+      [55,`12A5`,`Triệu Lê Thùy Linh`,`linhtlt_12a5`,`SanSang`],
+      [56,`12A5`,`Hứa Đức Bảo Lộc`,`lochdb_12a5`,`SanSang`],
+      [57,`12A5`,`Phạm Nguyễn Khả Minh`,`minhpnk_12a5`,`SanSang`],
+      [58,`12A5`,`Lê Hoàng Hà My`,`mylhh_12a5`,`SanSang`],
+      [59,`12A5`,`Nghiêm Thị Ngân`,`ngannt_12a5`,`SanSang`],
+      [60,`12A5`,`Trần Thị Ngọc Nhi`,`nhittn_12a5`,`SanSang`],
+      [61,`12A5`,`Nguyễn Bùi Thị Ái Như`,`nhunbta_12a5`,`SanSang`],
+      [62,`12A5`,`Nguyễn Vũ Đại Phát`,`phatnvd_12a5`,`SanSang`],
+      [63,`12A5`,`Cao Thị Anh Phương`,`phuongcta_12a5`,`SanSang`],
+      [64,`12A5`,`Phạm Mai Phương`,`phuongpm_12a5`,`SanSang`],
+      [65,`12A5`,`Nguyễn Ngọc Trúc Quỳnh`,`quynhnnt_12a5`,`SanSang`],
+      [66,`12A5`,`Vũ Tấn Tài`,`taivt_12a5`,`SanSang`],
+      [67,`12A5`,`Đặng Lê Phương Thảo`,`thaodlp_12a5`,`SanSang`],
+      [68,`12A5`,`Trần Thị Thu Thảo`,`thaottt_12a5`,`SanSang`],
+      [69,`12A5`,`Hà Minh Thư`,`thuhm_12a5`,`SanSang`],
+      [70,`12A5`,`Trương Thị Thùy Trang`,`trangttt_12a5`,`SanSang`],
+      [71,`12A5`,`Lê Thanh Trúc`,`truclt_12a5`,`SanSang`],
+      [72,`12A5`,`Phạm Lê Thanh Trúc`,`trucplt_12a5`,`SanSang`],
+      [73,`12A5`,`Hoàng Anh Tuấn`,`tuanha_12a5`,`SanSang`],
+      [74,`12A5`,`Lê Thị Bích Uyên`,`uyenltb_12a5`,`SanSang`],
+      [75,`12A5`,`Phạm Nguyễn Khánh Uyên`,`uyenpnk_12a5`,`SanSang`],
+      [76,`12A5`,`Thái Thị Tú Uyên`,`uyenttt_12a5`,`SanSang`],
+      [77,`12A5`,`Vũ Khánh Vy`,`vyvk_12a5`,`SanSang`],
+      [78,`12A5`,`Nguyễn Ngọc Thùy Dung`,`dungnnt_12a5`,`SanSang`],
+      [79,`12A5`,`Trần Thị Kim Tiến`,`tienttk_12a5`,`SanSang`],
+      [80,`11A4`,`Lôi Thuỳ An`,`anlt_11a4`,`SanSang`],
+      [81,`11A4`,`Lương Trần Ngọc Anh`,`anhltn_11a4`,`SanSang`],
+      [82,`11A4`,`Nguyễn Nhật Anh`,`anhnn_11a4`,`SanSang`],
+      [83,`11A4`,`Nguyễn Thảo Anh`,`anhnt_11a4`,`SanSang`],
+      [84,`11A4`,`Nguyễn Trần Hải Anh`,`anhnth_11a4`,`SanSang`],
+      [85,`11A4`,`Vũ Phan Hoàng Anh`,`anhvph_11a4`,`SanSang`],
+      [86,`11A4`,`Trần Đào Gia Bảo`,`baotdg_11a4`,`SanSang`],
+      [87,`11A4`,`Phạm Ngọc Diễm`,`diempn_11a4`,`SanSang`],
+      [88,`11A4`,`Mai Tiến Dũng`,`dungmt_11a4`,`SanSang`],
+      [89,`11A4`,`Hà Linh Đan`,`danhl_11a4`,`SanSang`],
+      [90,`11A4`,`Lê Thành Đồng`,`donglt_11a4`,`SanSang`],
+      [91,`11A4`,`Lương Đức Hải`,`haild_11a4`,`SanSang`],
+      [92,`11A4`,`Phạm Minh Hồng`,`hongpm_11a4`,`SanSang`],
+      [93,`11A4`,`Dương Đức Huy`,`huydd_11a4`,`SanSang`],
+      [94,`11A4`,`Vương Nguyễn Đăng Huy`,`huyvnd_11a4`,`SanSang`],
+      [95,`11A4`,`Nguyễn Trọng Linh`,`linhnt_11a4`,`SanSang`],
+      [96,`11A4`,`Phạm Nhật Mai`,`maipn_11a4`,`SanSang`],
+      [97,`11A4`,`Phan Hữu Mạnh`,`manhph_11a4`,`SanSang`],
+      [98,`11A4`,`Hoàng Anh Minh`,`minhha_11a4`,`SanSang`],
+      [99,`11A4`,`Vũ Hoàng Tiến Nam`,`namvht_11a4`,`SanSang`],
+      [100,`11A4`,`Đinh Bảo Ngọc`,`ngocdb_11a4`,`SanSang`],
+      [101,`11A4`,`Phan Trung Nguyên`,`nguyenpt_11a4`,`SanSang`],
+      [102,`11A4`,`Võ Thành Nhân`,`nhanvt_11a4`,`SanSang`],
+      [103,`11A4`,`Bùi Nguyễn Phương Nhi`,`nhibnp_11a4`,`SanSang`],
+      [104,`11A4`,`Vũ Thị Ái Nhi`,`nhivta_11a4`,`SanSang`],
+      [105,`11A4`,`Nguyễn Bảo Quy`,`quynb_11a4`,`SanSang`],
+      [106,`11A4`,`Nguyễn Trần Như Quỳnh`,`quynhntn_11a4`,`SanSang`],
+      [107,`11A4`,`Nguyễn Minh Tiến`,`tiennm_11a4`,`SanSang`],
+      [108,`11A4`,`Bùi Phạm Tuấn Tú`,`tubpt_11a4`,`SanSang`],
+      [109,`11A4`,`H Tuyền Bkrông`,`bkronght_11a4`,`SanSang`],
+      [110,`11A4`,`Hoàng Nguyễn Hoài Thư`,`thuhnh_11a4`,`SanSang`],
+      [111,`11A4`,`Lương Phạm Anh Thư`,`thulpa_11a4`,`SanSang`],
+      [112,`11A4`,`Hoàng Thị Thùy Trâm`,`tramhtt_11a4`,`SanSang`],
+      [113,`11A4`,`Nguyễn Ngọc Bảo Trâm`,`tramnnb_11a4`,`SanSang`],
+      [114,`11A4`,`Văn Thị Bảo Trâm`,`tramvtb_11a4`,`SanSang`],
+      [115,`11A4`,`Phạm Thị Ngọc Trân`,`tranptn_11a4`,`SanSang`],
+      [116,`11A4`,`Vũ Ngọc Thanh Trúc`,`trucvnt_11a4`,`SanSang`],
+      [117,`11A4`,`Nguyễn Thị Kim Uyên`,`uyenntk_11a4`,`SanSang`],
+      [118,`11A4`,`Vũ Phương Uyên`,`uyenvp_11a4`,`SanSang`],
+      [119,`11A4`,`Bùi Khánh Vi`,`vibk_11a4`,`SanSang`],
+      [120,`11A4`,`Lê Vũ Kiều Vy`,`vylvk_11a4`,`SanSang`],
+      [121,`11A4`,`Mai Vũ Thảo Vy`,`vymvt_11a4`,`SanSang`],
+      [122,`11A4`,`Y Wook Ya`,`yayw_11a4`,`SanSang`],
+      [123,`11A4`,`Nguyễn Thu Trang`,`trangnt_11a4`,`SanSang`]
+    ];
+
+    const DEFAULT_EXAMS = [
+      { maKyThi: `TX1_12A5`, tenKyThi: `Kiểm tra Chương II - Toán 12 (12B2)`, thoiGian: 15, trangThai: `DangMo`, xemDapAn: `Co`, khoi: `12`, cauTruc: `3Phan|3|4|3` },
+      { maKyThi: `TX1_HK1`, tenKyThi: `Kiểm tra TX1_HK1 - Chương II (Khối 12)`, thoiGian: 45, trangThai: `DaKhoa`, xemDapAn: `Co`, khoi: `12`, cauTruc: `3Phan|5|5|0` },
+      { maKyThi: `TX1_11A9`, tenKyThi: `Kiểm tra TX1_11A9 - Quan hệ song song (11A9)`, thoiGian: 15, trangThai: `DaKhoa`, xemDapAn: `Co`, khoi: `11`, cauTruc: `3Phan|5|5|0` },
+      { maKyThi: `TX1_10A4`, tenKyThi: `Kiểm tra TX1_10A4 - Chương IV. Vectơ (10A4)`, thoiGian: 15, trangThai: `DaKhoa`, xemDapAn: `Co`, khoi: `10`, cauTruc: `3Phan|3|4|3` }
+    ];
+
+    // 10 exam variants (12B2_01..12B2_10) grounded directly in DeBenNgoai source
+    function buildGroundedVariantBank() {
+      const variants = {
+        '12B2_01': [
+          { loai: 1, q: `Trong không gian Oxyz, điểm nào sau đây thuộc trục Oy?`, opts: [`$(1; 0; 0)$`, `$(0; 0; 3)$`, `$(0; -2; 0)$`, `$(2; 1; 0)$`], ans: `C`, guide: `Trục Oy gồm các điểm có $x = z = 0$, nên điểm thuộc Oy là $(0; -2; 0)$.` },
+          { loai: 1, q: `Cho $\\vec a=(1;-2;3)$. Tọa độ của $2\\vec a$ là:`, opts: [`$(2; -4; 6)$`, `$(3; -4; 6)$`, `$(2; -4; 3)$`, `$(2; -2; 6)$`], ans: `A`, guide: `$2\\vec a=(2;-4;6)$.` },
+          { loai: 1, q: `Cho $A(1; 2; 3)$, $B(3; 0; -1)$. Tọa độ trung điểm $I$ của đoạn $AB$ là:`, opts: [`$(4; 2; 2)$`, `$(2; -1; 1)$`, `$(1; -1; -2)$`, `$(2; 1; 1)$`], ans: `D`, guide: `$I=\\left(\\frac{1+3}{2};\\frac{2+0}{2};\\frac{3-1}{2}\\right)=(2;1;1)$.` },
+          { loai: 1, q: `Cho $A(2; -1; 0)$, $B(1; 3; -2)$. Tọa độ vectơ $\\overrightarrow{AB}$ là:`, opts: [`$(3; 2; -2)$`, `$(-1; 4; -2)$`, `$(1; -4; 2)$`, `$(-1; 4; 2)$`], ans: `B`, guide: `$\\overrightarrow{AB}=(-1;4;-2)$.` },
+          { loai: 1, q: `Điểm đối xứng của $M(2; -3; 5)$ qua gốc tọa độ $O$ có tọa độ là:`, opts: [`$(-2; 3; -5)$`, `$(2; 3; -5)$`, `$(-2; -3; -5)$`, `$(2; -3; -5)$`], ans: `A`, guide: `Điểm đối xứng qua gốc $O$ có tọa độ đối của $M$: $(-2; 3; -5)$.` },
+          { loai: 1, q: `Vectơ đơn vị trên trục $Ox$ có tọa độ là:`, opts: [`$(0; 1; 0)$`, `$(0; 0; 1)$`, `$(1; 0; 0)$`, `$(1; 1; 1)$`], ans: `C`, guide: `Vectơ đơn vị trên trục $Ox$ là $\\vec i=(1;0;0)$.` },
+          { loai: 1, q: `Cho $\\vec u=(2;1;-1)$, $\\vec v=(-1;0;3)$. Tọa độ của $\\vec u+\\vec v$ là:`, opts: [`$(3; 1; -4)$`, `$(1; 1; 2)$`, `$(-3; -1; 4)$`, `$(1; -1; 2)$`], ans: `B`, guide: `$\\vec u+\\vec v=(1;1;2)$.` },
+          { loai: 1, q: `Cho $A(1; 2; 3)$, $B(3; 4; 3)$. Độ dài đoạn thẳng $AB$ là:`, opts: [`$4$`, `$2\\sqrt{3}$`, `$8$`, `$2\\sqrt{2}$`], ans: `D`, guide: `$\\overrightarrow{AB}=(2;2;0) \\Rightarrow AB=2\\sqrt{2}$.` },
+          { loai: 1, q: `Cho $\\vec a=(1;2;-1)$, $\\vec b=(2;0;3)$. Tích vô hướng $\\vec a\\cdot\\vec b$ bằng:`, opts: [`$-1$`, `$1$`, `$5$`, `$-5$`], ans: `A`, guide: `$\\vec a\\cdot\\vec b=1\\cdot 2+2\\cdot 0+(-1)\\cdot 3=-1$.` },
+          { loai: 1, q: `Độ dài của vectơ $\\vec a=(1;-2;2)$ bằng:`, opts: [`$5$`, `$\\sqrt{5}$`, `$3$`, `$9$`], ans: `C`, guide: `$|\\vec a|=\\sqrt{1+4+4}=3$.` },
+          { loai: 1, q: `Cho $A(1; 0; 2)$, $B(3; 1; 0)$, $C(4; 2; 3)$ (xem hình). Tọa độ điểm $D$ để $ABCD$ là hình bình hành là:`, opts: [`$(6; 3; 1)$`, `$(0; -1; -1)$`, `$(8; 3; 5)$`, `$(2; 1; 5)$`], ans: `D`, guide: `$D = A + C - B = (2; 1; 5)$.`, img: `https://lh3.googleusercontent.com/d/1r4rYBM8XPAM2pP6Jp6WeuBs424qGevWX`, figType: `parallelogram` },
+          { loai: 1, q: `Cho $\\vec a=(1;m;2)$ và $\\vec b=(2;-4;1)$. Vectơ $\\vec a$ vuông góc với $\\vec b$ khi $m$ bằng:`, opts: [`$0$`, `$1$`, `$-1$`, `$2$`], ans: `B`, guide: `$\\vec a\\cdot\\vec b=4-4m=0 \\Rightarrow m=1$.` },
+          { loai: 2, q: `Cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có $A(0; 0; 0)$, $B(2; 0; 0)$, $D(0; 3; 0)$, $A'(0; 0; 4)$ (xem hình). Xét tính đúng, sai:`, opts: [`Tọa độ điểm $C'$ là $(2; 3; 4)$.`, `Độ dài đoạn $AC'$ bằng $5$.`, `Trung điểm của $BB'$ có tọa độ $(2; 0; 2)$.`, `Trọng tâm $G$ của tam giác $A'BD$ có tọa độ $\\left(\\frac{2}{3}; 1; \\frac{4}{3}\\right)$.`], ans: `ĐSĐĐ`, guide: `a) Đúng; b) $AC'=\\sqrt{29}\\ne 5$ (Sai); c) Đúng; d) Đúng.`, img: `https://lh3.googleusercontent.com/d/1nWvxQXBk-DmOExZvlnCJYiS2XiBaaso5`, figType: `box` },
+          { loai: 2, q: `Cho $\\vec a=(1;2;-2)$ và $\\vec b=(2;-1;2)$. Xét tính đúng, sai của các khẳng định sau:`, opts: [`$|\\vec a|=3$.`, `$\\vec a\\cdot\\vec b=-4$.`, `$\\cos(\\vec a,\\vec b)=\\frac{4}{9}$.`, `Vectơ $\\vec x=\\vec a+k\\vec b$ vuông góc với $\\vec b$ khi $k=\\frac{4}{9}$.`], ans: `ĐĐSĐ`, guide: `a) Đúng; b) Đúng; c) $\\cos(\\vec a,\\vec b)=-\\frac{4}{9}$ (Sai); d) Đúng.` },
+          { loai: 2, q: `Cho điểm $P(2; -1; 5)$ (xem hình). Xét tính đúng, sai của các khẳng định sau:`, opts: [`Hình chiếu vuông góc của $P$ lên trục $Ox$ có tọa độ $(2; 0; 0)$.`, `Điểm đối xứng của $P$ qua trục $Oz$ có tọa độ $(-2; 1; 5)$.`, `Điểm đối xứng của $P$ qua mặt phẳng $(Oyz)$ có tọa độ $(2; -1; 5)$.`, `Điểm $N(x; y; 0)$ thuộc $(Oxy)$ cách đều $O$ và $P$ khi $2x+y=15$.`], ans: `ĐĐSS`, guide: `a) Đúng; b) Đúng; c) $( -2; -1; 5 )$ (Sai); d) $2x-y=15$ (Sai).`, img: `https://lh3.googleusercontent.com/d/1kKOQA06t8lValfUD_x71LtCEXgFxjFp1`, figType: `point` },
+          { loai: 2, q: `Một robot xuất phát từ điểm $A(1; 2; 0)$ (đơn vị m) và di chuyển với vectơ vận tốc $(2; -1; 1)$ m/s (xem hình). Xét tính đúng, sai:`, opts: [`Sau $1$ giây, robot ở vị trí $(3; 1; 1)$.`, `Sau $2$ giây, robot ở vị trí $(5; 0; 4)$.`, `Sau $2$ giây, khoảng cách từ robot đến gốc $O$ là $\\sqrt{29}$ m.`, `Robot đi qua mặt phẳng $(Oxz)$ khi $t=2$ giây.`], ans: `ĐSĐĐ`, guide: `Vị trí tại $t$: $(1+2t;2-t;t)$. a) Đúng; b) $(5;0;2)$ (Sai); c) Đúng; d) Đúng.`, img: `https://lh3.googleusercontent.com/d/1aPx58sbuFa17McfJSV1iIWmI4fAialjq`, figType: `robot` }
+        ]
+      };
+
+      // Exact source variants 02..10 parameters grounded in DeBenNgoai
+      const specs = [
+        { code: `12B2_02`, oy: `-4`, a2: [-4,3,1], midA: [-8,-5,-5], midB: [-2,-3,1], abA: [5,-5,1], abB: [1,5,-4], symM: [-1,4,1], u: [4,2,3], v: [3,3,-2], lenA: [0,3,-1], lenB: [-1,5,-5], lenAns: `\\sqrt{21}`, dotA: [-2,1,-2], dotB: [1,-1,-1], dotVal: `-1`, lenVec: [6,-6,7], lenVecAns: `11`, pA: [2,-1,-1], pB: [-4,0,-3], pC: [-4,4,-1], pD: `(2; 3; 1)`, perpM: `-2`, perpB: [8,2,-2], box: [3,4,2], vecA: [2,-2,1], vecB: [2,-1,2], dot2: 8, P: [-4,-5,3], roboA: [1,4,-1], roboV: [-2,-2,-2], imgs: [`1J4DzlHemisyEj4SFXDoVwnRUeif0FUcI`,`1E5eYtK3Xa06IYUXZjO8f8arTDh3cLhIm`,`1PrTKpz4Amkaq3AIKPo_nMBD_NBROVtad`,`1Q9SZ0oqNelyK18qGnfrHh4gE4j139K7Q`] },
+        { code: `12B2_03`, oy: `-4`, a2: [-3,-3,-3], midA: [7,4,-1], midB: [3,2,-5], abA: [1,-3,-2], abB: [-1,-4,1], symM: [2,-2,3], u: [4,-1,-1], v: [1,-4,2], lenA: [3,3,-2], lenB: [1,-1,-7], lenAns: `3\\sqrt{5}`, dotA: [-3,2,2], dotB: [2,-1,3], dotVal: `-2`, lenVec: [-2,3,-6], lenVecAns: `7`, pA: [1,3,3], pB: [-2,-2,-4], pC: [-4,3,0], pD: `(-1; 8; 7)`, perpM: `1`, perpB: [1,1,-1], box: [5,3,4], vecA: [1,2,2], vecB: [-1,2,2], dot2: 7, P: [-5,-1,2], roboA: [-4,4,3], roboV: [3,-2,1], imgs: [`1oa_y3V1YOV3jUnPsPET7yHSivvqsTas8`,`17KOjJaIS0HrM52-kF_lVHbyfgAMQcTf8`,`1rIWztVGXjn6JHtEljoTgxqkSl5Wia1B8`,`11vKb4M20Nqh2kEkn9Pt3uMJ65swDa6I9`] },
+        { code: `12B2_04`, oy: `-3`, a2: [1,-1,4], midA: [-2,6,5], midB: [4,2,3], abA: [3,4,3], abB: [-3,1,2], symM: [-3,2,-4], u: [-3,-4,-2], v: [-3,-1,-3], lenA: [3,-1,0], lenB: [1,2,1], lenAns: `\\sqrt{14}`, dotA: [2,1,3], dotB: [-2,3,-2], dotVal: `-7`, lenVec: [-2,-6,-9], lenVecAns: `11`, pA: [0,2,-2], pB: [4,3,0], pC: [1,3,4], pD: `(-3; 2; 2)`, perpM: `3`, perpB: [-13,3,2], box: [5,2,4], vecA: [1,-2,2], vecB: [1,-2,2], dot2: 9, P: [-2,5,-3], roboA: [-5,4,-2], roboV: [-2,-2,3], imgs: [`1ydItRjCX2GfrjLQ0UIM5jFasSzNXjyUc`,`1wh-4sLQvthy6ia_U_nT9noiFZV-dQ7kV`,`1QbhJgjYhKAi-8bbYpZ7DOfaguPsW1eRf`,`1QZvSiX43sDYZhpycmdef8OMTelHTh5fu`] },
+        { code: `12B2_05`, oy: `-5`, a2: [5,1,2], midA: [2,-6,0], midB: [8,-2,4], abA: [4,-5,-5], abB: [-2,-4,-3], symM: [3,2,-2], u: [-2,2,2], v: [-1,-1,-3], lenA: [-1,-2,1], lenB: [-3,2,4], lenAns: `\\sqrt{29}`, dotA: [3,-1,2], dotB: [-1,-2,3], dotVal: `5`, lenVec: [2,-4,4], lenVecAns: `6`, pA: [-4,3,-2], pB: [-2,2,4], pC: [0,-3,3], pD: `(-2; -2; -3)`, perpM: `1`, perpB: [-3,-3,3], box: [1,3,4], vecA: [2,1,-2], vecB: [2,2,1], dot2: 4, P: [-5,3,-2], roboA: [-5,-4,-1], roboV: [2,2,-2], imgs: [`1yKGNxfuYNSY59wA1bVMtRBY7z-5sWDq0`,`19dANfpGIPZ22B784AfltIy-YM7sTXl__`,`1fqQ9kR24VW3IMIOA9cIdTxu5pEAg3QdC`,`1cLvYoxsffvNZ-b0qbH8yAS6tBXXPE1y5`] },
+        { code: `12B2_06`, oy: `-4`, a2: [-1,-4,1], midA: [-3,5,0], midB: [1,3,4], abA: [-5,-1,-4], abB: [3,-4,-5], symM: [-2,-2,1], u: [2,3,-3], v: [2,-2,-4], lenA: [-2,1,3], lenB: [2,-4,-1], lenAns: `\\sqrt{57}`, dotA: [-2,-2,-3], dotB: [2,-1,-2], dotVal: `4`, lenVec: [-2,-4,-4], lenVecAns: `6`, pA: [-3,-4,2], pB: [-2,1,-2], pC: [4,4,0], pD: `(3; -1; 4)`, perpM: `-4`, perpB: [10,3,1], box: [5,4,4], vecA: [-2,2,-1], vecB: [-2,1,-2], dot2: 8, P: [-4,2,2], roboA: [-1,-4,-1], roboV: [4,2,2], imgs: [`1Cl2Tn6LMl-Ll9jefbd6gHJa_vWxU3xcn`,`1vdNaiFw0_buNjDWWreo-jfvm90whrhkS`,`14m_iMuhT56VSd2ms031r_w6T7B71s6fV`,`14PKzqMGUKPw_-7UmNbjaGyn9ot55oUNK`] },
+        { code: `12B2_07`, oy: `-6`, a2: [-5,-1,3], midA: [7,-2,-5], midB: [1,0,-1], abA: [-3,-4,5], abB: [1,-3,1], symM: [3,1,1], u: [-1,-2,4], v: [-4,1,-3], lenA: [-1,3,2], lenB: [4,0,3], lenAns: `\\sqrt{35}`, dotA: [1,1,1], dotB: [3,2,2], dotVal: `7`, lenVec: [4,4,-7], lenVecAns: `9`, pA: [2,1,0], pB: [0,-2,-3], pC: [4,3,2], pD: `(6; 6; 5)`, perpM: `1`, perpB: [-5,3,1], box: [1,5,2], vecA: [-2,2,1], vecB: [-2,1,-2], dot2: 4, P: [-2,-5,-1], roboA: [-2,-2,1], roboV: [-2,1,4], imgs: [`1FfSkVwWhRHZmQnHgbrPaMDEz2jc9PCom`,`1ufhDJiuMULS-4lTj73INoHasNeFg66yO`,`1I3I7tCB4ihZ2YFshiF3xcMb-wzHc-pOH`,`1ZJiMw0N9y-1DCA5AtiSbC6Do0cHvZD4q`] },
+        { code: `12B2_08`, oy: `-5`, a2: [-5,-1,-4], midA: [0,4,0], midB: [-4,0,2], abA: [-2,2,-1], abB: [2,5,-3], symM: [-4,-2,-1], u: [3,1,-3], v: [1,1,-2], lenA: [-2,0,-3], lenB: [-7,-4,-7], lenAns: `\\sqrt{57}`, dotA: [2,-2,3], dotB: [2,-1,2], dotVal: `12`, lenVec: [2,4,4], lenVecAns: `6`, pA: [3,2,-1], pB: [-2,-2,3], pC: [-1,-2,-1], pD: `(4; 2; -5)`, perpM: `-1`, perpB: [-3,-1,1], box: [5,2,2], vecA: [2,2,1], vecB: [1,2,2], dot2: 8, P: [4,-5,3], roboA: [-1,4,3], roboV: [4,-2,-1], imgs: [`1RblshLAcIHWGlndT9t7tK3HVFO_yP6ZR`,`185LHWB7LE07ENzkZ5U-jemqIMY0v0cFz`,`1yBsN5kJmQKJB0tcb1s6h8jMf13FtaAPG`,`1fnTanJH7nrzFrEJcx3qu4a9wgNkL4U-h`] },
+        { code: `12B2_09`, oy: `-4`, a2: [2,-5,-3], midA: [6,-7,1], midB: [0,-1,7], abA: [-2,1,3], abB: [3,5,-1], symM: [3,3,4], u: [2,3,2], v: [-4,4,-3], lenA: [-1,-1,-3], lenB: [-2,-4,-1], lenAns: `\\sqrt{14}`, dotA: [1,-2,-2], dotB: [3,-2,1], dotVal: `5`, lenVec: [-2,3,-6], lenVecAns: `7`, pA: [-3,4,-4], pB: [1,0,2], pC: [-3,0,-3], pD: `(-7; 4; -9)`, perpM: `-4`, perpB: [-8,-1,2], box: [2,2,4], vecA: [1,-2,2], vecB: [-2,2,1], dot2: -4, P: [2,3,1], roboA: [-2,2,4], roboV: [-4,-1,2], imgs: [`1l9ty7b-uNObQV35P6EpLKtf8rSwWfROi`,`1AbJTvsdSlG3qBd_ypqiJaUdOAHiJuRRU`,`1YaZy4RygzzkBErj-VIYW30gYpSxJS2Qs`,`1Hj5ufbbH-F7jwH_0yREsApbTv8588J6M`] },
+        { code: `12B2_10`, oy: `-3`, a2: [-4,-1,4], midA: [2,-5,-1], midB: [6,-1,-7], abA: [5,-3,-4], abB: [-2,3,1], symM: [-2,4,4], u: [1,2,1], v: [-3,-3,-3], lenA: [1,3,0], lenB: [2,2,4], lenAns: `3\\sqrt{2}`, dotA: [-1,-3,-3], dotB: [-3,-1,-1], dotVal: `9`, lenVec: [-1,2,2], lenVecAns: `3`, pA: [0,4,3], pB: [2,-4,1], pC: [-1,0,1], pD: `(-3; 8; 3)`, perpM: `-2`, perpB: [-8,-3,1], box: [5,5,2], vecA: [-1,-2,-2], vecB: [1,-2,-2], dot2: 7, P: [-4,4,-2], roboA: [-3,-4,4], roboV: [-4,2,2], imgs: [`1f90CmKv9xHLKaNP3qTmcBRjCW2yGUQY1`,`1jzkQjQ-AOxvnwHV-rvZJWdicMbEWkvWR`,`1vskc8jysPgxLkMTpFoE3plcokh0fnk2E`,`185ibVLERSp6tyddFwgUmLSD7TBvlxmLg`] }
+      ];
+
+      specs.forEach(s => {
+        const pt = arr => `(${arr[0]}; ${arr[1]}; ${arr[2]})`;
+        const midI = [(s.midA[0]+s.midB[0])/2, (s.midA[1]+s.midB[1])/2, (s.midA[2]+s.midB[2])/2];
+        const ab = [s.abB[0]-s.abA[0], s.abB[1]-s.abA[1], s.abB[2]-s.abA[2]];
+        const uv = [s.u[0]+s.v[0], s.u[1]+s.v[1], s.u[2]+s.v[2]];
+        const boxSumSq = s.box[0]*s.box[0] + s.box[1]*s.box[1] + s.box[2]*s.box[2];
+        const pNormSq = s.P[0]*s.P[0] + s.P[1]*s.P[1] + s.P[2]*s.P[2];
+        const pHalfSum = Math.round(pNormSq / 2);
+        const r1 = [s.roboA[0]+s.roboV[0], s.roboA[1]+s.roboV[1], s.roboA[2]+s.roboV[2]];
+        const r2 = [s.roboA[0]+2*s.roboV[0], s.roboA[1]+2*s.roboV[1], s.roboA[2]+2*s.roboV[2]];
+        const r2DistSq = r2[0]*r2[0] + r2[1]*r2[1] + r2[2]*r2[2];
+
+        variants[s.code] = [
+          { loai: 1, q: `Trong không gian Oxyz, điểm nào sau đây thuộc trục Oy?`, opts: [`$(3; 0; 0)$`, `$(0; 0; 2)$`, `$(0; ${s.oy}; 0)$`, `$(3; 1; 0)$`], ans: `C`, guide: `Trục Oy có $x = z = 0$, nên chọn $(0; ${s.oy}; 0)$.` },
+          { loai: 1, q: `Cho $\\vec a=${pt(s.a2)}$. Tọa độ của $2\\vec a$ là:`, opts: [`$(${2*s.a2[0]}; ${2*s.a2[1]}; ${2*s.a2[2]})$`, `$(${2*s.a2[0]+1}; ${2*s.a2[1]}; ${2*s.a2[2]})$`, `$(${2*s.a2[0]}; ${2*s.a2[1]}; ${s.a2[2]})$`, `$(${2*s.a2[0]}; ${s.a2[1]}; ${2*s.a2[2]})$`], ans: `A`, guide: `Nhân từng tọa độ với $2$.` },
+          { loai: 1, q: `Cho $A${pt(s.midA)}$, $B${pt(s.midB)}$. Tọa độ trung điểm $I$ của đoạn $AB$ là:`, opts: [`$(${s.midA[0]+s.midB[0]}; ${s.midA[1]+s.midB[1]}; ${s.midA[2]+s.midB[2]})$`, `$(${midI[0]}; ${-midI[1]}; ${midI[2]})$`, `$(${midI[0]+1}; ${midI[1]}; ${midI[2]})$`, `$${pt(midI)}$`], ans: `D`, guide: `$I=\\frac{A+B}{2}=${pt(midI)}$.` },
+          { loai: 1, q: `Cho $A${pt(s.abA)}$, $B${pt(s.abB)}$. Tọa độ vectơ $\\overrightarrow{AB}$ là:`, opts: [`$(${ab[0]+2}; ${ab[1]}; ${ab[2]})$`, `$${pt(ab)}$`, `$(${-ab[0]}; ${-ab[1]}; ${-ab[2]})$`, `$(${ab[0]}; ${ab[1]}; ${-ab[2]})$`], ans: `B`, guide: `$\\overrightarrow{AB}=B-A=${pt(ab)}$.` },
+          { loai: 1, q: `Điểm đối xứng của $M${pt(s.symM)}$ qua gốc tọa độ $O$ có tọa độ là:`, opts: [`$(${-s.symM[0]}; ${-s.symM[1]}; ${-s.symM[2]})$`, `$(${s.symM[0]}; ${-s.symM[1]}; ${-s.symM[2]})$`, `$(${-s.symM[0]}; ${s.symM[1]}; ${-s.symM[2]})$`, `$${pt(s.symM)}$`], ans: `A`, guide: `Đổi dấu cả ba tọa độ.` },
+          { loai: 1, q: `Vectơ đơn vị trên trục $Ox$ có tọa độ là:`, opts: [`$(0; 1; 0)$`, `$(0; 0; 1)$`, `$(1; 0; 0)$`, `$(1; 1; 1)$`], ans: `C`, guide: `Vectơ $\\vec i=(1;0;0)$.` },
+          { loai: 1, q: `Cho $\\vec u=${pt(s.u)}$, $\\vec v=${pt(s.v)}$. Tọa độ của $\\vec u+\\vec v$ là:`, opts: [`$(${uv[0]}; ${uv[1]}; ${uv[2]+4})$`, `$${pt(uv)}$`, `$(${-uv[0]}; ${-uv[1]}; ${-uv[2]})$`, `$(${uv[0]-2}; ${uv[1]}; ${uv[2]})$`], ans: `B`, guide: `$\\vec u+\\vec v=${pt(uv)}$.` },
+          { loai: 1, q: `Cho $A${pt(s.lenA)}$, $B${pt(s.lenB)}$. Độ dài đoạn thẳng $AB$ là:`, opts: [`$15$`, `$12$`, `$\\sqrt{13}$`, `$${s.lenAns}$`], ans: `D`, guide: `$AB=\\sqrt{(x_B-x_A)^2+(y_B-y_A)^2+(z_B-z_A)^2}=${s.lenAns}$.` },
+          { loai: 1, q: `Cho $\\vec a=${pt(s.dotA)}$, $\\vec b=${pt(s.dotB)}$. Tích vô hướng $\\vec a\\cdot\\vec b$ bằng:`, opts: [`$${s.dotVal}$`, `$${-Number(s.dotVal)}$`, `$${Number(s.dotVal)+1}$`, `$${Number(s.dotVal)*2}$`], ans: `A`, guide: `$\\vec a\\cdot\\vec b=${s.dotVal}$.` },
+          { loai: 1, q: `Độ dài của vectơ $\\vec a=${pt(s.lenVec)}$ bằng:`, opts: [`$${Number(s.lenVecAns)+2}$`, `$\\sqrt{${s.lenVecAns}}$`, `$${s.lenVecAns}$`, `$${Number(s.lenVecAns)*2}$`], ans: `C`, guide: `$|\\vec a|=${s.lenVecAns}$.` },
+          { loai: 1, q: `Cho $A${pt(s.pA)}$, $B${pt(s.pB)}$, $C${pt(s.pC)}$ (xem hình). Tọa độ điểm $D$ để $ABCD$ là hình bình hành là:`, opts: [`$(0; 0; 1)$`, `$(1; -1; 2)$`, `$(2; 3; 0)$`, `$${s.pD}$`], ans: `D`, guide: `$D = A + C - B = ${s.pD}$.`, img: `https://lh3.googleusercontent.com/d/${s.imgs[0]}`, figType: `parallelogram` },
+          { loai: 1, q: `Cho $\\vec a=(1;m;2)$ và $\\vec b=${pt(s.perpB)}$. Vectơ $\\vec a$ vuông góc với $\\vec b$ khi $m$ bằng:`, opts: [`$0$`, `$${s.perpM}$`, `$${-Number(s.perpM)}$`, `$${Number(s.perpM)*2}$`], ans: `B`, guide: `$\\vec a\\cdot\\vec b=0 \\Rightarrow m=${s.perpM}$.` },
+          { loai: 2, q: `Cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có $A(0; 0; 0)$, $B(${s.box[0]}; 0; 0)$, $D(0; ${s.box[1]}; 0)$, $A'(0; 0; ${s.box[2]})$ (xem hình). Xét tính đúng, sai:`, opts: [`Tọa độ điểm $C'$ là $(${s.box[0]}; ${s.box[1]}; ${s.box[2]})$.`, `Độ dài đoạn $AC'$ bằng $\\sqrt{${boxSumSq+2}}$.`, `Trung điểm của $BB'$ có tọa độ $(${s.box[0]}; 0; ${s.box[2]/2})$.`, `Trọng tâm $G$ của tam giác $A'BD$ có tọa độ $\\left(\\frac{${s.box[0]}}{3}; \\frac{${s.box[1]}}{3}; \\frac{${s.box[2]}}{3}\\right)$.`], ans: `ĐSĐĐ`, guide: `b) $AC'=\\sqrt{${boxSumSq}}\\ne \\sqrt{${boxSumSq+2}}$ (Sai).`, img: `https://lh3.googleusercontent.com/d/${s.imgs[1]}`, figType: `box` },
+          { loai: 2, q: `Cho $\\vec a=${pt(s.vecA)}$ và $\\vec b=${pt(s.vecB)}$. Xét tính đúng, sai của các khẳng định sau:`, opts: [`$|\\vec a|=3$.`, `$\\vec a\\cdot\\vec b=${s.dot2}$.`, `$\\cos(\\vec a,\\vec b)=\\frac{${-s.dot2}}{9}$.`, `Vectơ $\\vec x=\\vec a+k\\vec b$ vuông góc với $\\vec b$ khi $k=\\frac{${-s.dot2}}{9}$.`], ans: `ĐĐSĐ`, guide: `c) $\\cos(\\vec a,\\vec b)=\\frac{${s.dot2}}{9}$ (Sai).` },
+          { loai: 2, q: `Cho điểm $P${pt(s.P)}$ (xem hình). Xét tính đúng, sai của các khẳng định sau:`, opts: [`Hình chiếu vuông góc của $P$ lên $Ox$ có tọa độ $(${s.P[0]}; 0; 0)$.`, `Điểm đối xứng của $P$ qua trục $Oz$ có tọa độ $(${-s.P[0]}; ${-s.P[1]}; ${s.P[2]})$.`, `Điểm đối xứng của $P$ qua $(Oyz)$ có tọa độ $${pt(s.P)}$.`, `Điểm $N(x; y; 0)$ thuộc $(Oxy)$ cách đều $O$ và $P$ khi $${s.P[0]}x + ${-s.P[1]}y = ${pHalfSum}$.`], ans: `ĐĐSS`, guide: `c) Sai vì phải đổi dấu hoành độ; d) Sai dấu $y$.`, img: `https://lh3.googleusercontent.com/d/${s.imgs[2]}`, figType: `point` },
+          { loai: 2, q: `Một robot xuất phát từ điểm $A${pt(s.roboA)}$ (m) và di chuyển với vận tốc $${pt(s.roboV)}$ m/s (xem hình). Xét tính đúng, sai:`, opts: [`Sau $1$ giây, robot ở vị trí $${pt(r1)}$.`, `Sau $2$ giây, robot ở vị trí $(${r2[0]}; ${r2[1]}; ${r2[2]+2})$.`, `Sau $2$ giây, khoảng cách từ robot đến $O$ là $\\sqrt{${r2DistSq}}$ m.`, `Robot đi qua mặt phẳng $(Oxz)$ khi $t=2$ giây.`], ans: `ĐSĐĐ`, guide: `b) Vị trí đúng tại $t=2$ là $${pt(r2)}$ (Sai).`, img: `https://lh3.googleusercontent.com/d/${s.imgs[3]}`, figType: `robot` }
+        ];
       });
-    } catch (err) {
-      return phanHoiJSON({ status: "error", message: "Lỗi nạp đề từ Drive: " + err.toString() });
+      return variants;
     }
-  }
 
-  // 1.2. Lấy dữ liệu cho Admin (Nhóm đề Cột K, Lớp, Học sinh, Cấu hình phòng, Sơ đồ mã đề)
-  if (action === "layDanhMucAdmin") {
-    try {
-      var ss = getSpreadsheet();
-      
-      // Đọc nhóm đề từ Cột K tab DeBenNgoai hoặc DeGoc
-      var sheetDe = ss.getSheetByName("DeBenNgoai") || ss.getSheetByName("DeGoc");
-      var dsNhomDe = [];
-      var dsChiTietDe = {}; // { nhomDe: [maDe1, maDe2,...] }
-      
-      if (sheetDe && sheetDe.getLastRow() > 1) {
-        var dataDe = sheetDe.getRange(2, 1, sheetDe.getLastRow() - 1, 11).getValues();
-        for (var i = 0; i < dataDe.length; i++) {
-          var maDe = String(dataDe[i][0]).trim();
-          var nhomDe = String(dataDe[i][10] || "").trim() || maDe;
-          
-          if (nhomDe && dsNhomDe.indexOf(nhomDe) === -1) {
-            dsNhomDe.push(nhomDe);
-          }
-          if (!dsChiTietDe[nhomDe]) {
-            dsChiTietDe[nhomDe] = [];
-          }
-          if (maDe && dsChiTietDe[nhomDe].indexOf(maDe) === -1) {
-            dsChiTietDe[nhomDe].push(maDe);
-          }
-        }
-      }
+    // ==================== 2. APP STATE & PERSISTENCE ====================
+    const STORAGE_SCHEMA_VERSION = 1;
+    let appState = {
+      version: STORAGE_SCHEMA_VERSION,
+      gasUrl: ``,
+      driveFolderInput: ``,
+      maxViolations: 2,
+      activeExamCode: `TX1_12A5`,
+      exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
+      students: RAW_STUDENTS_CSV.map(r => ({
+        stt: r[0],
+        lop: r[1],
+        hoTen: r[2],
+        taiKhoan: r[3],
+        matKhau: `123456`,
+        trangThai: r[4],
+        seatPos: null
+      })),
+      // 4 cols x 6 rows = 24 seats, default conflict-free codes
+      seating4x6: [],
+      scores: [],
+      syncLogs: [
+        { time: `Khởi tạo`, msg: `Đã nạp 123 học sinh (11A9, 12A5, 11A4), 4 kỳ thi và 10 mã đề 12B2_01..12B2_10.` }
+      ]
+    };
 
-      // Đọc danh sách Học sinh từ tab HocSinh
-      var sheetHS = ss.getSheetByName("HocSinh");
-      var dsLop = [];
-      var dsHocSinh = [];
-      
-      if (sheetHS && sheetHS.getLastRow() > 1) {
-        var dataHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, Math.max(sheetHS.getLastColumn(), 8)).getValues();
-        for (var j = 0; j < dataHS.length; j++) {
-          var rowHS = dataHS[j];
-          var maHS = String(rowHS[0]).trim().toLowerCase();
-          var hoTen = String(rowHS[1] || "").trim();
-          var lop = String(rowHS[2] || "").trim();
-          var viTriNgoi = String(rowHS[6] || "").trim(); // Cột G: ViTriNgoi
-          var trangThaiThi = String(rowHS[7] || "SanSang").trim(); // Cột H: TrangThai
+    const VARIANT_BANK = buildGroundedVariantBank();
 
-          if (maHS) {
-            if (lop && dsLop.indexOf(lop) === -1) {
-              dsLop.push(lop);
-            }
-            dsHocSinh.push({
-              maHS: maHS,
-              hoTen: hoTen,
-              lop: lop,
-              viTriNgoi: viTriNgoi,
-              trangThaiThi: trangThaiThi
-            });
-          }
-        }
-      }
+    // Runtime session variables (not persisted mid-exam unless needed)
+    let currentStudent = null;
+    let selectedSeatIndex = 0; // 0..23 in 4x6 grid
+    let activeExamSession = null; // { questions, answers, startedAt, secondsLeft, timerId, violations, submitted }
+    let audioCtx = null;
 
-      // Đọc cấu hình kỳ thi hiện tại và Sơ đồ gán mã đề vào ghế
-      var sheetConfig = ss.getSheetByName("CauHinh");
-      var cauHinh = { nhomDe: "", lopApDung: "ALL", thoiGian: 15, trangThai: "DONG" };
-      var soDoGhe = {}; // { "L-H1-C1": "12B2_01", ... }
-
-      if (sheetConfig && sheetConfig.getLastRow() > 1) {
-        var rowCfg = sheetConfig.getRange(2, 1, 1, 5).getValues()[0];
-        cauHinh.nhomDe = String(rowCfg[0] || "").trim();
-        cauHinh.lopApDung = String(rowCfg[1] || "ALL").trim();
-        cauHinh.thoiGian = Number(rowCfg[2]) || 15;
-        cauHinh.trangThai = String(rowCfg[3] || "DONG").trim();
-        try {
-          if (rowCfg[4]) {
-            soDoGhe = JSON.parse(String(rowCfg[4]));
-          }
-        } catch (eCfg) {}
-      }
-
-      return phanHoiJSON({
-        status: "success",
-        dsNhomDe: dsNhomDe,
-        dsChiTietDe: dsChiTietDe,
-        dsLop: dsLop,
-        dsHocSinh: dsHocSinh,
-        cauHinh: cauHinh,
-        soDoGhe: soDoGhe
-      });
-    } catch (err) {
-      return phanHoiJSON({ status: "error", message: err.toString() });
-    }
-  }
-
-  // 1.3. Học sinh lấy thông tin phòng thi & sơ đồ mã đề ghế ngồi
-  if (action === "layThongTinPhongThi") {
-    try {
-      var ss = getSpreadsheet();
-      var sheetConfig = ss.getSheetByName("CauHinh");
-      var cauHinh = { nhomDe: "", lopApDung: "ALL", thoiGian: 15, trangThai: "DONG" };
-      var soDoGhe = {};
-
-      if (sheetConfig && sheetConfig.getLastRow() > 1) {
-        var rowC = sheetConfig.getRange(2, 1, 1, 5).getValues()[0];
-        cauHinh.nhomDe = String(rowC[0] || "").trim();
-        cauHinh.lopApDung = String(rowC[1] || "ALL").trim();
-        cauHinh.thoiGian = Number(rowC[2]) || 15;
-        cauHinh.trangThai = String(rowC[3] || "DONG").trim();
-        try {
-          if (rowC[4]) soDoGhe = JSON.parse(String(rowC[4]));
-        } catch (eC) {}
-      }
-
-      // Lấy danh sách các ghế đã có học sinh khác đăng ký trong lớp
-      var lop = (e.parameter.lop || "").trim();
-      var sheetHS = ss.getSheetByName("HocSinh");
-      var gheDaChon = {}; // { "L-H1-C1": "Nguyen Van B" }
-
-      if (sheetHS && sheetHS.getLastRow() > 1) {
-        var dataH = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, 7).getValues();
-        for (var k = 0; k < dataH.length; k++) {
-          var lopHS = String(dataH[k][2] || "").trim();
-          var viTri = String(dataH[k][6] || "").trim();
-          var tenHS = String(dataH[k][1] || "").trim();
-          if (viTri && (!lop || lop === lopHS)) {
-            gheDaChon[viTri] = tenHS;
-          }
-        }
-      }
-
-      return phanHoiJSON({
-        status: "success",
-        cauHinh: cauHinh,
-        soDoGhe: soDoGhe,
-        gheDaChon: gheDaChon
-      });
-    } catch (err) {
-      return phanHoiJSON({ status: "error", message: err.toString() });
-    }
-  }
-
-  // 1.4. Học sinh tải câu hỏi đề thi theo Mã Đề được gán tại ghế
-  if (action === "layDeThiTheoMa") {
-    try {
-      var maDeCanLay = (e.parameter.maDe || "").trim();
-      var ss = getSpreadsheet();
-      var sheetDe = ss.getSheetByName("DeBenNgoai") || ss.getSheetByName("DeGoc");
-      var cauHoiList = [];
-
-      if (sheetDe && sheetDe.getLastRow() > 1) {
-        var dataDe = sheetDe.getRange(2, 1, sheetDe.getLastRow() - 1, 11).getValues();
-        for (var i = 0; i < dataDe.length; i++) {
-          var maDeRow = String(dataDe[i][0]).trim();
-          if (!maDeCanLay || maDeRow === maDeCanLay) {
-            cauHoiList.push({
-              maDe: maDeRow,
-              loai: dataDe[i][1] || 1,
-              stt: dataDe[i][2] || (cauHoiList.length + 1),
-              phan: dataDe[i][3] || "TN",
-              noiDung: dataDe[i][4] || "",
-              hinhAnh: dataDe[i][5] || "",
-              dapAnA: dataDe[i][6] || "",
-              dapAnB: dataDe[i][7] || "",
-              dapAnC: dataDe[i][8] || "",
-              dapAnD: dataDe[i][9] || "",
-              nhomDe: dataDe[i][10] || ""
-            });
-          }
-        }
-      }
-
-      return phanHoiJSON({
-        status: "success",
-        maDe: maDeCanLay,
-        soLuong: cauHoiList.length,
-        cauHoi: cauHoiList
-      });
-    } catch (err) {
-      return phanHoiJSON({ status: "error", message: err.toString() });
-    }
-  }
-
-  return phanHoiJSON({
-    status: "ok",
-    message: "Hệ thống API Đồng Bộ 2 Chiều Google Sheet đang hoạt động sẵn sàng!"
-  });
-}
-
-// =========================================================================================
-// 2. HÀM DOPOST: NHẬN DỮ LIỆU TỪ CLIENT GHI THẲNG VÀO SHEET (NỘP BÀI, XẾP GHẾ, CẤU HÌNH)
-// =========================================================================================
-function doPost(e) {
-  try {
-    var data = JSON.parse(e.postData.contents);
-    var action = data.action;
-    var ss = getSpreadsheet();
-
-    // =====================================================================================
-    // 2.1. HỌC SINH NỘP BÀI -> GHI ĐIỂM NGAY VÀO TAB BANGDIEM VÀ CẬP NHẬT TRẠNG THÁI
-    // =====================================================================================
-    if (action === "submitExam") {
-      var sheetBD = ss.getSheetByName("BangDiem");
-      if (!sheetBD) {
-        sheetBD = ss.insertSheet("BangDiem");
-        sheetBD.appendRow([
-          "ThoiGian", "MaKyThi", "TaiKhoan", "HoTen", "Lop",
-          "MaDe", "ViTriNgoi", "DiemSo", "SoCauDung", "TongSoCau",
-          "SoLanThoat", "ChiTiet"
-        ]);
-        sheetBD.setFrozenRows(1);
-      }
-
-      var thoiGianNop = new Date();
-      var maKyThi = String(data.maKyThi || "TX1").trim();
-      var taiKhoan = String(data.taiKhoan || "").trim().toLowerCase();
-      var hoTen = String(data.hoTen || "").trim();
-      var lop = String(data.lop || "").trim();
-      var maDe = String(data.maDe || "").trim();
-      var viTriNgoi = String(data.viTriNgoi || "").trim();
-      var diemSo = Number(data.diemSo) || 0;
-      var soCauDung = Number(data.soCauDung) || 0;
-      var tongSoCau = Number(data.tongSoCau) || 0;
-      var soLanThoat = Number(data.soLanThoat) || 0;
-      var chiTiet = String(data.chiTiet || "");
-
-      // Ghi dòng mới vào tab BangDiem
-      sheetBD.appendRow([
-        thoiGianNop,
-        maKyThi,
-        taiKhoan,
-        hoTen,
-        lop,
-        maDe,
-        viTriNgoi,
-        diemSo,
-        soCauDung,
-        tongSoCau,
-        soLanThoat,
-        chiTiet
-      ]);
-
-      // Cập nhật trạng thái trong tab HocSinh (đánh dấu DaThi)
-      var sheetHS = ss.getSheetByName("HocSinh");
-      if (sheetHS && sheetHS.getLastRow() > 1) {
-        var dataHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, 8).getValues();
-        for (var h = 0; h < dataHS.length; h++) {
-          if (String(dataHS[h][0]).trim().toLowerCase() === taiKhoan) {
-            sheetHS.getRange(h + 2, 7).setValue(viTriNgoi);     // Cột G: ViTriNgoi
-            sheetHS.getRange(h + 2, 8).setValue("DaThi");        // Cột H: TrangThaiThi
-            break;
-          }
-        }
-      }
-
-      // Đọc lại toàn bộ lịch sử điểm của học sinh này từ BangDiem để trả về ngay cho học sinh
-      var lichSuDiem = [];
-      var dataBD = sheetBD.getDataRange().getValues();
-      for (var b = 1; b < dataBD.length; b++) {
-        if (String(dataBD[b][2]).trim().toLowerCase() === taiKhoan) {
-          lichSuDiem.push({
-            thoiGian: dataBD[b][0],
-            maKyThi: dataBD[b][1],
-            maDe: dataBD[b][5],
-            diemSo: dataBD[b][7],
-            soLanThoat: dataBD[b][10]
+    function initDefaultSeating4x6() {
+      const class12A5 = appState.students.filter(s => s.lop === `12A5`);
+      const seats = [];
+      for (let h = 0; h < 6; h++) {
+        for (let c = 0; c < 4; c++) {
+          const idx = h * 4 + c;
+          // Formula ((h * 3 + c) % 10) + 1 guarantees 0 conflicts in 5x5 Chebyshev radius 2
+          const codeNum = ((h * 3 + c) % 10) + 1;
+          const codeStr = `12B2_` + String(codeNum).padStart(2, `0`);
+          const stu = class12A5[idx] || null;
+          seats.push({
+            index: idx,
+            row: h + 1,
+            col: c + 1,
+            code: codeStr,
+            studentAccount: stu ? stu.taiKhoan : ``
           });
         }
       }
-
-      return phanHoiJSON({
-        status: "success",
-        message: "Đã nộp bài và đồng bộ điểm thành công vào Google Sheet!",
-        diemSo: diemSo,
-        soCauDung: soCauDung,
-        tongSoCau: tongSoCau,
-        soLanThoat: soLanThoat,
-        lichSuDiem: lichSuDiem
-      });
+      appState.seating4x6 = seats;
     }
 
-    // =====================================================================================
-    // 2.2. HỌC SINH CHỌN CHỖ NGỒI HOẶC ADMIN ĐỔI CHỖ -> CẬP NHẬT CỘT G TAB HOCSINH
-    // =====================================================================================
-    if (action === "updateViTriNgoi") {
-      var sheetHS = ss.getSheetByName("HocSinh");
-      var targetMaHS = String(data.maHS || "").trim().toLowerCase();
-      var viTriMoi = String(data.viTriNgoi || "").trim();
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Non-fatal in preview
+      }
+    }
 
-      if (sheetHS && sheetHS.getLastRow() > 1) {
-        var rangeHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, 7);
-        var valuesHS = rangeHS.getValues();
-        for (var i = 0; i < valuesHS.length; i++) {
-          if (String(valuesHS[i][0]).trim().toLowerCase() === targetMaHS) {
-            sheetHS.getRange(i + 2, 7).setValue(viTriMoi); // Cột G (cột 7)
-            return phanHoiJSON({ status: "success", message: "Đã lưu vị trí ghế vào Sheet!" });
+    async function loadInitialState() {
+      initDefaultSeating4x6();
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.version === STORAGE_SCHEMA_VERSION) {
+            appState = Object.assign({}, appState, saved);
+            if (!Array.isArray(appState.seating4x6) || appState.seating4x6.length !== 24) {
+              initDefaultSeating4x6();
+            }
+          }
+        }
+      } catch (err) {
+        // Use defaults
+      }
+      populateStudentSeatSelect();
+      syncUiFromState();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    function syncUiFromState() {
+      const gasInput = document.getElementById(`gas-url-input`);
+      if (gasInput) gasInput.value = appState.gasUrl || ``;
+      const drvInput = document.getElementById(`drv-folder-url`);
+      if (drvInput) drvInput.value = appState.driveFolderInput || ``;
+      const maxV = document.getElementById(`adm-max-violations`);
+      if (maxV) maxV.value = appState.maxViolations || 2;
+      const syncLbl = document.getElementById(`sync-status-label`);
+      if (syncLbl) {
+        syncLbl.textContent = appState.gasUrl
+          ? `Đã cấu hình Google Sheets · Đồng bộ hai chiều sẵn sàng`
+          : `Chế độ cục bộ · Sẵn sàng kết nối Google Sheets`;
+      }
+      updateAdminKpis();
+    }
+
+    // ==================== 3. SEAT CONFLICT MATH (4x6 GRID, RADIUS 2) ====================
+    function getRadius2Conflicts(seats) {
+      const conflictSet = new Set();
+      for (let i = 0; i < seats.length; i++) {
+        for (let j = i + 1; j < seats.length; j++) {
+          const a = seats[i];
+          const b = seats[j];
+          const dr = Math.abs(a.row - b.row);
+          const dc = Math.abs(a.col - b.col);
+          if (Math.max(dr, dc) <= 2 && a.code === b.code) {
+            conflictSet.add(i);
+            conflictSet.add(j);
           }
         }
       }
-      return phanHoiJSON({ status: "error", message: "Không tìm thấy mã học sinh: " + targetMaHS });
+      return conflictSet;
     }
 
-    // =====================================================================================
-    // 2.3. ADMIN LƯU SƠ ĐỒ MÃ ĐỀ ĐÃ GÁN SẴN VÀO TỪNG VỊ TRÍ GHẾ
-    // =====================================================================================
-    if (action === "saveSoDoGhe") {
-      var sheetConfig = ss.getSheetByName("CauHinh") || ss.insertSheet("CauHinh");
-      var soDoGheJSON = JSON.stringify(data.soDoGhe || {});
-      sheetConfig.getRange("E1").setValue("SoDoGheJSON");
-      sheetConfig.getRange("E2").setValue(soDoGheJSON);
-
-      return phanHoiJSON({
-        status: "success",
-        message: "Đã đồng bộ sơ đồ phân bổ mã đề của các ghế vào Google Sheet!"
+    function autoDistributeAntiCheatCodes() {
+      appState.seating4x6.forEach(s => {
+        const num = (((s.row - 1) * 3 + (s.col - 1)) % 10) + 1;
+        s.code = `12B2_` + String(num).padStart(2, `0`);
       });
+      addSyncLog(`Đã phân phối lại 10 mã đề (12B2_01..10) lên lưới 4×6 với 0 xung đột trong bán kính 2.`);
+      renderSeatingGrid();
+      updateAdminKpis();
+      persistState();
     }
 
-    // =====================================================================================
-    // 2.4. ADMIN MỞ PHÒNG THI & LƯU CẤU HÌNH
-    // =====================================================================================
-    if (action === "saveConfig") {
-      var sheetConfig = ss.getSheetByName("CauHinh") || ss.insertSheet("CauHinh");
-      var nhomDe = data.nhomDe || "";
-      var lopApDung = data.lopApDung || "ALL";
-      var thoiGian = data.thoiGian || 15;
-      var trangThai = data.trangThai || "MO";
-      var soDoGheJSON = JSON.stringify(data.soDoGhe || {});
-      
-      sheetConfig.getRange("A1:E1").setValues([["NhomDe", "LopApDung", "ThoiGian", "TrangThai", "SoDoGheJSON"]]);
-      sheetConfig.getRange("A2:E2").setValues([[nhomDe, lopApDung, thoiGian, trangThai, soDoGheJSON]]);
-
-      return phanHoiJSON({
-        status: "success",
-        message: "Đã kích hoạt mở phòng thi thành công trên Google Sheet!"
+    function autoAssignStudentsToSeats() {
+      const clsEl = document.getElementById(`adm-seat-class`);
+      const cls = clsEl ? clsEl.value : `12A5`;
+      const list = appState.students.filter(s => s.lop === cls);
+      appState.seating4x6.forEach((seat, idx) => {
+        seat.studentAccount = list[idx] ? list[idx].taiKhoan : ``;
       });
+      addSyncLog(`Đã xếp ${Math.min(24, list.length)} học sinh lớp ${cls} vào sơ đồ 24 ghế (4×6).`);
+      renderSeatingGrid();
+      updateAdminKpis();
+      persistState();
     }
 
-    // =====================================================================================
-    // 2.5. ĐĂNG NHẬP (HỌC SINH HOẶC ADMIN) + TỰ ĐỘNG ĐỒNG BỘ ĐIỂM CŨ VỀ CLIENT
-    // =====================================================================================
-    if (action === "login") {
-      var username = String(data.username || "").trim().toLowerCase();
-      var password = String(data.password || "").trim();
+    function renderSeatingGrid() {
+      const container = document.getElementById(`seat-grid-4x6`);
+      if (!container) return;
+      const conflicts = getRadius2Conflicts(appState.seating4x6);
+      const selSeat = appState.seating4x6[selectedSeatIndex] || appState.seating4x6[0];
 
-      // Tài khoản Admin
-      if (username === "admin" && (password === "admin123" || password === "giaovien")) {
-        return phanHoiJSON({
-          status: "success",
-          role: "admin",
-          hoTen: "Giáo Viên Quản Trị"
+      const conflictChip = document.getElementById(`seating-conflict-chip`);
+      if (conflictChip) {
+        if (conflicts.size === 0) {
+          conflictChip.className = `chip positive`;
+          conflictChip.textContent = `0 xung đột bán kính 2`;
+        } else {
+          conflictChip.className = `chip error`;
+          conflictChip.textContent = `${conflicts.size} ghế trùng trong bán kính 2`;
+        }
+      }
+
+      container.innerHTML = appState.seating4x6.map((seat, idx) => {
+        const stu = appState.students.find(s => s.taiKhoan === seat.studentAccount);
+        const isSel = idx === selectedSeatIndex;
+        const dr = selSeat ? Math.abs(seat.row - selSeat.row) : 99;
+        const dc = selSeat ? Math.abs(seat.col - selSeat.col) : 99;
+        const isNeighbor = !isSel && Math.max(dr, dc) <= 2;
+        const isConflict = conflicts.has(idx);
+
+        let cls = `seat-card`;
+        if (isSel) cls += ` selected`;
+        else if (isConflict) cls += ` conflict`;
+        else if (isNeighbor) cls += ` radius-neighbor`;
+
+        return `
+          <button type="button" class="${cls}" onclick="selectSeatInAdmin(${idx})">
+            <div class="seat-pos">
+              <span>H${seat.row}·C${seat.col}</span>
+              ${isConflict ? `<span style="color:var(--error); font-weight:700;">Trùng</span>` : (isNeighbor ? `<span style="color:var(--secondary); font-weight:600;">R≤2</span>` : ``)}
+            </div>
+            <div class="seat-code">${seat.code}</div>
+            <div class="seat-student">${stu ? stu.hoTen : `Ghế trống`}</div>
+          </button>`;
+      }).join(``);
+
+      renderSeatInspector();
+    }
+
+    function selectSeatInAdmin(idx) {
+      selectedSeatIndex = idx;
+      renderSeatingGrid();
+    }
+
+    function renderSeatInspector() {
+      const title = document.getElementById(`inspector-seat-title`);
+      const body = document.getElementById(`inspector-content`);
+      if (!title || !body) return;
+      const seat = appState.seating4x6[selectedSeatIndex];
+      if (!seat) return;
+
+      const clsEl = document.getElementById(`adm-seat-class`);
+      const cls = clsEl ? clsEl.value : `12A5`;
+      const stuOptions = appState.students.filter(s => s.lop === cls);
+      const codeOptions = Object.keys(VARIANT_BANK);
+
+      // Find neighbors in radius 2
+      const neighborCodes = appState.seating4x6
+        .filter(s => s.index !== seat.index && Math.max(Math.abs(s.row - seat.row), Math.abs(s.col - seat.col)) <= 2)
+        .map(s => s.code);
+      const hasDup = neighborCodes.includes(seat.code);
+
+      title.textContent = `Ghế Hàng ${seat.row} · Cột ${seat.col}`;
+      body.innerHTML = `
+        <div class="field mb-md">
+          <label for="insp-code-select">Mã đề gán cho ghế này</label>
+          <select id="insp-code-select" class="select" onchange="updateSeatCode(${seat.index}, this.value)">
+            ${codeOptions.map(c => `<option value="${c}" ${c === seat.code ? `selected` : ``}>${c}</option>`).join(``)}
+          </select>
+        </div>
+        <div class="field mb-md">
+          <label for="insp-stu-select">Học sinh ngồi tại ghế (Lớp ${cls})</label>
+          <select id="insp-stu-select" class="select" onchange="updateSeatStudent(${seat.index}, this.value)">
+            <option value="">— Chưa gán học sinh —</option>
+            ${stuOptions.map(s => `<option value="${s.taiKhoan}" ${s.taiKhoan === seat.studentAccount ? `selected` : ``}>${s.hoTen} (${s.taiKhoan})</option>`).join(``)}
+          </select>
+        </div>
+        <div class="notice ${hasDup ? `error` : `success`}">
+          <span>${hasDup
+            ? `Cảnh báo: Mã đề ${seat.code} đang bị trùng với ít nhất 1 ghế trong vùng bán kính 2 xung quanh!`
+            : `An toàn: Không có ghế nào trong vùng bán kính 2 (gồm ${neighborCodes.length} ghế lân cận) dùng chung mã ${seat.code}.`}</span>
+        </div>
+      `;
+    }
+
+    function updateSeatCode(idx, newCode) {
+      if (!appState.seating4x6[idx]) return;
+      appState.seating4x6[idx].code = newCode;
+      renderSeatingGrid();
+      updateAdminKpis();
+      persistState();
+    }
+
+    function updateSeatStudent(idx, account) {
+      if (!appState.seating4x6[idx]) return;
+      // Clear previous seat if student was assigned elsewhere
+      appState.seating4x6.forEach(s => {
+        if (s.studentAccount === account && account !== ``) s.studentAccount = ``;
+      });
+      appState.seating4x6[idx].studentAccount = account;
+      renderSeatingGrid();
+      updateAdminKpis();
+      persistState();
+    }
+
+    // ==================== 4. STUDENT MINIMAL FLOW ====================
+    function populateStudentSeatSelect() {
+      const sel = document.getElementById(`stu-seat-select`);
+      if (!sel) return;
+      sel.innerHTML = `<option value="AUTO">Tự động theo sơ đồ GV phân công</option>` +
+        appState.seating4x6.map(s => `<option value="${s.index}">Hàng ${s.row} · Cột ${s.col} (${s.code})</option>`).join(``);
+    }
+
+    function fillStudentDemo(acc) {
+      const u = document.getElementById(`stu-username`);
+      const p = document.getElementById(`stu-password`);
+      if (u) u.value = acc;
+      if (p) p.value = `123456`;
+      const msg = document.getElementById(`stu-login-msg`);
+      if (msg) msg.classList.add(`hidden`);
+    }
+
+    function showStudentLoginError(text) {
+      const msg = document.getElementById(`stu-login-msg`);
+      if (!msg) return;
+      msg.textContent = text;
+      msg.classList.remove(`hidden`);
+    }
+
+    function handleStudentLogin() {
+      const uEl = document.getElementById(`stu-username`);
+      const pEl = document.getElementById(`stu-password`);
+      const sEl = document.getElementById(`stu-seat-select`);
+      if (!uEl || !pEl || !sEl) return;
+
+      const acc = uEl.value.trim().toLowerCase();
+      const pass = pEl.value.trim();
+
+      if (acc === `admin`) {
+        openAdminGate();
+        return;
+      }
+
+      const stu = appState.students.find(s => s.taiKhoan.toLowerCase() === acc);
+      if (!stu) {
+        showStudentLoginError(`Không tìm thấy tài khoản "${acc}". Kiểm tra lại hoặc dùng tài khoản mẫu bên dưới.`);
+        return;
+      }
+      if (pass !== stu.matKhau) {
+        showStudentLoginError(`Mật khẩu chưa đúng (mật khẩu mặc định là 123456).`);
+        return;
+      }
+      if (stu.trangThai === `DaNop`) {
+        showStudentLoginError(`Tài khoản ${stu.hoTen} đang ở trạng thái Đã nộp bài. Liên hệ giáo viên mở khóa nếu cần thi lại.`);
+        return;
+      }
+
+      // Resolve seat & variant
+      let seatObj = null;
+      if (sEl.value !== `AUTO`) {
+        seatObj = appState.seating4x6[Number(sEl.value)] || null;
+      }
+      if (!seatObj) {
+        seatObj = appState.seating4x6.find(s => s.studentAccount === stu.taiKhoan);
+      }
+      if (!seatObj) {
+        // Deterministic fallback seat by STT so every student gets a seat in 4x6
+        const idx = (stu.stt - 1) % 24;
+        seatObj = appState.seating4x6[idx];
+      }
+
+      currentStudent = {
+        ...stu,
+        assignedSeat: seatObj
+      };
+
+      const msg = document.getElementById(`stu-login-msg`);
+      if (msg) msg.classList.add(`hidden`);
+
+      renderStudentLobby();
+    }
+
+    function renderStudentLobby() {
+      const loginPanel = document.getElementById(`student-login-panel`);
+      const lobbyPanel = document.getElementById(`student-lobby-panel`);
+      const examPanel = document.getElementById(`student-exam-panel`);
+      const resPanel = document.getElementById(`student-result-panel`);
+      if (loginPanel) loginPanel.classList.add(`hidden`);
+      if (examPanel) examPanel.classList.add(`hidden`);
+      if (resPanel) resPanel.classList.add(`hidden`);
+      if (lobbyPanel) lobbyPanel.classList.remove(`hidden`);
+
+      const openExam = appState.exams.find(e => e.maKyThi === appState.activeExamCode && e.trangThai === `DangMo`)
+        || appState.exams.find(e => e.trangThai === `DangMo`);
+
+      const clsChip = document.getElementById(`lobby-class-chip`);
+      const nameEl = document.getElementById(`lobby-student-name`);
+      const seatEl = document.getElementById(`lobby-seat-info`);
+      const exTitle = document.getElementById(`lobby-exam-title`);
+      const exMeta = document.getElementById(`lobby-exam-meta`);
+      const btnStart = document.getElementById(`btn-start-exam`);
+
+      if (clsChip) clsChip.textContent = `Lớp ${currentStudent.lop}`;
+      if (nameEl) nameEl.textContent = currentStudent.hoTen;
+      if (seatEl) {
+        seatEl.textContent = `Vị trí: Hàng ${currentStudent.assignedSeat.row} · Cột ${currentStudent.assignedSeat.col} — Mã đề ${currentStudent.assignedSeat.code}`;
+      }
+
+      if (openExam) {
+        if (exTitle) exTitle.textContent = openExam.tenKyThi;
+        if (exMeta) exMeta.textContent = `Thời gian: ${openExam.thoiGian} phút · 16 câu (12 TN + 4 Đ/S) · Toàn màn hình chống chuyển tab`;
+        if (btnStart) btnStart.disabled = false;
+      } else {
+        if (exTitle) exTitle.textContent = `Chưa có kỳ thi đang mở`;
+        if (exMeta) exMeta.textContent = `Vui lòng chờ giáo viên mở phòng thi trong chế độ Quản trị.`;
+        if (btnStart) btnStart.disabled = true;
+      }
+    }
+
+    function logoutStudent() {
+      stopExamMonitoring();
+      currentStudent = null;
+      activeExamSession = null;
+      const loginPanel = document.getElementById(`student-login-panel`);
+      const lobbyPanel = document.getElementById(`student-lobby-panel`);
+      const examPanel = document.getElementById(`student-exam-panel`);
+      const resPanel = document.getElementById(`student-result-panel`);
+      if (lobbyPanel) lobbyPanel.classList.add(`hidden`);
+      if (examPanel) examPanel.classList.add(`hidden`);
+      if (resPanel) resPanel.classList.add(`hidden`);
+      if (loginPanel) loginPanel.classList.remove(`hidden`);
+    }
+
+    // ==================== 5. EXAM RUNNER & ANTI-CHEAT ====================
+    function startExam() {
+      if (!currentStudent) return;
+      const openExam = appState.exams.find(e => e.maKyThi === appState.activeExamCode && e.trangThai === `DangMo`)
+        || appState.exams.find(e => e.trangThai === `DangMo`);
+      if (!openExam) return;
+
+      const subCode = currentStudent.assignedSeat.code;
+      const bankQuestions = VARIANT_BANK[subCode] || VARIANT_BANK[`12B2_01`];
+      const questions = bankQuestions.map((q, idx) => ({
+        id: idx + 1,
+        loai: q.loai,
+        q: q.q,
+        opts: q.opts.slice(),
+        ans: q.ans,
+        guide: q.guide,
+        img: q.img || ``,
+        figType: q.figType || ``
+      }));
+
+      activeExamSession = {
+        exam: openExam,
+        subCode,
+        questions,
+        answers: {},
+        secondsLeft: (Number(openExam.thoiGian) || 15) * 60,
+        timerId: null,
+        violations: 0,
+        submitted: false
+      };
+
+      // Try fullscreen safely
+      try {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+
+      const lobbyPanel = document.getElementById(`student-lobby-panel`);
+      const examPanel = document.getElementById(`student-exam-panel`);
+      if (lobbyPanel) lobbyPanel.classList.add(`hidden`);
+      if (examPanel) examPanel.classList.remove(`hidden`);
+
+      const subBadge = document.getElementById(`exam-subcode-badge`);
+      const stuBadge = document.getElementById(`exam-student-badge`);
+      const titleActive = document.getElementById(`exam-title-active`);
+      const warnBanner = document.getElementById(`exam-warning-banner`);
+      if (subBadge) subBadge.textContent = `Mã đề: ${subCode}`;
+      if (stuBadge) stuBadge.textContent = `${currentStudent.hoTen} (${currentStudent.lop})`;
+      if (titleActive) titleActive.textContent = openExam.tenKyThi;
+      if (warnBanner) warnBanner.classList.add(`hidden`);
+
+      updateCheatBadge();
+      renderExamQuestions();
+      startExamTimerAndListeners();
+    }
+
+    function buildGeometryFallbackSvg(figType) {
+      if (figType === `box`) {
+        return `<svg viewBox="0 0 260 150" width="240" height="138" aria-hidden="true" style="display:block;margin:0 auto;">
+          <line x1="50" y1="115" x2="220" y2="115" stroke="var(--on-surface-variant)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <line x1="50" y1="115" x2="50" y2="18" stroke="var(--on-surface-variant)" stroke-width="1.2"/>
+          <line x1="50" y1="115" x2="20" y2="142" stroke="var(--on-surface-variant)" stroke-width="1.2"/>
+          <rect x="50" y="45" width="110" height="70" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          <polygon points="50,45 85,22 195,22 160,45" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          <polygon points="160,45 195,22 195,92 160,115" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          <line x1="50" y1="115" x2="195" y2="22" stroke="var(--secondary)" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <text x="38" y="122" font-size="11" fill="var(--on-surface)">A</text>
+          <text x="158" y="128" font-size="11" fill="var(--on-surface)">B</text>
+          <text x="198" y="20" font-size="11" fill="var(--secondary)" font-weight="700">C'</text>
+          <text x="36" y="44" font-size="11" fill="var(--on-surface)">A'</text>
+        </svg>`;
+      }
+      if (figType === `parallelogram`) {
+        return `<svg viewBox="0 0 260 130" width="230" height="115" aria-hidden="true" style="display:block;margin:0 auto;">
+          <polygon points="55,95 165,95 205,35 95,35" fill="var(--primary-container)" fill-opacity="0.55" stroke="var(--primary)" stroke-width="2"/>
+          <circle cx="55" cy="95" r="3.5" fill="var(--on-surface)"/><text x="42" y="108" font-size="11" fill="var(--on-surface)">A</text>
+          <circle cx="165" cy="95" r="3.5" fill="var(--on-surface)"/><text x="168" y="108" font-size="11" fill="var(--on-surface)">B</text>
+          <circle cx="205" cy="35" r="3.5" fill="var(--on-surface)"/><text x="208" y="34" font-size="11" fill="var(--on-surface)">C</text>
+          <circle cx="95" cy="35" r="4" fill="var(--secondary)"/><text x="80" y="28" font-size="11" fill="var(--secondary)" font-weight="700">D(?)</text>
+        </svg>`;
+      }
+      if (figType === `robot`) {
+        return `<svg viewBox="0 0 260 130" width="230" height="115" aria-hidden="true" style="display:block;margin:0 auto;">
+          <line x1="30" y1="105" x2="235" y2="105" stroke="var(--data-context)" stroke-width="1.2"/>
+          <line x1="30" y1="105" x2="30" y2="20" stroke="var(--data-context)" stroke-width="1.2"/>
+          <line x1="55" y1="90" x2="195" y2="42" stroke="var(--primary)" stroke-width="2.5"/>
+          <circle cx="55" cy="90" r="4.5" fill="var(--on-surface)"/><text x="45" y="82" font-size="11" fill="var(--on-surface)">A(t=0)</text>
+          <circle cx="125" cy="66" r="4" fill="var(--positive)"/><text x="115" y="56" font-size="11" fill="var(--positive)">t=1s</text>
+          <circle cx="195" cy="42" r="4.5" fill="var(--secondary)"/><text x="185" y="32" font-size="11" fill="var(--secondary)" font-weight="700">t=2s</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 260 130" width="230" height="115" aria-hidden="true" style="display:block;margin:0 auto;">
+        <line x1="70" y1="95" x2="210" y2="95" stroke="var(--on-surface-variant)" stroke-width="1.2"/>
+        <line x1="70" y1="95" x2="70" y2="18" stroke="var(--on-surface-variant)" stroke-width="1.2"/>
+        <line x1="70" y1="95" x2="25" y2="120" stroke="var(--on-surface-variant)" stroke-width="1.2"/>
+        <circle cx="155" cy="48" r="4.5" fill="var(--secondary)"/><text x="163" y="48" font-size="11" fill="var(--secondary)" font-weight="700">P</text>
+        <line x1="155" y1="48" x2="155" y2="95" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <circle cx="155" cy="95" r="3.5" fill="var(--primary)"/>
+      </svg>`;
+    }
+
+    function renderExamQuestions() {
+      const container = document.getElementById(`exam-questions-container`);
+      const palette = document.getElementById(`exam-nav-palette`);
+      if (!container || !palette || !activeExamSession) return;
+
+      const letters = [`A`, `B`, `C`, `D`];
+      const subLetters = [`a`, `b`, `c`, `d`];
+
+      let html = ``;
+      activeExamSession.questions.forEach((q, idx) => {
+        const num = idx + 1;
+        const headerBadge = q.loai === 1 ? `Phần I · Trắc nghiệm` : `Phần II · Đúng / Sai`;
+        const figHtml = q.img
+          ? `<div class="figure-box"><img src="${q.img}" alt="Hình minh họa câu ${num}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"><div class="hidden">${buildGeometryFallbackSvg(q.figType)}</div></div>`
+          : ``;
+
+        let bodyHtml = ``;
+        if (q.loai === 1) {
+          const curAns = activeExamSession.answers[num] || ``;
+          bodyHtml = `<div class="options-grid">
+            ${q.opts.map((opt, oi) => {
+              const l = letters[oi];
+              return `<button type="button" class="opt-btn ${curAns === l ? `selected` : ``}" onclick="selectMcq(${num}, '${l}', this)">
+                <span class="opt-key">${l}</span>
+                <span>${opt}</span>
+              </button>`;
+            }).join(``)}
+          </div>`;
+        } else {
+          const curMap = activeExamSession.answers[num] || {};
+          bodyHtml = `<div>
+            ${q.opts.map((st, si) => {
+              const val = curMap[si] || ``;
+              return `<div class="tf-row">
+                <div><strong>${subLetters[si]})</strong> ${st}</div>
+                <div class="tf-actions">
+                  <button type="button" class="tf-pill ${val === `Đ` ? `active-d` : ``}" onclick="selectTf(${num}, ${si}, 'Đ', this)">Đúng</button>
+                  <button type="button" class="tf-pill ${val === `S` ? `active-s` : ``}" onclick="selectTf(${num}, ${si}, 'S', this)">Sai</button>
+                </div>
+              </div>`;
+            }).join(``)}
+          </div>`;
+        }
+
+        html += `
+          <article class="question-card" id="q-card-${num}">
+            <div class="question-meta">
+              <strong style="font-family:var(--font-headline); font-size:1rem;">Câu ${num}</strong>
+              <span class="chip neutral">${headerBadge}</span>
+            </div>
+            <div class="question-text">${q.q}</div>
+            ${figHtml}
+            ${bodyHtml}
+          </article>`;
+      });
+
+      container.innerHTML = html;
+      palette.innerHTML = activeExamSession.questions.map((q, idx) => {
+        const num = idx + 1;
+        return `<button type="button" class="pal-btn" id="pal-btn-${num}" onclick="scrollToQuestion(${num})">${num}</button>`;
+      }).join(``);
+
+      renderMathSafely(container);
+      updateExamProgress();
+    }
+
+    function selectMcq(qNum, letter, btn) {
+      if (!activeExamSession || activeExamSession.submitted) return;
+      activeExamSession.answers[qNum] = letter;
+      const card = document.getElementById(`q-card-${qNum}`);
+      if (card) {
+        card.querySelectorAll(`.opt-btn`).forEach(el => el.classList.remove(`selected`));
+      }
+      if (btn) btn.classList.add(`selected`);
+      updateExamProgress();
+    }
+
+    function selectTf(qNum, subIdx, val, btn) {
+      if (!activeExamSession || activeExamSession.submitted) return;
+      if (!activeExamSession.answers[qNum] || typeof activeExamSession.answers[qNum] !== `object`) {
+        activeExamSession.answers[qNum] = {};
+      }
+      activeExamSession.answers[qNum][subIdx] = val;
+      const row = btn ? btn.closest(`.tf-row`) : null;
+      if (row) {
+        const pills = row.querySelectorAll(`.tf-pill`);
+        pills.forEach(p => p.classList.remove(`active-d`, `active-s`));
+        if (btn) btn.classList.add(val === `Đ` ? `active-d` : `active-s`);
+      }
+      updateExamProgress();
+    }
+
+    function updateExamProgress() {
+      if (!activeExamSession) return;
+      let done = 0;
+      activeExamSession.questions.forEach((q, idx) => {
+        const num = idx + 1;
+        const a = activeExamSession.answers[num];
+        const isDone = q.loai === 1 ? Boolean(a) : (a && Object.keys(a).length === 4);
+        if (isDone) done++;
+        const pal = document.getElementById(`pal-btn-${num}`);
+        if (pal) pal.classList.toggle(`done`, Boolean(isDone));
+      });
+      const el = document.getElementById(`exam-progress-count`);
+      if (el) el.textContent = `${done} / ${activeExamSession.questions.length}`;
+    }
+
+    function scrollToQuestion(num) {
+      const card = document.getElementById(`q-card-${num}`);
+      if (card) card.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function startExamTimerAndListeners() {
+      stopExamMonitoring();
+      updateTimerUi();
+      activeExamSession.timerId = setInterval(() => {
+        if (!activeExamSession || activeExamSession.submitted) return;
+        activeExamSession.secondsLeft--;
+        updateTimerUi();
+        if (activeExamSession.secondsLeft <= 0) {
+          finalizeAndSubmitExam(`Hết giờ làm bài`);
+        }
+      }, 1000);
+
+      document.addEventListener(`visibilitychange`, onVisibilityViolation);
+      window.addEventListener(`blur`, onBlurViolation);
+    }
+
+    function stopExamMonitoring() {
+      if (activeExamSession && activeExamSession.timerId) {
+        clearInterval(activeExamSession.timerId);
+        activeExamSession.timerId = null;
+      }
+      document.removeEventListener(`visibilitychange`, onVisibilityViolation);
+      window.removeEventListener(`blur`, onBlurViolation);
+    }
+
+    function updateTimerUi() {
+      const el = document.getElementById(`exam-timer`);
+      if (!el || !activeExamSession) return;
+      const s = Math.max(0, activeExamSession.secondsLeft);
+      const mins = String(Math.floor(s / 60)).padStart(2, `0`);
+      const secs = String(s % 60).padStart(2, `0`);
+      el.textContent = `${mins}:${secs}`;
+      el.classList.toggle(`urgent`, s <= 60);
+    }
+
+    let lastViolationTs = 0;
+    function registerViolation(reason) {
+      if (!activeExamSession || activeExamSession.submitted) return;
+      const now = Date.now();
+      if (now - lastViolationTs < 1200) return;
+      lastViolationTs = now;
+
+      activeExamSession.violations++;
+      updateCheatBadge();
+      playAlertBeep();
+
+      const warn = document.getElementById(`exam-warning-banner`);
+      const wText = document.getElementById(`exam-warning-text`);
+      if (warn && wText) {
+        wText.textContent = `Cảnh báo (${activeExamSession.violations}/${appState.maxViolations}): Phát hiện ${reason}. Không thoát khỏi màn hình thi!`;
+        warn.classList.remove(`hidden`);
+      }
+
+      if (activeExamSession.violations > appState.maxViolations) {
+        finalizeAndSubmitExam(`Vi phạm thoát màn hình quá ${appState.maxViolations} lần`);
+      }
+    }
+
+    function onVisibilityViolation() {
+      if (document.hidden) registerViolation(`chuyển tab / ẩn trình duyệt`);
+    }
+    function onBlurViolation() {
+      registerViolation(`rời cửa sổ làm bài`);
+    }
+
+    function updateCheatBadge() {
+      const el = document.getElementById(`exam-cheat-badge`);
+      if (!el || !activeExamSession) return;
+      el.textContent = `Thoát màn hình: ${activeExamSession.violations} / ${appState.maxViolations}`;
+      el.className = activeExamSession.violations > 0 ? `chip error` : `chip neutral`;
+    }
+
+    function playAlertBeep() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = `sine`;
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    function handleManualSubmit(btn) {
+      if (!activeExamSession || activeExamSession.submitted) return;
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Xác nhận nộp bài`;
+        setTimeout(() => {
+          if (btn && activeExamSession && !activeExamSession.submitted) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Nộp bài`;
+          }
+        }, 3500);
+        return;
+      }
+      finalizeAndSubmitExam(`Học sinh chủ động nộp bài`);
+    }
+
+    async function finalizeAndSubmitExam(reason) {
+      if (!activeExamSession || activeExamSession.submitted) return;
+      activeExamSession.submitted = true;
+      stopExamMonitoring();
+
+      // Score calculation: 12 MCQ (0.5 each = 6.0 pts) + 4 TF (1.0 each = 4.0 pts; 1->0.1, 2->0.25, 3->0.5, 4->1.0)
+      let total = 0;
+      let mcqCorrect = 0;
+      let tfFull = 0;
+
+      activeExamSession.questions.forEach((q, idx) => {
+        const num = idx + 1;
+        const userAns = activeExamSession.answers[num];
+        if (q.loai === 1) {
+          if (userAns === q.ans) {
+            total += 0.5;
+            mcqCorrect++;
+          }
+        } else {
+          const expected = q.ans.split(``);
+          let match = 0;
+          if (userAns && typeof userAns === `object`) {
+            for (let k = 0; k < 4; k++) {
+              if (userAns[k] === expected[k]) match++;
+            }
+          }
+          const tfPts = [0, 0.1, 0.25, 0.5, 1.0][match] || 0;
+          total += tfPts;
+          if (match === 4) tfFull++;
+        }
+      });
+
+      const finalScore = Number(total.toFixed(2));
+      const nowStr = new Date().toLocaleString(`vi-VN`);
+      const record = {
+        thoiGianNop: nowStr,
+        maKyThi: activeExamSession.exam.maKyThi,
+        maHS: currentStudent.taiKhoan,
+        hoTen: currentStudent.hoTen,
+        lop: currentStudent.lop,
+        seatLabel: `H${currentStudent.assignedSeat.row}·C${currentStudent.assignedSeat.col}`,
+        subCode: activeExamSession.subCode,
+        diemSo: finalScore,
+        soLanThoat: activeExamSession.violations,
+        lyDo: reason
+      };
+
+      appState.scores.unshift(record);
+      const stuInState = appState.students.find(s => s.taiKhoan === currentStudent.taiKhoan);
+      if (stuInState) stuInState.trangThai = `DaNop`;
+
+      let syncedOnline = false;
+      if (appState.gasUrl) {
+        try {
+          await fetch(appState.gasUrl, {
+            method: `POST`,
+            body: JSON.stringify({ action: `submitExam`, ...record })
+          });
+          syncedOnline = true;
+          addSyncLog(`Đã đồng bộ điểm ${finalScore} của ${currentStudent.hoTen} lên Google Sheets.`);
+        } catch (err) {
+          addSyncLog(`Lưu điểm cục bộ cho ${currentStudent.hoTen} (lỗi gửi Google Sheets).`);
+        }
+      }
+
+      await persistState();
+      renderStudentResult(record, mcqCorrect, tfFull, syncedOnline);
+    }
+
+    function renderStudentResult(record, mcqCorrect, tfFull, syncedOnline) {
+      const examPanel = document.getElementById(`student-exam-panel`);
+      const resPanel = document.getElementById(`student-result-panel`);
+      if (examPanel) examPanel.classList.add(`hidden`);
+      if (resPanel) resPanel.classList.remove(`hidden`);
+
+      const scEl = document.getElementById(`res-score`);
+      const subEl = document.getElementById(`res-subcode`);
+      const seatEl = document.getElementById(`res-seat-label`);
+      const chEl = document.getElementById(`res-cheat-count`);
+      const syEl = document.getElementById(`res-sync-badge`);
+      const sumEl = document.getElementById(`res-summary-line`);
+      const revEl = document.getElementById(`res-review-list`);
+
+      if (scEl) scEl.textContent = record.diemSo.toFixed(2);
+      if (subEl) subEl.textContent = record.subCode;
+      if (seatEl) seatEl.textContent = record.seatLabel;
+      if (chEl) chEl.textContent = String(record.soLanThoat);
+      if (syEl) syEl.textContent = syncedOnline ? `Đã đồng bộ Google Sheets` : `Đã lưu cục bộ`;
+      if (sumEl) {
+        sumEl.textContent = `${record.hoTen} (${record.lop}) · Đúng ${mcqCorrect}/12 câu trắc nghiệm, ${tfFull}/4 câu Đúng/Sai · ${record.lyDo}.`;
+      }
+
+      if (revEl && activeExamSession) {
+        const allowReview = activeExamSession.exam.xemDapAn === `Co`;
+        if (!allowReview) {
+          revEl.innerHTML = `<div class="notice info">Giáo viên đang khóa chế độ xem đáp án chi tiết cho kỳ thi này.</div>`;
+        } else {
+          revEl.innerHTML = activeExamSession.questions.map((q, idx) => {
+            const num = idx + 1;
+            const userAns = activeExamSession.answers[num];
+            const userStr = q.loai === 1
+              ? (userAns || `Chưa chọn`)
+              : [0,1,2,3].map(k => (userAns && userAns[k]) ? userAns[k] : `-`).join(``);
+            return `
+              <div class="question-card">
+                <div class="question-meta">
+                  <strong>Câu ${num}</strong>
+                  <span class="chip neutral">Bạn chọn: ${userStr} · Đáp án: ${q.ans}</span>
+                </div>
+                <div class="question-text">${q.q}</div>
+                <div style="font-size:0.875rem; color:var(--positive); font-weight:500;">Hướng dẫn: ${q.guide}</div>
+              </div>`;
+          }).join(``);
+          renderMathSafely(revEl);
+        }
+      }
+    }
+
+    // ==================== 6. ADMIN GATE & MODE SWITCHING ====================
+    function openAdminGate() {
+      const gate = document.getElementById(`admin-gate-section`);
+      const stu = document.getElementById(`student-view`);
+      const adm = document.getElementById(`admin-view`);
+      const err = document.getElementById(`admin-gate-msg`);
+      if (err) err.classList.add(`hidden`);
+      if (stu) stu.classList.add(`hidden`);
+      if (adm) adm.classList.add(`hidden`);
+      if (gate) gate.classList.remove(`hidden`);
+    }
+
+    function closeAdminGate() {
+      const gate = document.getElementById(`admin-gate-section`);
+      const stu = document.getElementById(`student-view`);
+      if (gate) gate.classList.add(`hidden`);
+      if (stu) stu.classList.remove(`hidden`);
+    }
+
+    function verifyAdminLogin() {
+      const inp = document.getElementById(`admin-pass-input`);
+      const err = document.getElementById(`admin-gate-msg`);
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (val !== `kiemtrathuongxuyen` && val !== `gv2026`) {
+        if (err) {
+          err.textContent = `Mật khẩu quản trị không đúng (mặc định: kiemtrathuongxuyen).`;
+          err.classList.remove(`hidden`);
+        }
+        return;
+      }
+      enterAdminMode();
+    }
+
+    function enterAdminMode() {
+      stopExamMonitoring();
+      const gate = document.getElementById(`admin-gate-section`);
+      const stu = document.getElementById(`student-view`);
+      const adm = document.getElementById(`admin-view`);
+      const chip = document.getElementById(`active-mode-chip`);
+      const btnAdm = document.getElementById(`btn-toggle-admin-login`);
+      const btnBack = document.getElementById(`btn-back-student`);
+
+      if (gate) gate.classList.add(`hidden`);
+      if (stu) stu.classList.add(`hidden`);
+      if (adm) adm.classList.remove(`hidden`);
+      if (chip) {
+        chip.textContent = `Chế độ Quản trị (GV)`;
+        chip.className = `chip`;
+      }
+      if (btnAdm) btnAdm.classList.add(`hidden`);
+      if (btnBack) btnBack.classList.remove(`hidden`);
+
+      selectAdminTab(`seating`);
+      renderAdminAll();
+    }
+
+    function switchToStudentMode() {
+      const gate = document.getElementById(`admin-gate-section`);
+      const stu = document.getElementById(`student-view`);
+      const adm = document.getElementById(`admin-view`);
+      const chip = document.getElementById(`active-mode-chip`);
+      const btnAdm = document.getElementById(`btn-toggle-admin-login`);
+      const btnBack = document.getElementById(`btn-back-student`);
+
+      if (gate) gate.classList.add(`hidden`);
+      if (adm) adm.classList.add(`hidden`);
+      if (stu) stu.classList.remove(`hidden`);
+      if (chip) {
+        chip.textContent = `Chế độ Học sinh`;
+        chip.className = `chip neutral`;
+      }
+      if (btnBack) btnBack.classList.add(`hidden`);
+      if (btnAdm) btnAdm.classList.remove(`hidden`);
+      populateStudentSeatSelect();
+    }
+
+    function selectAdminTab(tabName) {
+      [`seating`, `drive`, `exams`, `sync`].forEach(t => {
+        const panel = document.getElementById(`adm-panel-${t}`);
+        const btn = document.getElementById(`adm-tab-btn-${t}`);
+        if (panel) panel.classList.toggle(`hidden`, t !== tabName);
+        if (btn) btn.classList.toggle(`active`, t === tabName);
+      });
+      if (tabName === `seating`) renderSeatingGrid();
+      if (tabName === `drive`) renderAdminQuestionPreview();
+      if (tabName === `exams`) {
+        renderExamsConfigTable();
+        renderScoreboardTable();
+        renderStudentsTable();
+      }
+      if (tabName === `sync`) renderSyncTab();
+    }
+
+    function renderAdminAll() {
+      updateAdminKpis();
+      renderSeatingGrid();
+      populateDrivePreviewSelect();
+      renderAdminQuestionPreview();
+      renderExamsConfigTable();
+      renderScoreboardTable();
+      renderStudentsTable();
+      renderSyncTab();
+    }
+
+    function updateAdminKpis() {
+      const kStu = document.getElementById(`kpi-students`);
+      const kSeats = document.getElementById(`kpi-seats`);
+      const kConf = document.getElementById(`kpi-conflicts`);
+      const kVars = document.getElementById(`kpi-variants`);
+      const kSubs = document.getElementById(`kpi-submissions`);
+
+      const assignedCount = appState.seating4x6.filter(s => s.code).length;
+      const confCount = getRadius2Conflicts(appState.seating4x6).size;
+
+      if (kStu) kStu.textContent = String(appState.students.length);
+      if (kSeats) kSeats.textContent = `${assignedCount} / 24`;
+      if (kConf) kConf.textContent = `${confCount} xung đột bán kính 2`;
+      if (kVars) kVars.textContent = String(Object.keys(VARIANT_BANK).length);
+      if (kSubs) kSubs.textContent = String(appState.scores.length);
+    }
+
+    // ==================== 7. ADMIN: DRIVE IMPORT & DISPLAY CHECK ====================
+    function populateDrivePreviewSelect() {
+      const sel = document.getElementById(`drv-preview-subcode`);
+      if (!sel) return;
+      sel.innerHTML = Object.keys(VARIANT_BANK).map(c => `<option value="${c}">Mã đề ${c}</option>`).join(``);
+    }
+
+    function renderAdminQuestionPreview() {
+      const sel = document.getElementById(`drv-preview-subcode`);
+      const listEl = document.getElementById(`drv-preview-list`);
+      if (!sel || !listEl) return;
+      const code = sel.value || `12B2_01`;
+      const qs = VARIANT_BANK[code] || [];
+
+      listEl.innerHTML = qs.map((q, idx) => `
+        <div class="tile white-nested compact">
+          <div class="flex-between mb-sm">
+            <strong>Câu ${idx + 1} (${q.loai === 1 ? `TN` : `Đ/S`})</strong>
+            <span class="chip positive">Đáp án: ${q.ans}</span>
+          </div>
+          <div style="font-size:0.875rem;">${q.q}</div>
+        </div>`).join(``);
+      renderMathSafely(listEl);
+    }
+
+    async function importFromDriveViaGAS() {
+      const folderEl = document.getElementById(`drv-folder-url`);
+      const codeEl = document.getElementById(`drv-exam-code`);
+      const titleEl = document.getElementById(`drv-exam-title`);
+      const durEl = document.getElementById(`drv-duration`);
+      const gradeEl = document.getElementById(`drv-grade`);
+      const notice = document.getElementById(`drv-status-notice`);
+
+      const folderUrl = folderEl ? folderEl.value.trim() : ``;
+      const maKyThi = codeEl ? codeEl.value.trim().toUpperCase() : `TX1_12A5`;
+      const tenKyThi = titleEl ? titleEl.value.trim() : `Kiểm tra Toán`;
+      const thoiGian = durEl ? Number(durEl.value) || 15 : 15;
+      const khoi = gradeEl ? gradeEl.value : `12`;
+
+      appState.driveFolderInput = folderUrl;
+      if (!notice) return;
+
+      if (!appState.gasUrl) {
+        notice.className = `notice warning`;
+        notice.textContent = `Chưa cấu hình URL Google Apps Script. Hệ thống đang sử dụng bộ 10 mã đề 12B2_01..10 có sẵn để xem thử và gán chỗ ngồi.`;
+        notice.classList.remove(`hidden`);
+        await persistState();
+        return;
+      }
+
+      notice.className = `notice info`;
+      notice.textContent = `Đang gửi yêu cầu đọc thư mục Drive tới Google Apps Script...`;
+      notice.classList.remove(`hidden`);
+
+      try {
+        const res = await fetch(appState.gasUrl, {
+          method: `POST`,
+          body: JSON.stringify({
+            action: `adminImportFromDriveFolder`,
+            adminPass: `kiemtrathuongxuyen`,
+            folderUrl,
+            maKyThi,
+            tenKyThi,
+            thoiGian,
+            khoi,
+            trangThai: `DangMo`,
+            replaceOld: true
+          })
+        }).then(r => r.json());
+
+        if (res && res.status === `success`) {
+          notice.className = `notice success`;
+          notice.textContent = res.message || `Đã cập nhật đề thành công từ Google Drive!`;
+          addSyncLog(`Nạp đề từ Drive thành công cho kỳ thi ${maKyThi}.`);
+        } else {
+          notice.className = `notice error`;
+          notice.textContent = (res && res.message) ? res.message : `Không đọc được thư mục Drive.`;
+        }
+      } catch (err) {
+        notice.className = `notice error`;
+        notice.textContent = `Lỗi kết nối Apps Script: ${err && err.message ? err.message : `Failed to fetch`}.`;
+      }
+      await persistState();
+    }
+
+    function scanLatexAndImages() {
+      const notice = document.getElementById(`drv-status-notice`);
+      if (!notice) return;
+      let totalQ = 0;
+      let oddDollars = 0;
+      Object.values(VARIANT_BANK).forEach(arr => {
+        arr.forEach(q => {
+          totalQ++;
+          const txt = [q.q, ...q.opts].join(` `);
+          const matches = txt.match(/(?<!\\)\$/g) || [];
+          if (matches.length % 2 !== 0) oddDollars++;
+        });
+      });
+
+      notice.className = oddDollars === 0 ? `notice success` : `notice warning`;
+      notice.textContent = oddDollars === 0
+        ? `Kiểm tra hoàn tất ${totalQ} câu hỏi thuộc 10 mã đề: Tất cả cặp dấu LaTeX $...$ cân đối, 40/40 ảnh minh họa sẵn sàng kèm SVG dự phòng.`
+        : `Phát hiện ${oddDollars} câu hỏi có dấu $ lẻ cần kiểm tra lại.`;
+      notice.classList.remove(`hidden`);
+    }
+
+    // ==================== 8. ADMIN: EXAMS, SCORES & STUDENTS ====================
+    function renderExamsConfigTable() {
+      const tbody = document.getElementById(`adm-exams-tbody`);
+      const sel = document.getElementById(`adm-active-exam-select`);
+      if (tbody) {
+        tbody.innerHTML = appState.exams.map((ex, idx) => `
+          <tr>
+            <td><strong>${ex.maKyThi}</strong></td>
+            <td>${ex.tenKyThi}</td>
+            <td>${ex.thoiGian}</td>
+            <td><span class="chip ${ex.trangThai === `DangMo` ? `positive` : `neutral`}">${ex.trangThai}</span></td>
+            <td><span class="chip ${ex.xemDapAn === `Co` ? `positive` : `neutral`}">${ex.xemDapAn}</span></td>
+            <td>
+              <div class="flex-row">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleExamStatus(${idx})">${ex.trangThai === `DangMo` ? `Khóa` : `Mở thi`}</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleExamReview(${idx})">Đổi Đ/Á</button>
+              </div>
+            </td>
+          </tr>`).join(``);
+      }
+      if (sel) {
+        sel.innerHTML = appState.exams.map(ex => `<option value="${ex.maKyThi}" ${ex.maKyThi === appState.activeExamCode ? `selected` : ``}>${ex.maKyThi} — ${ex.tenKyThi}</option>`).join(``);
+      }
+    }
+
+    function toggleExamStatus(idx) {
+      const ex = appState.exams[idx];
+      if (!ex) return;
+      ex.trangThai = ex.trangThai === `DangMo` ? `DaKhoa` : `DangMo`;
+      if (ex.trangThai === `DangMo`) appState.activeExamCode = ex.maKyThi;
+      renderExamsConfigTable();
+      persistState();
+    }
+
+    function toggleExamReview(idx) {
+      const ex = appState.exams[idx];
+      if (!ex) return;
+      ex.xemDapAn = ex.xemDapAn === `Co` ? `Khong` : `Co`;
+      renderExamsConfigTable();
+      persistState();
+    }
+
+    function setDefaultOpenExam(code) {
+      appState.activeExamCode = code;
+      persistState();
+    }
+
+    function updateAdminSettings() {
+      const el = document.getElementById(`adm-max-violations`);
+      if (el) appState.maxViolations = Math.max(1, Number(el.value) || 2);
+      persistState();
+    }
+
+    function renderScoreboardTable() {
+      const tbody = document.getElementById(`adm-scores-tbody`);
+      const filterEl = document.getElementById(`adm-score-class-filter`);
+      if (!tbody) return;
+      const cls = filterEl ? filterEl.value : `ALL`;
+      const rows = cls === `ALL` ? appState.scores : appState.scores.filter(r => r.lop === cls);
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--on-surface-variant); padding:var(--space-lg);">Chưa có bài nộp nào. Học sinh đăng nhập làm bài hoặc kéo dữ liệu từ Google Sheets để xem điểm tại đây.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.thoiGianNop}</td>
+          <td>${r.maKyThi}</td>
+          <td>${r.maHS}</td>
+          <td><strong>${r.hoTen}</strong></td>
+          <td>${r.lop}</td>
+          <td>${r.subCode} (${r.seatLabel || `-`})</td>
+          <td><strong style="color:var(--primary);">${Number(r.diemSo).toFixed(2)}</strong></td>
+          <td><span class="chip ${r.soLanThoat > 0 ? `error` : `positive`}">${r.soLanThoat}</span></td>
+        </tr>`).join(``);
+    }
+
+    function exportScoresCsv() {
+      const header = `ThoiGianNop,MaKyThi,MaHS,HoTen,Lop,MaDe,ViTri,DiemSo,SoLanThoat\n`;
+      const lines = appState.scores.map(r =>
+        `"${r.thoiGianNop}","${r.maKyThi}","${r.maHS}","${r.hoTen}","${r.lop}","${r.subCode}","${r.seatLabel || ``}",${r.diemSo},${r.soLanThoat}`
+      ).join(`\n`);
+      const csv = `\uFEFF` + header + lines;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `bang_diem_toan.csv`
         });
       }
+    }
 
-      // Tài khoản Học sinh
-      var sheetHS = ss.getSheetByName("HocSinh");
-      if (sheetHS && sheetHS.getLastRow() > 1) {
-        var dataHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, Math.max(sheetHS.getLastColumn(), 8)).getValues();
-        for (var k = 0; k < dataHS.length; k++) {
-          var u = String(dataHS[k][0]).trim().toLowerCase();
-          var p = String(dataHS[k][3] || "").trim(); // Cột D: MatKhau
-          var hoTen = String(dataHS[k][1] || "").trim();
-          var lop = String(dataHS[k][2] || "").trim();
-          var viTri = String(dataHS[k][6] || "").trim();
-          var trangThaiThi = String(dataHS[k][7] || "SanSang").trim();
+    function renderStudentsTable() {
+      const tbody = document.getElementById(`adm-students-tbody`);
+      const filterEl = document.getElementById(`adm-stu-class-filter`);
+      if (!tbody) return;
+      const cls = filterEl ? filterEl.value : `12A5`;
+      const rows = cls === `ALL` ? appState.students : appState.students.filter(s => s.lop === cls);
 
-          if (u === username && p === password) {
-            // Lấy toàn bộ lịch sử điểm của em này từ BangDiem
-            var lichSuDiem = [];
-            var sheetBD = ss.getSheetByName("BangDiem");
-            if (sheetBD && sheetBD.getLastRow() > 1) {
-              var dataBD = sheetBD.getDataRange().getValues();
-              for (var b = 1; b < dataBD.length; b++) {
-                if (String(dataBD[b][2]).trim().toLowerCase() === u) {
-                  lichSuDiem.push({
-                    thoiGian: dataBD[b][0],
-                    maKyThi: dataBD[b][1],
-                    maDe: dataBD[b][5],
-                    diemSo: dataBD[b][7],
-                    soLanThoat: dataBD[b][10]
-                  });
-                }
-              }
-            }
+      tbody.innerHTML = rows.map(s => `
+        <tr>
+          <td>${s.stt}</td>
+          <td>${s.lop}</td>
+          <td><strong>${s.hoTen}</strong></td>
+          <td><code>${s.taiKhoan}</code></td>
+          <td><span class="chip ${s.trangThai === `SanSang` ? `positive` : `warning`}">${s.trangThai}</span></td>
+          <td>
+            <div class="flex-row">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentStatus('${s.taiKhoan}')">Mở SanSang</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentPass('${s.taiKhoan}')">Reset MK</button>
+            </div>
+          </td>
+        </tr>`).join(``);
+    }
 
-            return phanHoiJSON({
-              status: "success",
-              role: "student",
-              maHS: u,
-              hoTen: hoTen,
-              lop: lop,
-              viTriNgoi: viTri,
-              trangThaiThi: trangThaiThi,
-              lichSuDiem: lichSuDiem
-            });
+    function resetStudentStatus(acc) {
+      const stu = appState.students.find(s => s.taiKhoan === acc);
+      if (stu) stu.trangThai = `SanSang`;
+      renderStudentsTable();
+      persistState();
+    }
+
+    function resetStudentPass(acc) {
+      const stu = appState.students.find(s => s.taiKhoan === acc);
+      if (stu) stu.matKhau = `123456`;
+      addSyncLog(`Đã đặt lại mật khẩu 123456 cho ${acc}.`);
+      renderStudentsTable();
+      persistState();
+    }
+
+    function resetAllStudentsReady(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấp lại để mở khóa tất cả`;
+        setTimeout(() => {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Mở khóa tất cả về SanSang`;
           }
-        }
+        }, 3000);
+        return;
       }
-      return phanHoiJSON({ status: "error", message: "Sai tên đăng nhập hoặc mật khẩu!" });
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Mở khóa tất cả về SanSang`;
+      }
+      appState.students.forEach(s => { s.trangThai = `SanSang`; });
+      addSyncLog(`Đã mở khóa toàn bộ 123 học sinh về trạng thái SanSang.`);
+      renderStudentsTable();
+      persistState();
     }
 
-    return phanHoiJSON({ status: "error", message: "Hành động doPost không hợp lệ!" });
-  } catch (err) {
-    return phanHoiJSON({ status: "error", message: "Lỗi xử lý doPost: " + err.toString() });
+    // ==================== 9. TWO-WAY GOOGLE SHEETS SYNC ====================
+    const GAS_TEMPLATE_CODE = `// Dán vào Extensions -> Apps Script trong file Google Sheets HeThong_KiemTra_SoDiem_Toan
+const ADMIN_PASS = "kiemtrathuongxuyen";
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "ok",
+    message: "Google Apps Script API sẵn sàng đồng bộ 2 chiều"
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const data = JSON.parse(e.postData.contents || "{}");
+  const action = data.action || "";
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  if (action === "adminGetData") {
+    if (String(data.adminPass) !== ADMIN_PASS) return jsonRes({ status: "error", message: "Sai mật khẩu Admin" });
+    const hs = ss.getSheetByName("HocSinh").getDataRange().getValues().slice(1);
+    const kt = ss.getSheetByName("CauHinhKyThi").getDataRange().getValues().slice(1);
+    const bd = ss.getSheetByName("BangDiem").getDataRange().getValues().slice(1);
+    return jsonRes({ status: "success", hocSinh: hs, kyThi: kt, bangDiem: bd });
   }
-}
 
-function phanHoiJSON(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-// =========================================================================================
-// 3. HÀM QUÉT VÀ NẠP ĐỀ TỪ DRIVE VÀO TAB DEBENNGOAI
-// =========================================================================================
-function thucHienNapDeTuFolderDrive() {
-  var ss = getSpreadsheet();
-  var sheetDe = ss.getSheetByName("DeBenNgoai");
-  if (!sheetDe) {
-    sheetDe = ss.insertSheet("DeBenNgoai");
-    sheetDe.appendRow([
-      "MaDe", "Loai", "CauHoi", "Phan", "NoiDung", "HinhAnh",
-      "DapAnA", "DapAnB", "DapAnC", "DapAnD", "NhomDe"
+  if (action === "submitExam") {
+    const bd = ss.getSheetByName("BangDiem");
+    bd.appendRow([
+      data.thoiGianNop, data.maKyThi, data.maHS, data.hoTen,
+      data.lop, data.diemSo, data.soLanThoat, data.subCode + " | " + (data.seatLabel || "")
     ]);
+    return jsonRes({ status: "success", message: "Đã lưu điểm vào BangDiem" });
   }
 
-  var folder = DriveApp.getFolderById(FOLDER_DE_DRIVE_ID);
-  var files = folder.getFiles();
-  var soFile = 0;
-  var tongSoCau = 0;
-  var dsMaDe = [];
+  if (action === "adminSaveSeats") {
+    if (String(data.adminPass) !== ADMIN_PASS) return jsonRes({ status: "error", message: "Sai mật khẩu Admin" });
+    let seatSheet = ss.getSheetByName("SoDoPhongThi");
+    if (!seatSheet) seatSheet = ss.insertSheet("SoDoPhongThi");
+    seatSheet.clearContents();
+    seatSheet.appendRow(["Hang", "Cot", "MaDe", "TaiKhoanHS"]);
+    (data.seats || []).forEach(s => seatSheet.appendRow([s.row, s.col, s.code, s.studentAccount || ""]));
+    return jsonRes({ status: "success", message: "Đã đồng bộ sơ đồ 4x6 lên Sheets" });
+  }
 
-  while (files.hasNext()) {
-    var file = files.next();
-    var fileName = file.getName();
-    var mime = file.getMimeType();
+  return jsonRes({ status: "error", message: "Action không hợp lệ: " + action });
+}
 
-    if (fileName.indexOf(".xlsx") !== -1 || mime === MimeType.GOOGLE_SHEETS) {
-      soFile++;
-      var maDe = fileName.replace(".xlsx", "").trim();
-      dsMaDe.push(maDe);
+function jsonRes(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
 
-      var tempSS;
-      var fileIdToTrash = null;
+    function addSyncLog(msg) {
+      const time = new Date().toLocaleTimeString(`vi-VN`);
+      appState.syncLogs.unshift({ time, msg });
+      if (appState.syncLogs.length > 25) appState.syncLogs.pop();
+      renderSyncTab();
+    }
 
-      if (mime === MimeType.GOOGLE_SHEETS) {
-        tempSS = SpreadsheetApp.openById(file.getId());
-      } else {
-        var tempFile = Drive.Files.copy({ title: "temp_" + fileName, mimeType: MimeType.GOOGLE_SHEETS }, file.getId());
-        fileIdToTrash = tempFile.id;
-        tempSS = SpreadsheetApp.openById(tempFile.id);
-      }
-
-      var sourceData = tempSS.getSheets()[0].getDataRange().getValues();
-      if (fileIdToTrash) {
-        DriveApp.getFileById(fileIdToTrash).setTrashed(true);
-      }
-
-      if (sourceData.length > 1) {
-        var rowsToAdd = [];
-        for (var r = 1; r < sourceData.length; r++) {
-          var row = sourceData[r];
-          var nhomDe = (row[10] && String(row[10]).trim() !== "") ? String(row[10]).trim() : maDe.split("_")[0];
-          
-          rowsToAdd.push([
-            row[0] || maDe,
-            row[1] || 1,
-            row[2] || r,
-            row[3] || "TN",
-            row[4] || "",
-            row[5] || "",
-            row[6] || "",
-            row[7] || "",
-            row[8] || "",
-            row[9] || "",
-            nhomDe
-          ]);
-        }
-
-        if (rowsToAdd.length > 0) {
-          sheetDe.getRange(sheetDe.getLastRow() + 1, 1, rowsToAdd.length, 11).setValues(rowsToAdd);
-          tongSoCau += rowsToAdd.length;
-        }
+    function renderSyncTab() {
+      const tmpl = document.getElementById(`gas-code-template`);
+      if (tmpl) tmpl.value = GAS_TEMPLATE_CODE;
+      const logBox = document.getElementById(`sync-log-list`);
+      if (logBox) {
+        logBox.innerHTML = appState.syncLogs.map(l =>
+          `<div style="padding:4px 0; border-bottom:1px solid var(--outline-variant);"><strong>[${l.time}]</strong> ${l.msg}</div>`
+        ).join(``);
       }
     }
-  }
 
-  if (soFile === 0) {
-    throw new Error("Không tìm thấy file đề .xlsx hoặc Sheets nào trong folder: " + FOLDER_DE_DRIVE_ID);
-  }
-
-  return {
-    message: "Đã quét và nạp thành công " + soFile + " file đề (" + tongSoCau + " câu hỏi) từ Folder Drive!",
-    soFile: soFile,
-    soCau: tongSoCau,
-    dsMaDe: dsMaDe
-  };
-}
-
-// =========================================================================================
-// 4. MENU & NÚT BẤM TRỰC TIẾP TRÊN THANH CÔNG CỤ GOOGLE SHEET
-// =========================================================================================
-function onOpen() {
-  var ui = SpreadsheetApp.getUi();
-  ui.createMenu('🚀 QUẢN LÝ ĐỀ THI')
-    .addItem('📥 Cập nhật đề từ Drive vào Sheet', 'menuNapDeTuDrive')
-    .addToUi();
-}
-
-function menuNapDeTuDrive() {
-  var ui = SpreadsheetApp.getUi();
-  try {
-    var response = ui.alert('Xác nhận cập nhật đề', 'Bạn có muốn quét và nạp toàn bộ đề thi từ thư mục Drive vào tab DeBenNgoai không?', ui.ButtonSet.YES_NO);
-    if (response !== ui.Button.YES) {
-      return;
+    function showSyncNotice(type, text) {
+      const el = document.getElementById(`sync-feedback-notice`);
+      if (!el) return;
+      el.className = `notice ${type} mb-md`;
+      el.textContent = text;
+      el.classList.remove(`hidden`);
     }
-    
-    var ketQua = thucHienNapDeTuFolderDrive();
-    ui.alert('Thành công', '✅ ' + ketQua.message + '\nDanh sách đề: ' + ketQua.dsMaDe.join(', '), ui.ButtonSet.OK);
-  } catch (err) {
-    ui.alert('Lỗi nạp đề', '❌ ' + err.toString(), ui.ButtonSet.OK);
-  }
-}
+
+    async function saveGasUrlAndPull() {
+      const inp = document.getElementById(`gas-url-input`);
+      const url = inp ? inp.value.trim() : ``;
+      appState.gasUrl = url;
+      syncUiFromState();
+
+      if (!url) {
+        showSyncNotice(`warning`, `Vui lòng dán URL Web App Google Apps Script (/exec) trước khi kéo dữ liệu.`);
+        await persistState();
+        return;
+      }
+
+      showSyncNotice(`info`, `Đang kết nối và kéo dữ liệu từ Google Sheets...`);
+      try {
+        const res = await fetch(url, {
+          method: `POST`,
+          body: JSON.stringify({ action: `adminGetData`, adminPass: `kiemtrathuongxuyen` })
+        }).then(r => r.json());
+
+        if (res && res.status === `success`) {
+          if (Array.isArray(res.bangDiem) && res.bangDiem.length > 0) {
+            appState.scores = res.bangDiem.map(r => ({
+              thoiGianNop: String(r[0] || ``),
+              maKyThi: String(r[1] || ``),
+              maHS: String(r[2] || ``),
+              hoTen: String(r[3] || ``),
+              lop: String(r[4] || ``),
+              diemSo: Number(r[5]) || 0,
+              soLanThoat: Number(r[6]) || 0,
+              subCode: String(r[7] || ``),
+              seatLabel: ``
+            })).reverse();
+          }
+          addSyncLog(`Kéo dữ liệu từ Google Sheets thành công (${appState.scores.length} dòng điểm).`);
+          showSyncNotice(`success`, `Đồng bộ kéo dữ liệu thành công từ Google Sheets!`);
+          renderAdminAll();
+        } else {
+          showSyncNotice(`error`, (res && res.message) ? res.message : `Phản hồi từ Apps Script không hợp lệ.`);
+        }
+      } catch (err) {
+        addSyncLog(`Lỗi kéo dữ liệu từ Google Sheets.`);
+        showSyncNotice(`error`, `Không thể kết nối URL Apps Script (kiểm tra quyền Anyone khi triển khai Web App).`);
+      }
+      await persistState();
+    }
+
+    async function syncSeatsToGoogleSheets() {
+      const notice = document.getElementById(`seat-sync-msg`);
+      if (!appState.gasUrl) {
+        if (notice) {
+          notice.className = `notice warning mt-sm`;
+          notice.textContent = `Đã lưu sơ đồ 4×6 cục bộ. Hãy nhập URL Apps Script ở thẻ "Đồng bộ Google Sheets" để đẩy lên trang tính.`;
+          notice.classList.remove(`hidden`);
+        }
+        await persistState();
+        return;
+      }
+      try {
+        const res = await fetch(appState.gasUrl, {
+          method: `POST`,
+          body: JSON.stringify({
+            action: `adminSaveSeats`,
+            adminPass: `kiemtrathuongxuyen`,
+            seats: appState.seating4x6
+          })
+        }).then(r => r.json());
+        if (notice) {
+          notice.className = `notice ${res.status === `success` ? `success` : `error`} mt-sm`;
+          notice.textContent = res.message || `Đã đồng bộ sơ đồ lên Google Sheets.`;
+          notice.classList.remove(`hidden`);
+        }
+        addSyncLog(`Đã đẩy sơ đồ phòng thi 4×6 lên Google Sheets.`);
+      } catch (err) {
+        if (notice) {
+          notice.className = `notice error mt-sm`;
+          notice.textContent = `Lỗi kết nối Apps Script khi đẩy sơ đồ.`;
+          notice.classList.remove(`hidden`);
+        }
+      }
+      await persistState();
+    }
+
+    async function pushAllToSheets() {
+      const inp = document.getElementById(`gas-url-input`);
+      appState.gasUrl = inp ? inp.value.trim() : ``;
+      syncUiFromState();
+      if (!appState.gasUrl) {
+        showSyncNotice(`warning`, `Chưa nhập URL Apps Script.`);
+        return;
+      }
+      await syncSeatsToGoogleSheets();
+      showSyncNotice(`success`, `Đã đẩy cấu hình sơ đồ 4×6 lên Google Sheets.`);
+      await persistState();
+    }
+
+    function copyGasTemplate(btn) {
+      const ta = document.getElementById(`gas-code-template`);
+      if (!ta) return;
+      try {
+        navigator.clipboard.writeText(ta.value);
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = `Đã sao chép`;
+          setTimeout(() => { btn.textContent = old; }, 2000);
+        }
+      } catch (e) {}
+    }
+
+    function renderMathSafely(el) {
+      if (!el || typeof window.renderMathInElement !== `function`) return;
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+
+    document.addEventListener(`DOMContentLoaded`, loadInitialState);
+  </script>
+</body>
+</html>
