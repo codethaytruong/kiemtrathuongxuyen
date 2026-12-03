@@ -1,3415 +1,560 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="artifact-type" content="tool">
-  <meta name="design-style" content="showroom">
-  <title>Cổng Kiểm Tra &amp; Sổ Điểm Toán — Sơ Đồ Mã Đề Thông Minh</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
-
-  <style>
-    :root {
-      color-scheme: light;
-
-      /* Page and surfaces (Showroom) */
-      --background: #fbfbfd;
-      --surface-container-low: #f5f5f7;
-      --surface-container: #e8e8ed;
-      --surface-container-high: #dcdce1;
-
-      /* Ink */
-      --on-surface: #1d1d1f;
-      --on-surface-variant: #6e6e73;
-
-      /* Rules */
-      --outline: #d2d2d7;
-      --outline-variant: #e5e5ea;
-
-      /* Accents */
-      --primary: #006bd6;
-      --on-primary: #ffffff;
-      --primary-container: #e8f1fd;
-      --on-primary-container: #0058b0;
-      --secondary: #bf4800;
-      --tertiary: #1d1d1f;
-      --error: #d70015;
-      --on-error: #ffffff;
-
-      /* Semantic */
-      --positive: #248a3d;
-      --positive-container: #e8f5eb;
-      --warning: #bf4800;
-      --warning-container: #fdf0e8;
-      --error-container: #fdebec;
-      --focus: #006bd6;
-
-      /* Data series */
-      --data-1: #006bd6;
-      --data-2: #bf4800;
-      --data-3: #248a3d;
-      --data-4: #8944ab;
-      --data-5: #007185;
-      --data-6: #b25000;
-      --data-7: #4b5563;
-      --data-8: #be185d;
-      --data-context: #aeaeb2;
-
-      /* Exam code subtle fills derived via color-mix */
-      --code-1-bg: color-mix(in srgb, var(--data-1) 11%, var(--background));
-      --code-2-bg: color-mix(in srgb, var(--data-2) 11%, var(--background));
-      --code-3-bg: color-mix(in srgb, var(--data-3) 11%, var(--background));
-      --code-4-bg: color-mix(in srgb, var(--data-4) 11%, var(--background));
-      --code-5-bg: color-mix(in srgb, var(--data-5) 11%, var(--background));
-      --code-6-bg: color-mix(in srgb, var(--data-6) 11%, var(--background));
-      --code-7-bg: color-mix(in srgb, var(--data-7) 11%, var(--background));
-      --code-8-bg: color-mix(in srgb, var(--data-8) 11%, var(--background));
-
-      /* Fonts */
-      --font-headline: 'Inter Tight', 'Inter', sans-serif;
-      --font-body: 'Inter', sans-serif;
-      --font-label: 'Inter', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-
-      /* Shape */
-      --rounded: 9999px;
-      --rounded-md: 0.75rem;
-      --rounded-lg: 1.25rem;
-      --rounded-full: 9999px;
-
-      /* Style effects */
-      --headline-tracking: -0.03em;
-      --figure-tracking: -0.025em;
-      --tile-shadow-hover: 0 8px 28px color-mix(in srgb, var(--on-surface) 8%, transparent);
-      --focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent);
-
-      /* Type scale (Focused Tool) */
-      --display-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
-      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
-      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
-      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
-      --label-size: 0.75rem;
-
-      /* Spacing scale */
-      --space-xs: 0.25rem;
-      --space-sm: 0.5rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-      --space-xl: 2.5rem;
-      --space-2xl: 4rem;
-      --space-3xl: 6rem;
-
-      /* Motion */
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-micro: 120ms;
-      --dur-short: 220ms;
-      --dur-long: 420ms;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { overflow-x: clip; margin: 0; padding: 0; }
-    header { position: static !important; }
-
-    body {
-      background: var(--background);
-      color: var(--on-surface);
-      font-family: var(--font-body);
-      font-size: var(--body-size);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .hidden { display: none !important; }
-
-    /* Shell layout */
-    .app-shell {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: var(--space-md) var(--space-lg) var(--space-2xl);
-    }
-
-    .app-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-md);
-      padding-bottom: var(--space-md);
-      border-bottom: 1px solid var(--outline-variant);
-      margin-bottom: var(--space-lg);
-    }
-
-    .brand-group {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
-    }
-
-    .brand-eyebrow {
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--secondary);
-    }
-
-    .brand-title {
-      font-family: var(--font-headline);
-      font-size: var(--subhead-size);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-      color: var(--on-surface);
-    }
-
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-sm);
-    }
-
-    /* Typography & Showroom tiles */
-    .headline-stack {
-      text-align: center;
-      padding-block: var(--space-lg) var(--space-lg);
-    }
-
-    .headline-stack .eyebrow {
-      display: inline-block;
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--secondary);
-      margin-bottom: var(--space-sm);
-    }
-
-    .headline-stack h1, .headline-stack h2 {
-      font-family: var(--font-headline);
-      font-size: var(--display-size);
-      font-weight: 700;
-      letter-spacing: var(--headline-tracking);
-      line-height: 1.08;
-      margin: 0;
-      color: var(--on-surface);
-    }
-
-    .headline-stack .lede {
-      color: var(--on-surface-variant);
-      max-width: 52ch;
-      margin: var(--space-sm) auto 0;
-    }
-
-    .section-title {
-      font-family: var(--font-headline);
-      font-size: var(--headline-size);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      margin: 0 0 var(--space-xs);
-    }
-
-    .section-sub {
-      color: var(--on-surface-variant);
-      font-size: 0.875rem;
-      margin: 0;
-    }
-
-    .tile {
-      background: var(--surface-container-low);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      border: 0;
-      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
-    }
-
-    .tile-white {
-      background: var(--background);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-    }
-
-    .tile.figure {
-      text-align: center;
-      padding: var(--space-md) var(--space-lg);
-    }
-
-    .tile.figure .fig-label {
-      font-size: var(--label-size);
-      font-weight: 500;
-      color: var(--on-surface-variant);
-      margin-bottom: var(--space-xs);
-    }
-
-    .tile.figure .fig-value {
-      font-family: var(--font-headline);
-      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
-      font-weight: 700;
-      letter-spacing: var(--figure-tracking);
-      line-height: 1.1;
-      color: var(--on-surface);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .tile.figure .fig-caption {
-      font-size: var(--label-size);
-      font-weight: 500;
-      color: var(--on-surface-variant);
-      margin-top: var(--space-xs);
-    }
-
-    /* Buttons & Pills */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-xs);
-      min-height: 44px;
-      padding: var(--space-sm) var(--space-lg);
-      border-radius: var(--rounded);
-      border: 0;
-      font-family: var(--font-label);
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
-    }
-
-    .btn:active:not(:disabled) { transform: scale(0.985); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .btn-sm {
-      min-height: 36px;
-      padding: var(--space-xs) var(--space-md);
-      font-size: 0.8125rem;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-    }
-    .btn-primary:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
-    }
-
-    .btn-secondary {
-      background: var(--surface-container);
-      color: var(--on-surface);
-    }
-    .btn-secondary:hover:not(:disabled) {
-      background: var(--surface-container-high);
-    }
-
-    .btn-positive {
-      background: var(--positive);
-      color: var(--on-primary);
-    }
-    .btn-positive:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--positive) 88%, var(--on-surface));
-    }
-
-    .btn-danger {
-      background: var(--error);
-      color: var(--on-error);
-    }
-    .btn-danger:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--error) 88%, var(--on-surface));
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--primary);
-      padding-inline: var(--space-sm);
-    }
-    .btn-ghost:hover:not(:disabled) {
-      background: var(--primary-container);
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-xs);
-      padding: var(--space-xs) var(--space-md);
-      border-radius: var(--rounded);
-      font-size: var(--label-size);
-      font-weight: 600;
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-    }
-
-    .chip-neutral {
-      background: var(--surface-container);
-      color: var(--on-surface);
-    }
-
-    .chip-positive {
-      background: var(--positive-container);
-      color: var(--positive);
-    }
-
-    .chip-warning {
-      background: var(--warning-container);
-      color: var(--warning);
-    }
-
-    .chip-error {
-      background: var(--error-container);
-      color: var(--error);
-    }
-
-    /* Inputs & Form controls */
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-xs);
-    }
-
-    .field label {
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--on-surface-variant);
-    }
-
-    .input, .select, .textarea {
-      width: 100%;
-      min-height: 44px;
-      padding: var(--space-sm) var(--space-md);
-      background: var(--background);
-      border: 1px solid var(--outline);
-      border-radius: var(--rounded-md);
-      color: var(--on-surface);
-      transition: box-shadow var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-
-    .select {
-      padding-right: var(--space-xl);
-      cursor: pointer;
-    }
-
-    .textarea {
-      min-height: 88px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .input:focus, .select:focus, .textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: var(--focus-ring);
-    }
-
-    .input-row {
-      display: flex;
-      align-items: end;
-      gap: var(--space-sm);
-    }
-
-    .pass-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .pass-wrap .input { padding-right: 4.5rem; }
-    .pass-toggle {
-      position: absolute;
-      right: var(--space-xs);
-      min-height: 36px;
-      padding: var(--space-xs) var(--space-sm);
-      background: transparent;
-      border: 0;
-      border-radius: var(--rounded);
-      color: var(--primary);
-      font-size: var(--label-size);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Segmented Tabs */
-    .seg-control {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: var(--space-xs);
-      background: var(--surface-container);
-      padding: var(--space-xs);
-      border-radius: var(--rounded);
-      max-width: 100%;
-    }
-
-    .seg-btn {
-      min-height: 38px;
-      padding: var(--space-xs) var(--space-md);
-      border: 0;
-      border-radius: var(--rounded);
-      background: transparent;
-      color: var(--on-surface-variant);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
-    }
-
-    .seg-btn.is-active {
-      background: var(--background);
-      color: var(--on-surface);
-      box-shadow: 0 1px 3px color-mix(in srgb, var(--on-surface) 10%, transparent);
-    }
-
-    /* Inline notice / message banners */
-    .banner {
-      padding: var(--space-md);
-      border-radius: var(--rounded-md);
-      font-size: 0.875rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-md);
-    }
-    .banner-info { background: var(--primary-container); color: var(--on-primary-container); }
-    .banner-positive { background: var(--positive-container); color: var(--positive); }
-    .banner-warning { background: var(--warning-container); color: var(--warning); }
-    .banner-error { background: var(--error-container); color: var(--error); }
-
-    /* Grids */
-    .login-container {
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-      gap: var(--space-md);
-      margin-bottom: var(--space-lg);
-    }
-
-    .split-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-      gap: var(--space-lg);
-      align-items: start;
-    }
-
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-      gap: var(--space-lg);
-      align-items: start;
-    }
-
-    /* Classroom 2-Block Map (4 cols x 6 rows per block) */
-    .classroom-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-md);
-    }
-
-    .board-bar {
-      background: var(--tertiary);
-      color: var(--background);
-      border-radius: var(--rounded-md);
-      padding: var(--space-sm) var(--space-md);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      font-size: var(--label-size);
-      font-weight: 600;
-    }
-
-    .teacher-desk {
-      background: color-mix(in srgb, var(--background) 16%, transparent);
-      padding: var(--space-xs) var(--space-sm);
-      border-radius: var(--rounded);
-      font-family: var(--font-mono);
-    }
-
-    .classroom-blocks {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1fr);
-      gap: var(--space-sm);
-      align-items: stretch;
-    }
-
-    .aisle-col {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface-container);
-      border-radius: var(--rounded-md);
-      writing-mode: vertical-rl;
-      text-orientation: mixed;
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--on-surface-variant);
-      padding: var(--space-sm) 0;
-    }
-
-    .block-box {
-      background: var(--background);
-      border-radius: var(--rounded-md);
-      padding: var(--space-sm);
-    }
-
-    .block-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--space-sm);
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--on-surface-variant);
-    }
-
-    .seat-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-xs);
-    }
-
-    .seat-btn {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-xs);
-      min-height: 54px;
-      padding: var(--space-xs);
-      border-radius: 0.625rem;
-      border: 1px solid var(--outline-variant);
-      background: var(--surface-container-low);
-      cursor: pointer;
-      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
-      text-align: center;
-      user-select: none;
-    }
-
-    .seat-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: var(--tile-shadow-hover);
-    }
-
-    .seat-btn.is-dragging { opacity: 0.45; }
-    .seat-btn.is-drop-target {
-      box-shadow: 0 0 0 2px var(--primary);
-      background: var(--primary-container);
-    }
-    .seat-btn.is-swap-selected {
-      box-shadow: 0 0 0 2px var(--secondary);
-      background: var(--warning-container);
-    }
-    .seat-btn.is-radius-highlight {
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent);
-    }
-    .seat-btn.is-conflict {
-      box-shadow: 0 0 0 2px var(--error);
-    }
-    .seat-btn.is-student-selected {
-      background: var(--primary);
-      color: var(--on-primary);
-      border-color: var(--primary);
-      box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 30%, transparent);
-    }
-    .seat-btn.is-student-selected .seat-coord { color: var(--on-primary); opacity: 0.85; }
-    .seat-btn.is-student-selected .seat-code { color: var(--on-primary); }
-
-    .seat-btn.is-occupied {
-      background: var(--surface-container);
-      color: var(--on-surface-variant);
-      cursor: not-allowed;
-      opacity: 0.72;
-    }
-
-    .seat-coord {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: var(--on-surface-variant);
-      line-height: 1;
-    }
-
-    .seat-code {
-      font-family: var(--font-headline);
-      font-size: 0.8125rem;
-      font-weight: 700;
-      line-height: 1.15;
-    }
-
-    .seat-sub {
-      font-size: 0.625rem;
-      font-weight: 600;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Exam Code Color Classes */
-    .code-tone-1 { background: var(--code-1-bg); color: var(--data-1); border-color: color-mix(in srgb, var(--data-1) 28%, transparent); }
-    .code-tone-2 { background: var(--code-2-bg); color: var(--data-2); border-color: color-mix(in srgb, var(--data-2) 28%, transparent); }
-    .code-tone-3 { background: var(--code-3-bg); color: var(--data-3); border-color: color-mix(in srgb, var(--data-3) 28%, transparent); }
-    .code-tone-4 { background: var(--code-4-bg); color: var(--data-4); border-color: color-mix(in srgb, var(--data-4) 28%, transparent); }
-    .code-tone-5 { background: var(--code-5-bg); color: var(--data-5); border-color: color-mix(in srgb, var(--data-5) 28%, transparent); }
-    .code-tone-6 { background: var(--code-6-bg); color: var(--data-6); border-color: color-mix(in srgb, var(--data-6) 28%, transparent); }
-    .code-tone-7 { background: var(--code-7-bg); color: var(--data-7); border-color: color-mix(in srgb, var(--data-7) 28%, transparent); }
-    .code-tone-8 { background: var(--code-8-bg); color: var(--data-8); border-color: color-mix(in srgb, var(--data-8) 28%, transparent); }
-
-    /* Tables */
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: var(--rounded-md);
-      background: var(--background);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-    }
-
-    th {
-      text-align: left;
-      padding: var(--space-sm) var(--space-md);
-      font-size: var(--label-size);
-      font-weight: 600;
-      color: var(--on-surface-variant);
-      border-bottom: 1px solid var(--outline-variant);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: var(--space-sm) var(--space-md);
-      border-bottom: 1px solid var(--outline-variant);
-      font-variant-numeric: tabular-nums;
-    }
-
-    tr:last-child td { border-bottom: 0; }
-
-    /* Exam Room */
-    .exam-hud {
-      background: var(--tertiary);
-      color: var(--background);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-md) var(--space-lg);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-md);
-      margin-bottom: var(--space-lg);
-    }
-
-    .hud-timer {
-      font-family: var(--font-mono);
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .question-card {
-      background: var(--surface-container-low);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      margin-bottom: var(--space-md);
-    }
-
-    .option-label {
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      min-height: 46px;
-      padding: var(--space-sm) var(--space-md);
-      background: var(--background);
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded-md);
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
-    }
-
-    .option-label:hover { background: var(--primary-container); border-color: var(--primary); }
-
-    .tf-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      padding: var(--space-sm) var(--space-md);
-      background: var(--background);
-      border-radius: var(--rounded-md);
-      border: 1px solid var(--outline-variant);
-    }
-
-    /* Gradebook TX Grid */
-    .tx-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr));
-      gap: var(--space-sm);
-    }
-
-    .tx-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 70px;
-      padding: var(--space-sm);
-      background: var(--background);
-      border: 1px solid var(--outline-variant);
-      border-radius: var(--rounded-md);
-      cursor: pointer;
-      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
-    }
-
-    .tx-tile:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--tile-shadow-hover);
-    }
-
-    .tx-tile.is-selected {
-      border-color: var(--primary);
-      background: var(--primary-container);
-    }
-
-    /* Sync Drawer */
-    .sync-drawer {
-      background: var(--surface-container-low);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      margin-bottom: var(--space-lg);
-    }
-
-    .stack-sm { display: flex; flex-direction: column; gap: var(--space-sm); }
-    .stack-md { display: flex; flex-direction: column; gap: var(--space-md); }
-    .stack-lg { display: flex; flex-direction: column; gap: var(--space-lg); }
-    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
-    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-    .mono { font-family: var(--font-mono); }
-
-    @media (max-width: 900px) {
-      .split-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 640px) {
-      .app-shell { padding: var(--space-sm) var(--space-md) var(--space-xl); }
-      .classroom-blocks { grid-template-columns: 1fr; }
-      .aisle-col {
-        writing-mode: horizontal-tb;
-        padding: var(--space-xs) var(--space-sm);
+// =========================================================================================
+// HỆ THỐNG KIỂM TRA TRỰC TUYẾN TOÁN HỌC - BACKEND GOOGLE APPS SCRIPT (v6)
+// ĐỒNG BỘ 2 CHIỀU THỜI GIAN THỰC (REAL-TIME TWO-WAY SYNC) GIỮA GITHUB VÀ GOOGLE SHEET
+// - ID Google Sheet: 1tbw-8qleeM4BN1k7DlWh5AlL-_HpQcgM47ixGfoP-UE
+// - ID Folder Drive: 1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5
+// =========================================================================================
+
+const SPREADSHEET_ID = "1tbw-8qleeM4BN1k7DlWh5AlL-_HpQcgM47ixGfoP-UE";
+const FOLDER_DE_DRIVE_ID = "1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5";
+
+// Lấy đối tượng Spreadsheet (hỗ trợ cả container-bound và standalone script)
+function getSpreadsheet() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (ss && ss.getId()) {
+      return ss;
+    }
+  } catch (err) {}
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
+}
+
+// =========================================================================================
+// 1. HÀM DOGET: ĐỌC DỮ LIỆU TỪ SHEET GỬI SANG CLIENT (HỌC SINH & GIÁO VIÊN)
+// =========================================================================================
+function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";
+
+  // 1.1. Nạp đề từ Folder Drive vào tab DeBenNgoai (Cột K là Nhóm đề)
+  if (action === "napDeTuDrive") {
+    try {
+      var ketQua = thucHienNapDeTuFolderDrive();
+      return phanHoiJSON({
+        status: "success",
+        message: ketQua.message,
+        soFile: ketQua.soFile,
+        soCau: ketQua.soCau,
+        dsMaDe: ketQua.dsMaDe
+      });
+    } catch (err) {
+      return phanHoiJSON({ status: "error", message: "Lỗi nạp đề từ Drive: " + err.toString() });
+    }
+  }
+
+  // 1.2. Lấy dữ liệu cho Admin (Nhóm đề Cột K, Lớp, Học sinh, Cấu hình phòng, Sơ đồ mã đề)
+  if (action === "layDanhMucAdmin") {
+    try {
+      var ss = getSpreadsheet();
+      
+      // Đọc nhóm đề từ Cột K tab DeBenNgoai hoặc DeGoc
+      var sheetDe = ss.getSheetByName("DeBenNgoai") || ss.getSheetByName("DeGoc");
+      var dsNhomDe = [];
+      var dsChiTietDe = {}; // { nhomDe: [maDe1, maDe2,...] }
+      
+      if (sheetDe && sheetDe.getLastRow() > 1) {
+        var dataDe = sheetDe.getRange(2, 1, sheetDe.getLastRow() - 1, 11).getValues();
+        for (var i = 0; i < dataDe.length; i++) {
+          var maDe = String(dataDe[i][0]).trim();
+          var nhomDe = String(dataDe[i][10] || "").trim() || maDe;
+          
+          if (nhomDe && dsNhomDe.indexOf(nhomDe) === -1) {
+            dsNhomDe.push(nhomDe);
+          }
+          if (!dsChiTietDe[nhomDe]) {
+            dsChiTietDe[nhomDe] = [];
+          }
+          if (maDe && dsChiTietDe[nhomDe].indexOf(maDe) === -1) {
+            dsChiTietDe[nhomDe].push(maDe);
+          }
+        }
       }
-      .seat-btn { min-height: 48px; }
-      .tile { padding: var(--space-md); }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell">
-    <!-- TOP HEADER -->
-    <header class="app-header">
-      <div class="brand-group">
-        <span class="brand-eyebrow">HeThong_KiemTra_SoDiem_Toan</span>
-        <h1 class="brand-title">Cổng Kiểm Tra &amp; Sổ Điểm Toán Học</h1>
-      </div>
-      <div class="header-actions">
-        <span id="syncStatusPill" class="chip chip-neutral">Chế độ cục bộ (Đồng bộ State)</span>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleSyncDrawer()">Kết nối Sheets / Drive</button>
-        <span id="userBadgePill" class="chip hidden">---</span>
-        <button type="button" id="btnLogout" class="btn btn-ghost btn-sm hidden" onclick="dangXuat()">Đăng xuất</button>
-      </div>
-    </header>
-
-    <!-- SYNC CONFIG DRAWER (GOOGLE SHEETS & GOOGLE DRIVE) -->
-    <section id="syncDrawer" class="sync-drawer hidden" aria-label="Cấu hình đồng bộ Google Sheets và Drive">
-      <div class="row-between" style="margin-bottom: var(--space-md);">
-        <div>
-          <h2 class="section-title" style="font-size: var(--subhead-size);">Đồng bộ Google Sheets &amp; Thư mục Google Drive</h2>
-          <p class="section-sub">Nhập đường dẫn Web App Google Apps Script để đồng bộ trực tiếp với bảng tính <strong>HeThong_KiemTra_SoDiem_Toan</strong> khi chạy ngoài môi trường sandbox.</p>
-        </div>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSyncDrawer()">Đóng</button>
-      </div>
-      <div class="two-col-grid">
-        <div class="field">
-          <label for="inpScriptEndpoint">Đường dẫn Google Apps Script Web App (.exec)</label>
-          <input id="inpScriptEndpoint" type="text" class="input" placeholder="script.google.com/macros/s/.../exec">
-        </div>
-        <div class="field">
-          <label for="inpDefaultDriveFolder">Link hoặc ID thư mục Google Drive chứa đề (.xlsx &amp; ảnh)</label>
-          <input id="inpDefaultDriveFolder" type="text" class="input" placeholder="drive.google.com/drive/folders/...">
-        </div>
-      </div>
-      <div class="row-wrap" style="margin-top: var(--space-md);">
-        <button type="button" class="btn btn-primary btn-sm" onclick="luuCauHinhDongBo()">Lưu cấu hình đồng bộ</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="xoaCauHinhDongBo()">Chuyển về dữ liệu cục bộ</button>
-        <span id="syncConfigMsg" class="section-sub"></span>
-      </div>
-    </section>
-
-    <!-- SCREEN 1: LOGIN -->
-    <main id="viewLogin">
-      <div class="headline-stack">
-        <span class="eyebrow">Phòng thi thông minh • Sơ đồ 2 dãy chống nhìn bài</span>
-        <h2>Kiểm tra Toán trực tuyến</h2>
-        <p class="lede">Học sinh đăng nhập để tự chọn vị trí ghế đang ngồi trên sơ đồ phòng học và làm bài theo đúng mã đề được gán sẵn. Giáo viên phân bổ mã đề so le chống trùng lặp bán kính 2 bạn.</p>
-      </div>
-
-      <div class="login-container">
-        <div class="tile stack-md">
-          <div class="field">
-            <label for="inpLoginUser">Tài khoản đăng nhập</label>
-            <input id="inpLoginUser" type="text" class="input" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ví dụ: anbt_12a5 hoặc admin">
-          </div>
-
-          <div class="field">
-            <label for="inpLoginPass">Mật khẩu (Học sinh mặc định: 123456)</label>
-            <div class="pass-wrap">
-              <input id="inpLoginPass" type="password" class="input" placeholder="Nhập mật khẩu...">
-              <button type="button" class="pass-toggle" onclick="togglePasswordField('inpLoginPass', this)">Hiện</button>
-            </div>
-          </div>
-
-          <button type="button" id="btnLoginSubmit" class="btn btn-primary" onclick="thucHienDangNhap()">Đăng nhập hệ thống</button>
-
-          <div id="loginErrorBox" class="banner banner-error hidden" role="alert"></div>
-
-          <div style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);">
-            <p class="section-sub" style="margin-bottom: var(--space-sm);">Trải nghiệm nhanh theo vai trò (Dữ liệu thật từ HeThong_KiemTra_SoDiem_Toan):</p>
-            <div class="row-wrap">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="dangNhapNhanh('admin', 'kiemtrathuongxuyen')">Giáo viên (Admin)</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="dangNhapNhanh('anbt_12a5', '123456')">HS 12A5 • Bùi Thanh An</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="dangNhapNhanh('baodtg_11a9', '123456')">HS 11A9 • Đặng Trần Gia Bảo</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="dangNhapNhanh('anlt_11a4', '123456')">HS 11A4 • Lôi Thuỳ An</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <!-- SCREEN 2: ADMIN CONSOLE -->
-    <section id="viewAdmin" class="hidden">
-      <div class="kpi-grid">
-        <div class="tile figure">
-          <div class="fig-label">Đợt thi đang mở</div>
-          <div id="kpiOpenExam" class="fig-value">TX1_12A5</div>
-          <div id="kpiOpenExamSub" class="fig-caption">Lớp 12A5 • 15 phút</div>
-        </div>
-        <div class="tile figure">
-          <div class="fig-label">Phòng thi 2 dãy</div>
-          <div class="fig-value">48 ghế</div>
-          <div class="fig-caption">Mỗi dãy 4 cột × 6 hàng</div>
-        </div>
-        <div class="tile figure">
-          <div class="fig-label">Số mã đề phân bổ</div>
-          <div id="kpiCodeCount" class="fig-value">4 mã</div>
-          <div id="kpiCodeSub" class="fig-caption">Đề 01 → Đề 04</div>
-        </div>
-        <div class="tile figure">
-          <div class="fig-label">Chống trùng bán kính 2</div>
-          <div id="kpiConflictValue" class="fig-value" style="color: var(--positive);">0 sát cạnh</div>
-          <div id="kpiConflictSub" class="fig-caption">Đã kiểm tra toàn sơ đồ</div>
-        </div>
-      </div>
-
-      <div class="row-between" style="margin-bottom: var(--space-lg);">
-        <div class="seg-control" role="tablist" aria-label="Điều hướng quản trị">
-          <button type="button" id="admTab1" class="seg-btn is-active" onclick="chonTabAdmin(1)">1. Sơ đồ Mã đề (2 Dãy)</button>
-          <button type="button" id="admTab2" class="seg-btn" onclick="chonTabAdmin(2)">2. Đợt thi &amp; Nạp đề Drive</button>
-          <button type="button" id="admTab3" class="seg-btn" onclick="chonTabAdmin(3)">3. Giám sát &amp; Bảng điểm</button>
-          <button type="button" id="admTab4" class="seg-btn" onclick="chonTabAdmin(4)">4. Lớp học &amp; Quy tắc</button>
-        </div>
-      </div>
-
-      <!-- ADMIN TAB 1: SEATING CODE ALLOCATOR -->
-      <div id="admPanel1" class="stack-lg">
-        <div class="tile stack-md">
-          <div class="row-between">
-            <div>
-              <h2 class="section-title">Phân bổ mã đề lên sơ đồ phòng học 2 dãy</h2>
-              <p class="section-sub">Không cần xếp tên học sinh trước. Sắp xếp so le mã đề chống trùng lặp trong bán kính 2 bạn; kéo thả hoặc bấm để đổi mã đề từng ghế.</p>
-            </div>
-            <div class="row-wrap">
-              <button type="button" class="btn btn-primary btn-sm" onclick="phanBoSoLeBanKinh2()">Phân bổ so le tự động</button>
-              <button type="button" class="btn btn-positive btn-sm" onclick="luuSoDoAdmin()">Lưu sơ đồ đề</button>
-            </div>
-          </div>
-
-          <div class="two-col-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: var(--space-md);">
-            <div class="field">
-              <label for="selAdminSeatExam">Chọn kỳ thi áp dụng sơ đồ</label>
-              <select id="selAdminSeatExam" class="select" onchange="doiKyThiSoDoAdmin()"></select>
-            </div>
-            <div class="field">
-              <label for="selNumExamCodes">Số lượng mã đề phân bổ</label>
-              <select id="selNumExamCodes" class="select" onchange="thayDoiSoMaDe()">
-                <option value="4">4 mã đề (Đề 01 – Đề 04)</option>
-                <option value="6">6 mã đề (Đề 01 – Đề 06)</option>
-                <option value="8">8 mã đề (Đề 01 – Đề 08)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="selAdminSeatMode">Chế độ chỉnh sửa khi bấm ghế</label>
-              <select id="selAdminSeatMode" class="select" onchange="doiCheDoChinhGhe()">
-                <option value="swap">Bấm 2 ghế để hoán đổi (hoặc Kéo thả)</option>
-                <option value="cycle">Bấm ghế để đổi xoay vòng mã đề</option>
-                <option value="paint">Tô mã đề đang chọn bên phải</option>
-              </select>
-            </div>
-          </div>
-
-          <div id="adminSeatNotice" class="banner banner-info hidden"></div>
-        </div>
-
-        <div class="split-grid">
-          <!-- Classroom 2-Block Map -->
-          <div class="tile classroom-wrap">
-            <div class="board-bar">
-              <span>BẢNG VIẾT &amp; HƯỚNG PHÍA TRƯỚC LỚP</span>
-              <span class="teacher-desk">BÀN GIÁO VIÊN</span>
-            </div>
-
-            <div class="classroom-blocks">
-              <div class="block-box">
-                <div class="block-head">
-                  <span>Dãy A (Trái) • 4 cột × 6 hàng</span>
-                  <span class="mono">24 ghế</span>
-                </div>
-                <div id="adminGridA" class="seat-grid"></div>
-              </div>
-
-              <div class="aisle-col" aria-hidden="true">LỐI ĐI GIỮA</div>
-
-              <div class="block-box">
-                <div class="block-head">
-                  <span>Dãy B (Phải) • 4 cột × 6 hàng</span>
-                  <span class="mono">24 ghế</span>
-                </div>
-                <div id="adminGridB" class="seat-grid"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Inspector Panel -->
-          <div class="stack-md">
-            <div class="tile stack-sm">
-              <h3 class="section-title" style="font-size: var(--subhead-size);">Kiểm tra bán kính 2 bạn</h3>
-              <p class="section-sub">Rê chuột hoặc bấm chọn ghế để xem vùng bán kính 2 bạn xung quanh ghế đó.</p>
-              <div id="conflictSummaryBox" class="stack-sm" style="margin-top: var(--space-xs);"></div>
-            </div>
-
-            <div class="tile stack-sm">
-              <h3 class="section-title" style="font-size: var(--subhead-size);">Bảng mã đề đang dùng</h3>
-              <p class="section-sub">Chọn nhanh một mã đề bên dưới nếu dùng chế độ Tô mã đề, hoặc xem số ghế đang nhận mỗi mã.</p>
-              <div id="codePaletteBox" class="row-wrap" style="margin-top: var(--space-xs);"></div>
-            </div>
-
-            <div class="tile stack-sm">
-              <h3 class="section-title" style="font-size: var(--subhead-size);">Thao tác nhanh</h3>
-              <p class="section-sub">• Kéo thả trực tiếp một ghế sang ghế khác để đổi mã đề.<br>• Với màn hình cảm ứng, dùng chế độ Hoán đổi để chạm 2 ghế.<br>• Số mã đề từ 6 trở lên đạt 0 trùng lặp toàn bộ bán kính 2.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADMIN TAB 2: EXAMS, COL K & DRIVE IMPORT -->
-      <div id="admPanel2" class="hidden stack-lg">
-        <div class="two-col-grid">
-          <div class="tile stack-md">
-            <div>
-              <h2 class="section-title">Cấu hình Đợt thi &amp; Lớp áp dụng</h2>
-              <p class="section-sub">Phân loại đợt thi theo Cột K trong Sheet <span class="mono">DeGoc</span> và giới hạn lớp hoặc khối được phép vào thi.</p>
-            </div>
-
-            <div class="two-col-grid" style="gap: var(--space-sm);">
-              <div class="field">
-                <label for="cfgMaKyThi">Mã kỳ thi</label>
-                <input id="cfgMaKyThi" type="text" class="input" placeholder="TX1_12A5">
-              </div>
-              <div class="field">
-                <label for="cfgThoiGian">Thời gian làm bài (phút)</label>
-                <input id="cfgThoiGian" type="number" min="5" max="180" class="input" value="15">
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="cfgTenKyThi">Tên kỳ thi hiển thị cho học sinh</label>
-              <input id="cfgTenKyThi" type="text" class="input" placeholder="Kiểm tra Chương II - Toán 12">
-            </div>
-
-            <div class="two-col-grid" style="gap: var(--space-sm);">
-              <div class="field">
-                <label for="cfgDotThiCotK">Đợt thi / Phân loại (Cột K Sheet)</label>
-                <select id="cfgDotThiCotK" class="select">
-                  <option value="TX1_HK1">TX1_HK1</option>
-                  <option value="TX2_HK1">TX2_HK1</option>
-                  <option value="TX3_HK1">TX3_HK1</option>
-                  <option value="TX4_HK1">TX4_HK1</option>
-                  <option value="TX1_HK2">TX1_HK2</option>
-                  <option value="TX2_HK2">TX2_HK2</option>
-                  <option value="TX3_HK2">TX3_HK2</option>
-                  <option value="TX4_HK2">TX4_HK2</option>
-                  <option value="TX5_HK2">TX5_HK2</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="cfgLopApDung">Lớp / Khối áp dụng</label>
-                <select id="cfgLopApDung" class="select">
-                  <option value="12A5">Lớp 12A5</option>
-                  <option value="11A9">Lớp 11A9</option>
-                  <option value="11A4">Lớp 11A4</option>
-                  <option value="12">Toàn Khối 12</option>
-                  <option value="11">Toàn Khối 11</option>
-                  <option value="10">Toàn Khối 10</option>
-                  <option value="TatCa">Tất cả các lớp</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="two-col-grid" style="gap: var(--space-sm);">
-              <div class="field">
-                <label for="cfgCauTruc">Cấu trúc điểm</label>
-                <select id="cfgCauTruc" class="select">
-                  <option value="3Phan|3|4|3">3 Phần (3đ TN • 4đ Đ/S • 3đ TLN)</option>
-                  <option value="3Phan|5|5|0">2 Phần (5đ TN • 5đ Đ/S)</option>
-                  <option value="ChiP1|10|0|0">Chỉ Trắc nghiệm (10đ)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="cfgTrangThai">Trạng thái mở thi</label>
-                <select id="cfgTrangThai" class="select">
-                  <option value="DangMo">Đang mở (DangMo)</option>
-                  <option value="DaKhoa">Đã khóa (DaKhoa)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="row-wrap">
-              <button type="button" class="btn btn-primary btn-sm" onclick="luuKyThiAdmin()">Lưu cấu hình kỳ thi</button>
-              <span id="cfgExamMsg" class="section-sub"></span>
-            </div>
-
-            <div style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);">
-              <h3 class="section-title" style="font-size: var(--subhead-size); margin-bottom: var(--space-sm);">Danh sách kỳ thi đã cấu hình</h3>
-              <div id="adminExamCards" class="stack-sm"></div>
-            </div>
-          </div>
-
-          <div class="tile stack-md">
-            <div>
-              <h2 class="section-title">Nạp đề từ Thư mục Google Drive</h2>
-              <p class="section-sub">Quét tệp <span class="mono">.xlsx</span> và hình ảnh minh họa từ Drive để tách tự động các mã đề (<span class="mono">01, 02, 03, 04...</span>) gắn với Cột K.</p>
-            </div>
-
-            <div class="field">
-              <label for="inpDriveFolderLink">Link hoặc ID thư mục Google Drive</label>
-              <input id="inpDriveFolderLink" type="text" class="input" placeholder="drive.google.com/drive/folders/...">
-            </div>
-
-            <div class="row-wrap">
-              <button type="button" id="btnImportDrive" class="btn btn-primary btn-sm" onclick="napDeTuGoogleDrive()">Quét &amp; Nạp đề từ Drive</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="napGoiDeMauDrive()">Nạp gói đề mẫu (01–04)</button>
-            </div>
-            <div id="driveImportMsg" class="banner banner-info hidden"></div>
-
-            <div style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);" class="stack-sm">
-              <div class="row-between">
-                <h3 class="section-title" style="font-size: var(--subhead-size);">Xem thử đề &amp; Công thức KaTeX</h3>
-                <div class="row-wrap">
-                  <select id="selPreviewCode" class="select" style="min-height: 36px; width: auto;" onchange="renderAdminQuestionPreview()">
-                    <option value="01">Mã đề 01</option>
-                    <option value="02">Mã đề 02</option>
-                    <option value="03">Mã đề 03</option>
-                    <option value="04">Mã đề 04</option>
-                  </select>
-                </div>
-              </div>
-              <div id="adminQuestionPreviewList" class="stack-sm" style="max-height: 420px; overflow-y: auto;"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADMIN TAB 3: LIVE MONITOR & SCORES -->
-      <div id="admPanel3" class="hidden stack-lg">
-        <div class="tile stack-md">
-          <div class="row-between">
-            <div>
-              <h2 class="section-title">Giám sát ghế ngồi &amp; Bảng điểm trực tiếp</h2>
-              <p class="section-sub">Theo dõi học sinh đã chọn ghế nào, đang làm mã đề nào, số lần thoát màn hình và kết quả chấm tự động.</p>
-            </div>
-            <div class="row-wrap">
-              <select id="selScoreClassFilter" class="select" style="min-height: 38px; width: auto;" onchange="renderAdminScoresPanel()">
-                <option value="all">Tất cả các lớp</option>
-                <option value="12A5">Lớp 12A5</option>
-                <option value="11A9">Lớp 11A9</option>
-                <option value="11A4">Lớp 11A4</option>
-              </select>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="xuatBangDiemCSV()">Xuất CSV Bảng điểm</button>
-            </div>
-          </div>
-
-          <div id="adminLiveSeatStrip" class="row-wrap" style="padding: var(--space-sm) var(--space-md); background: var(--surface-container-low); border-radius: var(--rounded-sm);"></div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Thời gian nộp</th>
-                  <th>Mã kỳ thi</th>
-                  <th>Ghế ngồi</th>
-                  <th>Mã đề</th>
-                  <th>Họ tên</th>
-                  <th>Lớp</th>
-                  <th>Điểm số</th>
-                  <th>Thoát màn hình</th>
-                </tr>
-              </thead>
-              <tbody id="adminScoresTbody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ADMIN TAB 4: STUDENTS & GRADING RULES -->
-      <div id="admPanel4" class="hidden stack-lg">
-        <div class="two-col-grid">
-          <div class="tile stack-md">
-            <div>
-              <h2 class="section-title">Danh sách học sinh (123 tài khoản)</h2>
-              <p class="section-sub">Dữ liệu đồng bộ từ sheet <span class="mono">HocSinh</span> các lớp 11A9, 12A5, 11A4.</p>
-            </div>
-            <div class="row-wrap">
-              <div class="field" style="flex: 1 1 200px;">
-                <label for="inpSearchStudent">Tìm theo tên hoặc tài khoản</label>
-                <input id="inpSearchStudent" type="text" class="input" placeholder="Nhập tên hoặc mã..." oninput="renderAdminStudentList()">
-              </div>
-              <div class="field" style="flex: 0 1 140px;">
-                <label for="selStudentClassFilter">Lọc lớp</label>
-                <select id="selStudentClassFilter" class="select" onchange="renderAdminStudentList()">
-                  <option value="all">Tất cả (123)</option>
-                  <option value="12A5">12A5 (44)</option>
-                  <option value="11A9">11A9 (35)</option>
-                  <option value="11A4">11A4 (44)</option>
-                </select>
-              </div>
-            </div>
-            <div class="row-wrap">
-              <button type="button" class="btn btn-positive btn-sm" onclick="moKhoaTatCaLuotThi()">Đưa cả lớp về SanSang</button>
-              <span id="studentActionMsg" class="section-sub"></span>
-            </div>
-            <div class="table-wrap" style="max-height: 400px; overflow-y: auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Lớp</th>
-                    <th>Họ tên</th>
-                    <th>Tài khoản</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody id="adminStudentsTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="tile stack-md">
-            <div>
-              <h2 class="section-title">Quy tắc tính điểm (QuyTacTinhDiem)</h2>
-              <p class="section-sub">Chọn cách tổng hợp khi một cột điểm thường xuyên có nhiều bài kiểm tra con.</p>
-            </div>
-            <div id="adminRulesBox" class="stack-sm"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: STUDENT WORKSPACE -->
-    <section id="viewStudent" class="hidden">
-      <!-- 3A. STUDENT DASHBOARD & GRADEBOOK -->
-      <div id="studentDashView" class="stack-lg">
-        <div id="studentPassBanner" class="banner banner-warning hidden">
-          <span>Em đang dùng mật khẩu mặc định (<strong class="mono">123456</strong>). Hãy đổi mật khẩu riêng để bảo mật bài thi.</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="toggleStudentPassDrawer()">Đổi mật khẩu</button>
-        </div>
-
-        <div id="studentPassDrawer" class="tile hidden stack-md">
-          <div class="row-between">
-            <h3 class="section-title" style="font-size: var(--subhead-size);">Đổi mật khẩu cá nhân</h3>
-            <button type="button" class="btn btn-ghost btn-sm" onclick="toggleStudentPassDrawer()">Đóng</button>
-          </div>
-          <div class="two-col-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: var(--space-sm);">
-            <div class="field">
-              <label for="inpStuOldPass">Mật khẩu hiện tại</label>
-              <input id="inpStuOldPass" type="password" class="input" placeholder="123456">
-            </div>
-            <div class="field">
-              <label for="inpStuNewPass">Mật khẩu mới (tối thiểu 4 ký tự)</label>
-              <input id="inpStuNewPass" type="password" class="input" placeholder="Nhập mật khẩu mới">
-            </div>
-            <div class="field">
-              <label for="inpStuConfPass">Nhập lại mật khẩu mới</label>
-              <input id="inpStuConfPass" type="password" class="input" placeholder="Xác nhận mật khẩu">
-            </div>
-          </div>
-          <div class="row-wrap">
-            <button type="button" class="btn btn-primary btn-sm" onclick="capNhatMatKhauHocSinh()">Cập nhật mật khẩu</button>
-            <span id="stuPassMsg" class="section-sub"></span>
-          </div>
-        </div>
-
-        <!-- Active Exam Card -->
-        <div class="tile stack-md">
-          <div class="row-between">
-            <div>
-              <span id="stuExamStatusChip" class="chip chip-positive">Đang mở thi</span>
-              <h2 id="stuExamTitle" class="section-title" style="margin-top: var(--space-xs);">Kiểm tra Chương II - Toán 12</h2>
-              <p id="stuExamMeta" class="section-sub">Thời gian: 15 phút • Cấu trúc: 3 Phần (TN + Đ/S + TLN)</p>
-            </div>
-            <div class="row-wrap">
-              <button type="button" id="btnStudentPassOpen" class="btn btn-secondary btn-sm" onclick="toggleStudentPassDrawer()">Đổi mật khẩu</button>
-              <button type="button" id="btnGoToSeatMap" class="btn btn-primary" onclick="moSoDoChonGhe()">Chọn chỗ ngồi &amp; Vào thi</button>
-            </div>
-          </div>
-          <div id="stuCompletedBox" class="banner banner-positive hidden"></div>
-        </div>
-
-        <!-- Student Gradebook -->
-        <div class="tile stack-md">
-          <div class="row-between">
-            <div>
-              <h2 class="section-title">Sổ điểm Toán học của em</h2>
-              <p class="section-sub">Bấm vào từng ô TX để xem chi tiết bài làm; nhập điểm Giữa kỳ và Cuối kỳ để tính điểm trung bình.</p>
-            </div>
-            <div class="row-wrap">
-              <span id="stuYearAvgChip" class="chip">TB Cả năm: --</span>
-              <div class="seg-control">
-                <button type="button" id="stuTabHK1" class="seg-btn is-active" onclick="chonHocKyHocSinh(1)">Học kỳ 1</button>
-                <button type="button" id="stuTabHK2" class="seg-btn" onclick="chonHocKyHocSinh(2)">Học kỳ 2</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="stuPanelHK1" class="stack-md">
-            <div id="stuGridHK1" class="tx-grid"></div>
-            <div class="two-col-grid" style="gap: var(--space-md);">
-              <div class="field">
-                <label for="inpStuGK1">Giữa kỳ 1 (Hệ số 2)</label>
-                <input id="inpStuGK1" type="number" step="0.1" min="0" max="10" class="input" placeholder="0.0 – 10.0" oninput="tinhDiemTrungBinhHS()">
-              </div>
-              <div class="field">
-                <label for="inpStuCK1">Cuối kỳ 1 (Hệ số 3)</label>
-                <input id="inpStuCK1" type="number" step="0.1" min="0" max="10" class="input" placeholder="0.0 – 10.0" oninput="tinhDiemTrungBinhHS()">
-              </div>
-            </div>
-            <div class="banner banner-info">
-              <span>Điểm trung bình Học kỳ 1 (hiện hành)</span>
-              <strong id="stuAvgHK1" class="mono" style="font-size: 1.25rem;">--</strong>
-            </div>
-          </div>
-
-          <div id="stuPanelHK2" class="hidden stack-md">
-            <div id="stuGridHK2" class="tx-grid"></div>
-            <div class="two-col-grid" style="gap: var(--space-md);">
-              <div class="field">
-                <label for="inpStuGK2">Giữa kỳ 2 (Hệ số 2)</label>
-                <input id="inpStuGK2" type="number" step="0.1" min="0" max="10" class="input" placeholder="0.0 – 10.0" oninput="tinhDiemTrungBinhHS()">
-              </div>
-              <div class="field">
-                <label for="inpStuCK2">Cuối kỳ 2 (Hệ số 3)</label>
-                <input id="inpStuCK2" type="number" step="0.1" min="0" max="10" class="input" placeholder="0.0 – 10.0" oninput="tinhDiemTrungBinhHS()">
-              </div>
-            </div>
-            <div class="banner banner-info">
-              <span>Điểm trung bình Học kỳ 2 (hiện hành)</span>
-              <strong id="stuAvgHK2" class="mono" style="font-size: 1.25rem;">--</strong>
-            </div>
-          </div>
-
-          <div id="stuTxDetailBox" class="tile-white hidden stack-sm"></div>
-
-          <div class="row-wrap">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="luuDiemTruongHS()">Lưu điểm Giữa kỳ / Cuối kỳ</button>
-            <span id="stuSchoolSaveMsg" class="section-sub"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3B. STUDENT CLASSROOM SEAT PICKER -->
-      <div id="studentSeatView" class="hidden stack-lg">
-        <div class="row-between">
-          <div>
-            <h2 class="section-title">Chọn vị trí ghế em đang ngồi trong lớp</h2>
-            <p class="section-sub">Hãy đối chiếu hướng <strong>Bảng viết &amp; Bàn giáo viên</strong> phía trên để bấm đúng ghế của mình. Hệ thống sẽ tự động hiển thị mã đề gắn với ghế đó.</p>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="quayLaiDashboardHS()">Quay lại Sổ điểm</button>
-        </div>
-
-        <div class="row-wrap">
-          <span class="chip chip-neutral">Còn trống</span>
-          <span class="chip">Ghế em đang chọn</span>
-          <span class="chip chip-warning">Đã có bạn ngồi</span>
-        </div>
-
-        <div class="split-grid">
-          <div class="tile classroom-wrap">
-            <div class="board-bar">
-              <span>BẢNG VIẾT &amp; HƯỚNG PHÍA TRƯỚC LỚP</span>
-              <span class="teacher-desk">BÀN GIÁO VIÊN</span>
-            </div>
-
-            <div class="classroom-blocks">
-              <div class="block-box">
-                <div class="block-head">
-                  <span>Dãy A (Trái) • 4 cột × 6 hàng</span>
-                  <span class="mono">Hàng 1 → 6</span>
-                </div>
-                <div id="studentGridA" class="seat-grid"></div>
-              </div>
-
-              <div class="aisle-col" aria-hidden="true">LỐI ĐI GIỮA</div>
-
-              <div class="block-box">
-                <div class="block-head">
-                  <span>Dãy B (Phải) • 4 cột × 6 hàng</span>
-                  <span class="mono">Hàng 1 → 6</span>
-                </div>
-                <div id="studentGridB" class="seat-grid"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Confirmation Card -->
-          <div class="tile stack-md">
-            <h3 class="section-title" style="font-size: var(--subhead-size);">Xác nhận vị trí &amp; Mã đề</h3>
-            <div id="seatEmptyPrompt" class="banner banner-info">
-              <span>Bấm vào một ghế trống trên sơ đồ bên cạnh để xem mã đề thi được gán tại ghế đó.</span>
-            </div>
-
-            <div id="seatConfirmDetails" class="hidden stack-md">
-              <div class="tile-white stack-sm">
-                <span class="section-sub">Vị trí ghế đã chọn</span>
-                <strong id="confirmSeatLabel" style="font-family: var(--font-headline); font-size: 1.35rem;">Dãy A — Hàng 1, Cột 1</strong>
-                <span id="confirmSeatCoord" class="chip chip-neutral mono" style="align-self: flex-start;">A-H1C1</span>
-              </div>
-
-              <div class="tile-white stack-sm">
-                <span class="section-sub">Mã đề thi được phân bổ tại ghế này</span>
-                <strong id="confirmExamCodeLabel" style="font-family: var(--font-headline); font-size: 1.65rem; color: var(--primary);">Đề 01</strong>
-                <span id="confirmExamTitleLabel" class="section-sub">---</span>
-              </div>
-
-              <div class="banner banner-warning">
-                <span>Khi bắt đầu, hệ thống bật chế độ toàn màn hình và ghi nhận nếu rời khỏi màn hình quá 2 lần.</span>
-              </div>
-
-              <button type="button" class="btn btn-primary" onclick="xacNhanGheVaVaoThi()">Xác nhận ngồi ghế này &amp; Bắt đầu làm bài</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3C. STUDENT EXAM ROOM (ANTI-CHEAT + KATEX) -->
-      <div id="studentExamView" class="hidden stack-md">
-        <div class="exam-hud">
-          <div class="stack-sm" style="gap: var(--space-xs);">
-            <span id="hudExamName" style="font-weight: 700;">Kiểm tra Toán</span>
-            <span id="hudSeatAndCode" class="mono" style="font-size: 0.8125rem; opacity: 0.9;">Ghế A-H1C1 • Đề 01</span>
-          </div>
-          <div class="row-wrap">
-            <span id="hudExitBadge" class="chip chip-warning">Thoát màn hình: 0/2</span>
-            <span id="hudTimer" class="hud-timer">15:00</span>
-            <button type="button" id="btnSubmitExam" class="btn btn-primary btn-sm" onclick="yeuCauNopBai(this)">Nộp bài</button>
-          </div>
-        </div>
-
-        <div id="examWarningBanner" class="banner banner-error hidden" role="alert"></div>
-
-        <div id="examQuestionsContainer" class="stack-md"></div>
-      </div>
-    </section>
-  </div>
-
-  <api-shim></api-shim>
-  <script>
-    const ROSTER_DATA = [
-      [1, `11A9`, `Y A Mốt H Ra`, `rayamh_11a9`, `SanSang`],
-      [2, `11A9`, `Đặng Trần Gia Bảo`, `baodtg_11a9`, `SanSang`],
-      [3, `11A9`, `Nguyễn Hoàng Duy Bảo`, `baonhd_11a9`, `SanSang`],
-      [4, `11A9`, `H Bội Êban`, `ebanhb_11a9`, `SanSang`],
-      [5, `11A9`, `Hồ Hoàng Chi`, `chihh_11a9`, `SanSang`],
-      [6, `11A9`, `Nguyễn Thị Chuyên`, `chuyennt_11a9`, `SanSang`],
-      [7, `11A9`, `H Đa Ni Êya`, `eyahdn_11a9`, `SanSang`],
-      [8, `11A9`, `Trần Phạm Ngọc Khánh Đăng`, `dangtpnk_11a9`, `SanSang`],
-      [9, `11A9`, `Lý Trung Hiếu`, `hieult_11a9`, `SanSang`],
-      [10, `11A9`, `Vũ Trung Hiếu`, `hieuvt_11a9`, `SanSang`],
-      [11, `11A9`, `Nguyễn Văn Huy`, `huynv_11a9`, `SanSang`],
-      [12, `11A9`, `H Huyền Êban`, `ebanhh_11a9`, `SanSang`],
-      [13, `11A9`, `H Hương Êban`, `ebanhh2_11a9`, `SanSang`],
-      [14, `11A9`, `Lê Quốc Luận`, `luanlq_11a9`, `SanSang`],
-      [15, `11A9`, `H Mel Bkrông`, `bkronghm_11a9`, `SanSang`],
-      [16, `11A9`, `Vũ Đức Minh`, `minhvd_11a9`, `SanSang`],
-      [17, `11A9`, `Nguyễn Trà My`, `mynt_11a9`, `SanSang`],
-      [18, `11A9`, `Đỗ Phương Thảo Ny`, `nydpt_11a9`, `SanSang`],
-      [19, `11A9`, `Lê Thanh Ngân`, `nganlt_11a9`, `SanSang`],
-      [20, `11A9`, `Chu Thị Yến Nhi`, `nhicty_11a9`, `SanSang`],
-      [21, `11A9`, `H Nhi Êban`, `ebanhn_11a9`, `SanSang`],
-      [22, `11A9`, `H Nhoai Byă`, `byahn_11a9`, `DaNop`],
-      [23, `11A9`, `Lại Minh Phương`, `phuonglm_11a9`, `SanSang`],
-      [24, `11A9`, `Nguyễn Mỹ Phương`, `phuongnm_11a9`, `SanSang`],
-      [25, `11A9`, `Phạm Ngọc Huyền Trang`, `trangpnh_11a9`, `SanSang`],
-      [26, `11A9`, `Lý Thiên Trường`, `truonglt_11a9`, `SanSang`],
-      [27, `11A9`, `Trần Hoàn Vũ`, `vuth_11a9`, `SanSang`],
-      [28, `11A9`, `Cai Đỗ Vương`, `vuongcd_11a9`, `SanSang`],
-      [29, `11A9`, `Lê Đức Vượng`, `vuongld_11a9`, `SanSang`],
-      [30, `11A9`, `Lương Thị Tường Vy`, `vyltt_11a9`, `SanSang`],
-      [31, `11A9`, `Lê Phương Hoàng Hiếu`, `hieulph_11a9`, `SanSang`],
-      [32, `11A9`, `H Yi Ôn Niê`, `niehyo_11a9`, `SanSang`],
-      [33, `11A9`, `Y - Huyt-Bkrông`, `huyt-bkrongy-_11a9`, `SanSang`],
-      [34, `11A9`, `Phan Gia Bảo`, `baopg_11a9`, `SanSang`],
-      [35, `11A9`, `Trần Vũ Trường`, `truongtv_11a9`, `SanSang`],
-      [36, `12A5`, `Bùi Thanh An`, `anbt_12a5`, `SanSang`],
-      [37, `12A5`, `Phạm Thị Hoàng Anh`, `anhpth_12a5`, `SanSang`],
-      [38, `12A5`, `Trần Nguyễn Mai Anh`, `anhtnm_12a5`, `SanSang`],
-      [39, `12A5`, `Nguyễn Hoàng Thanh Bình`, `binhnht_12a5`, `SanSang`],
-      [40, `12A5`, `Vũ Thị Kim Châu`, `chauvtk_12a5`, `SanSang`],
-      [41, `12A5`, `Đàm Phương Chi`, `chidp_12a5`, `SanSang`],
-      [42, `12A5`, `Nguyễn Phan Linh Đan`, `dannpl_12a5`, `SanSang`],
-      [43, `12A5`, `Đàm Quang Đạt`, `datdq_12a5`, `SanSang`],
-      [44, `12A5`, `Phạm Công Thành Đạt`, `datpct_12a5`, `SanSang`],
-      [45, `12A5`, `Trần Tiến Đạt`, `dattt_12a5`, `SanSang`],
-      [46, `12A5`, `Mai Thụy Tâm Giao`, `giaomtt_12a5`, `SanSang`],
-      [47, `12A5`, `Nguyễn Thị Thái Hà`, `hantt_12a5`, `SanSang`],
-      [48, `12A5`, `Đặng Thùy Ngọc Hân`, `handtn_12a5`, `SanSang`],
-      [49, `12A5`, `Vũ Thị Thanh Hằng`, `hangvtt_12a5`, `SanSang`],
-      [50, `12A5`, `Nguyễn Trọng Hào`, `haont_12a5`, `SanSang`],
-      [51, `12A5`, `Dương Đình Trung Hậu`, `hauddt_12a5`, `SanSang`],
-      [52, `12A5`, `Hồ Thị Thanh Hiền`, `hienhtt_12a5`, `SanSang`],
-      [53, `12A5`, `H Li Sa Kbuôr`, `kbuorhls_12a5`, `SanSang`],
-      [54, `12A5`, `Nguyễn Thị Bảo Linh`, `linhntb_12a5`, `SanSang`],
-      [55, `12A5`, `Triệu Lê Thùy Linh`, `linhtlt_12a5`, `SanSang`],
-      [56, `12A5`, `Hứa Đức Bảo Lộc`, `lochdb_12a5`, `SanSang`],
-      [57, `12A5`, `Phạm Nguyễn Khả Minh`, `minhpnk_12a5`, `SanSang`],
-      [58, `12A5`, `Lê Hoàng Hà My`, `mylhh_12a5`, `SanSang`],
-      [59, `12A5`, `Nghiêm Thị Ngân`, `ngannt_12a5`, `SanSang`],
-      [60, `12A5`, `Trần Thị Ngọc Nhi`, `nhittn_12a5`, `SanSang`],
-      [61, `12A5`, `Nguyễn Bùi Thị Ái Như`, `nhunbta_12a5`, `SanSang`],
-      [62, `12A5`, `Nguyễn Vũ Đại Phát`, `phatnvd_12a5`, `SanSang`],
-      [63, `12A5`, `Cao Thị Anh Phương`, `phuongcta_12a5`, `SanSang`],
-      [64, `12A5`, `Phạm Mai Phương`, `phuongpm_12a5`, `SanSang`],
-      [65, `12A5`, `Nguyễn Ngọc Trúc Quỳnh`, `quynhnnt_12a5`, `SanSang`],
-      [66, `12A5`, `Vũ Tấn Tài`, `taivt_12a5`, `SanSang`],
-      [67, `12A5`, `Đặng Lê Phương Thảo`, `thaodlp_12a5`, `SanSang`],
-      [68, `12A5`, `Trần Thị Thu Thảo`, `thaottt_12a5`, `SanSang`],
-      [69, `12A5`, `Hà Minh Thư`, `thuhm_12a5`, `SanSang`],
-      [70, `12A5`, `Trương Thị Thùy Trang`, `trangttt_12a5`, `SanSang`],
-      [71, `12A5`, `Lê Thanh Trúc`, `truclt_12a5`, `SanSang`],
-      [72, `12A5`, `Phạm Lê Thanh Trúc`, `trucplt_12a5`, `SanSang`],
-      [73, `12A5`, `Hoàng Anh Tuấn`, `tuanha_12a5`, `SanSang`],
-      [74, `12A5`, `Lê Thị Bích Uyên`, `uyenltb_12a5`, `SanSang`],
-      [75, `12A5`, `Phạm Nguyễn Khánh Uyên`, `uyenpnk_12a5`, `SanSang`],
-      [76, `12A5`, `Thái Thị Tú Uyên`, `uyenttt_12a5`, `SanSang`],
-      [77, `12A5`, `Vũ Khánh Vy`, `vyvk_12a5`, `SanSang`],
-      [78, `12A5`, `Nguyễn Ngọc Thùy Dung`, `dungnnt_12a5`, `SanSang`],
-      [79, `12A5`, `Trần Thị Kim Tiến`, `tienttk_12a5`, `SanSang`],
-      [80, `11A4`, `Lôi Thuỳ An`, `anlt_11a4`, `SanSang`],
-      [81, `11A4`, `Lương Trần Ngọc Anh`, `anhltn_11a4`, `SanSang`],
-      [82, `11A4`, `Nguyễn Nhật Anh`, `anhnn_11a4`, `SanSang`],
-      [83, `11A4`, `Nguyễn Thảo Anh`, `anhnt_11a4`, `SanSang`],
-      [84, `11A4`, `Nguyễn Trần Hải Anh`, `anhnth_11a4`, `SanSang`],
-      [85, `11A4`, `Vũ Phan Hoàng Anh`, `anhvph_11a4`, `SanSang`],
-      [86, `11A4`, `Trần Đào Gia Bảo`, `baotdg_11a4`, `SanSang`],
-      [87, `11A4`, `Phạm Ngọc Diễm`, `diempn_11a4`, `SanSang`],
-      [88, `11A4`, `Mai Tiến Dũng`, `dungmt_11a4`, `SanSang`],
-      [89, `11A4`, `Hà Linh Đan`, `danhl_11a4`, `SanSang`],
-      [90, `11A4`, `Lê Thành Đồng`, `donglt_11a4`, `SanSang`],
-      [91, `11A4`, `Lương Đức Hải`, `haild_11a4`, `SanSang`],
-      [92, `11A4`, `Phạm Minh Hồng`, `hongpm_11a4`, `SanSang`],
-      [93, `11A4`, `Dương Đức Huy`, `huydd_11a4`, `SanSang`],
-      [94, `11A4`, `Vương Nguyễn Đăng Huy`, `huyvnd_11a4`, `SanSang`],
-      [95, `11A4`, `Nguyễn Trọng Linh`, `linhnt_11a4`, `SanSang`],
-      [96, `11A4`, `Phạm Nhật Mai`, `maipn_11a4`, `SanSang`],
-      [97, `11A4`, `Phan Hữu Mạnh`, `manhph_11a4`, `SanSang`],
-      [98, `11A4`, `Hoàng Anh Minh`, `minhha_11a4`, `SanSang`],
-      [99, `11A4`, `Vũ Hoàng Tiến Nam`, `namvht_11a4`, `SanSang`],
-      [100, `11A4`, `Đinh Bảo Ngọc`, `ngocdb_11a4`, `SanSang`],
-      [101, `11A4`, `Phan Trung Nguyên`, `nguyenpt_11a4`, `SanSang`],
-      [102, `11A4`, `Võ Thành Nhân`, `nhanvt_11a4`, `SanSang`],
-      [103, `11A4`, `Bùi Nguyễn Phương Nhi`, `nhibnp_11a4`, `SanSang`],
-      [104, `11A4`, `Vũ Thị Ái Nhi`, `nhivta_11a4`, `SanSang`],
-      [105, `11A4`, `Nguyễn Bảo Quy`, `quynb_11a4`, `SanSang`],
-      [106, `11A4`, `Nguyễn Trần Như Quỳnh`, `quynhntn_11a4`, `SanSang`],
-      [107, `11A4`, `Nguyễn Minh Tiến`, `tiennm_11a4`, `SanSang`],
-      [108, `11A4`, `Bùi Phạm Tuấn Tú`, `tubpt_11a4`, `SanSang`],
-      [109, `11A4`, `H Tuyền Bkrông`, `bkronght_11a4`, `SanSang`],
-      [110, `11A4`, `Hoàng Nguyễn Hoài Thư`, `thuhnh_11a4`, `SanSang`],
-      [111, `11A4`, `Lương Phạm Anh Thư`, `thulpa_11a4`, `SanSang`],
-      [112, `11A4`, `Hoàng Thị Thùy Trâm`, `tramhtt_11a4`, `SanSang`],
-      [113, `11A4`, `Nguyễn Ngọc Bảo Trâm`, `tramnnb_11a4`, `SanSang`],
-      [114, `11A4`, `Văn Thị Bảo Trâm`, `tramvtb_11a4`, `SanSang`],
-      [115, `11A4`, `Phạm Thị Ngọc Trân`, `tranptn_11a4`, `SanSang`],
-      [116, `11A4`, `Vũ Ngọc Thanh Trúc`, `trucvnt_11a4`, `SanSang`],
-      [117, `11A4`, `Nguyễn Thị Kim Uyên`, `uyenntk_11a4`, `SanSang`],
-      [118, `11A4`, `Vũ Phương Uyên`, `uyenvp_11a4`, `SanSang`],
-      [119, `11A4`, `Bùi Khánh Vi`, `vibk_11a4`, `SanSang`],
-      [120, `11A4`, `Lê Vũ Kiều Vy`, `vylvk_11a4`, `SanSang`],
-      [121, `11A4`, `Mai Vũ Thảo Vy`, `vymvt_11a4`, `SanSang`],
-      [122, `11A4`, `Y Wook Ya`, `yayw_11a4`, `SanSang`],
-      [123, `11A4`, `Nguyễn Thu Trang`, `trangnt_11a4`, `SanSang`]
-    ];
-
-    const DEFAULT_EXAMS = [
-      {
-        maKyThi: `TX1_12A5`,
-        tenKyThi: `Kiểm tra Chương II - Toán 12 (Vectơ & Tọa độ Oxyz)`,
-        thoiGian: 15,
-        trangThai: `DangMo`,
-        cauTruc: `3Phan|3|4|3`,
-        lopApDung: `12A5`,
-        dotThiCotK: `TX1_HK1`
-      },
-      {
-        maKyThi: `TX1_11A9`,
-        tenKyThi: `Kiểm tra TX1_11A9 - Chương IV. Quan hệ song song trong không gian`,
-        thoiGian: 15,
-        trangThai: `DaKhoa`,
-        cauTruc: `3Phan|5|5|0`,
-        lopApDung: `11A9`,
-        dotThiCotK: `TX1_HK1`
-      },
-      {
-        maKyThi: `TX1_HK1`,
-        tenKyThi: `Kiểm tra TX1_HK1 - Chương II (Khối 12)`,
-        thoiGian: 45,
-        trangThai: `DaKhoa`,
-        cauTruc: `3Phan|5|5|0`,
-        lopApDung: `12`,
-        dotThiCotK: `TX1_HK1`
-      },
-      {
-        maKyThi: `TX1_10A4`,
-        tenKyThi: `Kiểm tra TX1_10A4 - Chương IV. Vectơ`,
-        thoiGian: 15,
-        trangThai: `DaKhoa`,
-        cauTruc: `3Phan|3|4|3`,
-        lopApDung: `10`,
-        dotThiCotK: `TX1_HK1`
-      }
-    ];
-
-    const DEFAULT_QUESTIONS = [
-      // Mã đề 01
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `01`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, cho hai vectơ $\\vec{u} = (2; -1; 3)$ và $\\vec{v} = (1; 4; -2)$. Tọa độ của vectơ $\\vec{u} + \\vec{v}$ là:`,
-        dapAnDung: `$(3; 3; 1)$`, nhieu1: `$(1; -5; 5)$`, nhieu2: `$(3; -3; 1)$`, nhieu3: `$(2; -4; -6)$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `01`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, khoảng cách từ điểm $M(3; -4; 0)$ đến gốc tọa độ $O$ bằng:`,
-        dapAnDung: `$5$`, nhieu1: `$7$`, nhieu2: `$\\sqrt{7}$`, nhieu3: `$25$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `01`, dotThiCotK: `TX1_HK1`, loai: `DungSai`,
-        noiDung: `Trong không gian $Oxyz$, cho tam giác $ABC$ với $A(1; 0; 2)$, $B(3; 2; -1)$, $C(-1; 4; 5)$. Xét tính đúng sai của các mệnh đề:`,
-        dapAnDung: `D|S|D|S`,
-        nhieu1: `Tọa độ vectơ $\\overrightarrow{AB} = (2; 2; -3)$. || Trung điểm $M$ của $AB$ có tọa độ $(2; 1; 1)$.`,
-        nhieu2: `Trọng tâm $G$ của tam giác $ABC$ là $(1; 2; 2)$. || Độ dài đoạn $AB$ bằng $\\sqrt{15}$.`,
-        nhieu3: ``
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `01`, dotThiCotK: `TX1_HK1`, loai: `TraLoiNgan`,
-        noiDung: `Trong không gian $Oxyz$, cho $\\vec{a} = (2; -3; 4)$ và $\\vec{b} = (5; 2; 1)$. Tính tích vô hướng $\\vec{a} \\cdot \\vec{b}$.`,
-        dapAnDung: `8`, nhieu1: ``, nhieu2: ``, nhieu3: ``
-      },
-      // Mã đề 02
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `02`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, cho hai vectơ $\\vec{u} = (4; 1; -2)$ và $\\vec{v} = (-1; 3; 5)$. Tọa độ của vectơ $\\vec{u} + \\vec{v}$ là:`,
-        dapAnDung: `$(3; 4; 3)$`, nhieu1: `$(5; -2; -7)$`, nhieu2: `$(3; -4; 3)$`, nhieu3: `$(-4; 3; -10)$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `02`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, độ dài vectơ $\\vec{a} = (6; 0; 8)$ bằng:`,
-        dapAnDung: `$10$`, nhieu1: `$14$`, nhieu2: `$\\sqrt{14}$`, nhieu3: `$100$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `02`, dotThiCotK: `TX1_HK1`, loai: `DungSai`,
-        noiDung: `Trong không gian $Oxyz$, cho $A(2; 1; 0)$, $B(4; -1; 2)$, $C(0; 3; 4)$. Xét tính đúng sai:`,
-        dapAnDung: `D|D|S|S`,
-        nhieu1: `Tọa độ $\\overrightarrow{AB} = (2; -2; 2)$. || Trung điểm $AB$ là $(3; 0; 1)$.`,
-        nhieu2: `Trọng tâm tam giác $ABC$ là $(2; 1; 3)$. || Độ dài $AB = 2\\sqrt{2}$.`,
-        nhieu3: ``
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `02`, dotThiCotK: `TX1_HK1`, loai: `TraLoiNgan`,
-        noiDung: `Trong không gian $Oxyz$, cho $\\vec{a} = (3; 1; -2)$ và $\\vec{b} = (4; -2; 1)$. Tính tích vô hướng $\\vec{a} \\cdot \\vec{b}$.`,
-        dapAnDung: `8`, nhieu1: ``, nhieu2: ``, nhieu3: ``
-      },
-      // Mã đề 03
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `03`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, cho $\\vec{u} = (-2; 5; 1)$ và $\\vec{v} = (6; -2; 3)$. Tọa độ của $\\vec{u} + \\vec{v}$ là:`,
-        dapAnDung: `$(4; 3; 4)$`, nhieu1: `$(-8; 7; -2)$`, nhieu2: `$(4; -3; 4)$`, nhieu3: `$(8; 3; 4)$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `03`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, khoảng cách từ điểm $N(0; 5; -12)$ đến gốc tọa độ $O$ bằng:`,
-        dapAnDung: `$13$`, nhieu1: `$17$`, nhieu2: `$7$`, nhieu3: `$\\sqrt{17}$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `03`, dotThiCotK: `TX1_HK1`, loai: `DungSai`,
-        noiDung: `Trong không gian $Oxyz$, cho $A(0; 2; 1)$, $B(2; 4; -3)$, $C(4; 0; 5)$. Xét tính đúng sai:`,
-        dapAnDung: `D|S|D|D`,
-        nhieu1: `$\\overrightarrow{AB} = (2; 2; -4)$. || Trung điểm của $BC$ là $(3; 2; 2)$.`,
-        nhieu2: `Trọng tâm tam giác $ABC$ là $(2; 2; 1)$. || Độ dài $AB = 2\\sqrt{6}$.`,
-        nhieu3: ``
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `03`, dotThiCotK: `TX1_HK1`, loai: `TraLoiNgan`,
-        noiDung: `Trong không gian $Oxyz$, cho $\\vec{a} = (1; 4; -3)$ và $\\vec{b} = (6; 2; 1)$. Tính tích vô hướng $\\vec{a} \\cdot \\vec{b}$.`,
-        dapAnDung: `11`, nhieu1: ``, nhieu2: ``, nhieu3: ``
-      },
-      // Mã đề 04
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `04`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, cho $\\vec{u} = (5; -3; 2)$ và $\\vec{v} = (-2; 4; 1)$. Tọa độ của $\\vec{u} + \\vec{v}$ là:`,
-        dapAnDung: `$(3; 1; 3)$`, nhieu1: `$(7; -7; 1)$`, nhieu2: `$(3; 7; 3)$`, nhieu3: `$(-3; 1; 3)$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `04`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian $Oxyz$, môđun của vectơ $\\vec{a} = (1; 2; 2)$ bằng:`,
-        dapAnDung: `$3$`, nhieu1: `$5$`, nhieu2: `$9$`, nhieu3: `$\\sqrt{5}$`
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `04`, dotThiCotK: `TX1_HK1`, loai: `DungSai`,
-        noiDung: `Trong không gian $Oxyz$, cho $A(-1; 3; 2)$, $B(1; 1; 4)$, $C(3; 5; 0)$. Xét tính đúng sai:`,
-        dapAnDung: `D|D|S|D`,
-        nhieu1: `$\\overrightarrow{AB} = (2; -2; 2)$. || Trung điểm của $AB$ là $(0; 2; 3)$.`,
-        nhieu2: `Trọng tâm tam giác $ABC$ là $(1; 3; 3)$. || Độ dài $AB = 2\\sqrt{3}$.`,
-        nhieu3: ``
-      },
-      {
-        maKyThi: `TX1_12A5`, maDeCon: `04`, dotThiCotK: `TX1_HK1`, loai: `TraLoiNgan`,
-        noiDung: `Trong không gian $Oxyz$, cho $\\vec{a} = (4; -1; 2)$ và $\\vec{b} = (2; 3; 5)$. Tính tích vô hướng $\\vec{a} \\cdot \\vec{b}$.`,
-        dapAnDung: `15`, nhieu1: ``, nhieu2: ``, nhieu3: ``
-      },
-      // Sample 11A9 questions
-      {
-        maKyThi: `TX1_11A9`, maDeCon: `01`, dotThiCotK: `TX1_HK1`, loai: `TracNghiem`,
-        noiDung: `Trong không gian, hai đường thẳng phân biệt cùng song song với một đường thẳng thứ ba thì:`,
-        dapAnDung: `Song song với nhau`, nhieu1: `Chéo nhau`, nhieu2: `Cắt nhau`, nhieu3: `Vuông góc với nhau`
-      },
-      {
-        maKyThi: `TX1_11A9`, maDeCon: `01`, dotThiCotK: `TX1_HK1`, loai: `DungSai`,
-        noiDung: `Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $M, N$ lần lượt là trung điểm $SA, SB$.`,
-        dapAnDung: `D|D|S|D`,
-        nhieu1: `$MN \\parallel AB$. || $MN \\parallel (ABCD)$.`,
-        nhieu2: `$SA$ và $CD$ cắt nhau. || $(SAB)$ cắt $(ABCD)$ theo giao tuyến $AB$.`,
-        nhieu3: ``
-      }
-    ];
-
-    const DEFAULT_RULES = {
-      TX1_HK1: `CaoNhat`, TX2_HK1: `CaoNhat`, TX3_HK1: `CaoNhat`, TX4_HK1: `CaoNhat`,
-      TX1_HK2: `CaoNhat`, TX2_HK2: `CaoNhat`, TX3_HK2: `CaoNhat`, TX4_HK2: `CaoNhat`, TX5_HK2: `CaoNhat`
-    };
-
-    const CODE_LIST_ALL = [`01`, `02`, `03`, `04`, `05`, `06`, `07`, `08`];
-
-    let appState = {
-      scriptEndpoint: ``,
-      defaultDriveFolder: ``,
-      students: [],
-      passwords: {},
-      exams: [],
-      questions: [],
-      rules: {},
-      scores: [],
-      schoolScores: {},
-      seatMaps: {},
-      seatClaims: {},
-      seatCodeCounts: {}
-    };
-
-    let session = {
-      role: null,
-      user: null,
-      adminTab: 1,
-      seatMode: `swap`,
-      swapSourceSeat: null,
-      paintCode: `01`,
-      hoverSeatId: null,
-      selectedAdminExam: `TX1_12A5`,
-      studentSelectedSeat: null,
-      studentExamObj: null,
-      studentExamCode: null,
-      studentExamQs: [],
-      isTesting: false,
-      exitCount: 0,
-      timerHandle: null,
-      secondsLeft: 900,
-      selectedTxKey: null
-    };
-
-    // Build all 48 seats: Block A (4 cols x 6 rows) & Block B (4 cols x 6 rows)
-    function buildSeatCatalog() {
-      const seats = [];
-      [`A`, `B`].forEach((block, bIdx) => {
-        for (let r = 0; r < 6; r++) {
-          for (let c = 0; c < 4; c++) {
-            const id = `${block}-H${r + 1}C${c + 1}`;
-            seats.push({
-              id,
-              block,
-              row: r,
-              col: c,
-              globalCol: bIdx === 0 ? c : c + 5,
-              label: `Dãy ${block} — Hàng ${r + 1}, Cột ${c + 1}`
+      // Đọc danh sách Học sinh từ tab HocSinh
+      var sheetHS = ss.getSheetByName("HocSinh");
+      var dsLop = [];
+      var dsHocSinh = [];
+      
+      if (sheetHS && sheetHS.getLastRow() > 1) {
+        var dataHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, Math.max(sheetHS.getLastColumn(), 8)).getValues();
+        for (var j = 0; j < dataHS.length; j++) {
+          var rowHS = dataHS[j];
+          var maHS = String(rowHS[0]).trim().toLowerCase();
+          var hoTen = String(rowHS[1] || "").trim();
+          var lop = String(rowHS[2] || "").trim();
+          var viTriNgoi = String(rowHS[6] || "").trim(); // Cột G: ViTriNgoi
+          var trangThaiThi = String(rowHS[7] || "SanSang").trim(); // Cột H: TrangThai
+
+          if (maHS) {
+            if (lop && dsLop.indexOf(lop) === -1) {
+              dsLop.push(lop);
+            }
+            dsHocSinh.push({
+              maHS: maHS,
+              hoTen: hoTen,
+              lop: lop,
+              viTriNgoi: viTriNgoi,
+              trangThaiThi: trangThaiThi
             });
           }
         }
-      });
-      return seats;
-    }
-
-    const SEAT_CATALOG = buildSeatCatalog();
-
-    function getDefaultState() {
-      const students = ROSTER_DATA.map((row) => ({
-        stt: row[0],
-        lop: row[1],
-        hoTen: row[2],
-        taiKhoan: row[3],
-        trangThaiThi: row[4]
-      }));
-      const initialMap = generateOptimalStaggeredMap(4);
-      const seatMaps = {};
-      const seatCodeCounts = {};
-      DEFAULT_EXAMS.forEach((ex) => {
-        seatMaps[ex.maKyThi] = Object.assign({}, initialMap);
-        seatCodeCounts[ex.maKyThi] = 4;
-      });
-      return {
-        scriptEndpoint: ``,
-        defaultDriveFolder: ``,
-        students,
-        passwords: {},
-        exams: JSON.parse(JSON.stringify(DEFAULT_EXAMS)),
-        questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
-        rules: Object.assign({}, DEFAULT_RULES),
-        scores: [
-          {
-            thoiGian: `03/12/2026 08:42`,
-            maKyThi: `TX1_11A9`,
-            ghe: `A-H3C2`,
-            maDeCon: `01`,
-            taiKhoan: `byahn_11a9`,
-            hoTen: `H Nhoai Byă`,
-            lop: `11A9`,
-            diem: 8.5,
-            soLanThoat: 0,
-            chiTiet: `I.1:Đ | II.1:3/4`
-          }
-        ],
-        schoolScores: {},
-        seatMaps,
-        seatClaims: {},
-        seatCodeCounts
-      };
-    }
-
-    // Distance penalty & Radius-2 Anti-Collision Algorithm
-    function computeSeatPairPenalty(s1, s2) {
-      if (s1.id === s2.id) return 0;
-      const dr = Math.abs(s1.row - s2.row);
-      if (s1.block === s2.block) {
-        const dc = Math.abs(s1.col - s2.col);
-        const maxD = Math.max(dc, dr);
-        const manD = dc + dr;
-        if (maxD > 2) return 0;
-        if (manD === 1) return 1000;
-        if (dc === 1 && dr === 1) return 600;
-        if (manD === 2) return 180;
-        return 45;
-      } else {
-        // Across the aisle: col 3 of A vs col 0 of B
-        const dcGlobal = Math.abs(s1.globalCol - s2.globalCol);
-        if (dcGlobal === 2 && dr <= 1) return 90;
-        return 0;
       }
+
+      // Đọc cấu hình kỳ thi hiện tại và Sơ đồ gán mã đề vào ghế
+      var sheetConfig = ss.getSheetByName("CauHinh");
+      var cauHinh = { nhomDe: "", lopApDung: "ALL", thoiGian: 15, trangThai: "DONG" };
+      var soDoGhe = {}; // { "L-H1-C1": "12B2_01", ... }
+
+      if (sheetConfig && sheetConfig.getLastRow() > 1) {
+        var rowCfg = sheetConfig.getRange(2, 1, 1, 5).getValues()[0];
+        cauHinh.nhomDe = String(rowCfg[0] || "").trim();
+        cauHinh.lopApDung = String(rowCfg[1] || "ALL").trim();
+        cauHinh.thoiGian = Number(rowCfg[2]) || 15;
+        cauHinh.trangThai = String(rowCfg[3] || "DONG").trim();
+        try {
+          if (rowCfg[4]) {
+            soDoGhe = JSON.parse(String(rowCfg[4]));
+          }
+        } catch (eCfg) {}
+      }
+
+      return phanHoiJSON({
+        status: "success",
+        dsNhomDe: dsNhomDe,
+        dsChiTietDe: dsChiTietDe,
+        dsLop: dsLop,
+        dsHocSinh: dsHocSinh,
+        cauHinh: cauHinh,
+        soDoGhe: soDoGhe
+      });
+    } catch (err) {
+      return phanHoiJSON({ status: "error", message: err.toString() });
+    }
+  }
+
+  // 1.3. Học sinh lấy thông tin phòng thi & sơ đồ mã đề ghế ngồi
+  if (action === "layThongTinPhongThi") {
+    try {
+      var ss = getSpreadsheet();
+      var sheetConfig = ss.getSheetByName("CauHinh");
+      var cauHinh = { nhomDe: "", lopApDung: "ALL", thoiGian: 15, trangThai: "DONG" };
+      var soDoGhe = {};
+
+      if (sheetConfig && sheetConfig.getLastRow() > 1) {
+        var rowC = sheetConfig.getRange(2, 1, 1, 5).getValues()[0];
+        cauHinh.nhomDe = String(rowC[0] || "").trim();
+        cauHinh.lopApDung = String(rowC[1] || "ALL").trim();
+        cauHinh.thoiGian = Number(rowC[2]) || 15;
+        cauHinh.trangThai = String(rowC[3] || "DONG").trim();
+        try {
+          if (rowC[4]) soDoGhe = JSON.parse(String(rowC[4]));
+        } catch (eC) {}
+      }
+
+      // Lấy danh sách các ghế đã có học sinh khác đăng ký trong lớp
+      var lop = (e.parameter.lop || "").trim();
+      var sheetHS = ss.getSheetByName("HocSinh");
+      var gheDaChon = {}; // { "L-H1-C1": "Nguyen Van B" }
+
+      if (sheetHS && sheetHS.getLastRow() > 1) {
+        var dataH = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, 7).getValues();
+        for (var k = 0; k < dataH.length; k++) {
+          var lopHS = String(dataH[k][2] || "").trim();
+          var viTri = String(dataH[k][6] || "").trim();
+          var tenHS = String(dataH[k][1] || "").trim();
+          if (viTri && (!lop || lop === lopHS)) {
+            gheDaChon[viTri] = tenHS;
+          }
+        }
+      }
+
+      return phanHoiJSON({
+        status: "success",
+        cauHinh: cauHinh,
+        soDoGhe: soDoGhe,
+        gheDaChon: gheDaChon
+      });
+    } catch (err) {
+      return phanHoiJSON({ status: "error", message: err.toString() });
+    }
+  }
+
+  // 1.4. Học sinh tải câu hỏi đề thi theo Mã Đề được gán tại ghế
+  if (action === "layDeThiTheoMa") {
+    try {
+      var maDeCanLay = (e.parameter.maDe || "").trim();
+      var ss = getSpreadsheet();
+      var sheetDe = ss.getSheetByName("DeBenNgoai") || ss.getSheetByName("DeGoc");
+      var cauHoiList = [];
+
+      if (sheetDe && sheetDe.getLastRow() > 1) {
+        var dataDe = sheetDe.getRange(2, 1, sheetDe.getLastRow() - 1, 11).getValues();
+        for (var i = 0; i < dataDe.length; i++) {
+          var maDeRow = String(dataDe[i][0]).trim();
+          if (!maDeCanLay || maDeRow === maDeCanLay) {
+            cauHoiList.push({
+              maDe: maDeRow,
+              loai: dataDe[i][1] || 1,
+              stt: dataDe[i][2] || (cauHoiList.length + 1),
+              phan: dataDe[i][3] || "TN",
+              noiDung: dataDe[i][4] || "",
+              hinhAnh: dataDe[i][5] || "",
+              dapAnA: dataDe[i][6] || "",
+              dapAnB: dataDe[i][7] || "",
+              dapAnC: dataDe[i][8] || "",
+              dapAnD: dataDe[i][9] || "",
+              nhomDe: dataDe[i][10] || ""
+            });
+          }
+        }
+      }
+
+      return phanHoiJSON({
+        status: "success",
+        maDe: maDeCanLay,
+        soLuong: cauHoiList.length,
+        cauHoi: cauHoiList
+      });
+    } catch (err) {
+      return phanHoiJSON({ status: "error", message: err.toString() });
+    }
+  }
+
+  return phanHoiJSON({
+    status: "ok",
+    message: "Hệ thống API Đồng Bộ 2 Chiều Google Sheet đang hoạt động sẵn sàng!"
+  });
+}
+
+// =========================================================================================
+// 2. HÀM DOPOST: NHẬN DỮ LIỆU TỪ CLIENT GHI THẲNG VÀO SHEET (NỘP BÀI, XẾP GHẾ, CẤU HÌNH)
+// =========================================================================================
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var action = data.action;
+    var ss = getSpreadsheet();
+
+    // =====================================================================================
+    // 2.1. HỌC SINH NỘP BÀI -> GHI ĐIỂM NGAY VÀO TAB BANGDIEM VÀ CẬP NHẬT TRẠNG THÁI
+    // =====================================================================================
+    if (action === "submitExam") {
+      var sheetBD = ss.getSheetByName("BangDiem");
+      if (!sheetBD) {
+        sheetBD = ss.insertSheet("BangDiem");
+        sheetBD.appendRow([
+          "ThoiGian", "MaKyThi", "TaiKhoan", "HoTen", "Lop",
+          "MaDe", "ViTriNgoi", "DiemSo", "SoCauDung", "TongSoCau",
+          "SoLanThoat", "ChiTiet"
+        ]);
+        sheetBD.setFrozenRows(1);
+      }
+
+      var thoiGianNop = new Date();
+      var maKyThi = String(data.maKyThi || "TX1").trim();
+      var taiKhoan = String(data.taiKhoan || "").trim().toLowerCase();
+      var hoTen = String(data.hoTen || "").trim();
+      var lop = String(data.lop || "").trim();
+      var maDe = String(data.maDe || "").trim();
+      var viTriNgoi = String(data.viTriNgoi || "").trim();
+      var diemSo = Number(data.diemSo) || 0;
+      var soCauDung = Number(data.soCauDung) || 0;
+      var tongSoCau = Number(data.tongSoCau) || 0;
+      var soLanThoat = Number(data.soLanThoat) || 0;
+      var chiTiet = String(data.chiTiet || "");
+
+      // Ghi dòng mới vào tab BangDiem
+      sheetBD.appendRow([
+        thoiGianNop,
+        maKyThi,
+        taiKhoan,
+        hoTen,
+        lop,
+        maDe,
+        viTriNgoi,
+        diemSo,
+        soCauDung,
+        tongSoCau,
+        soLanThoat,
+        chiTiet
+      ]);
+
+      // Cập nhật trạng thái trong tab HocSinh (đánh dấu DaThi)
+      var sheetHS = ss.getSheetByName("HocSinh");
+      if (sheetHS && sheetHS.getLastRow() > 1) {
+        var dataHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, 8).getValues();
+        for (var h = 0; h < dataHS.length; h++) {
+          if (String(dataHS[h][0]).trim().toLowerCase() === taiKhoan) {
+            sheetHS.getRange(h + 2, 7).setValue(viTriNgoi);     // Cột G: ViTriNgoi
+            sheetHS.getRange(h + 2, 8).setValue("DaThi");        // Cột H: TrangThaiThi
+            break;
+          }
+        }
+      }
+
+      // Đọc lại toàn bộ lịch sử điểm của học sinh này từ BangDiem để trả về ngay cho học sinh
+      var lichSuDiem = [];
+      var dataBD = sheetBD.getDataRange().getValues();
+      for (var b = 1; b < dataBD.length; b++) {
+        if (String(dataBD[b][2]).trim().toLowerCase() === taiKhoan) {
+          lichSuDiem.push({
+            thoiGian: dataBD[b][0],
+            maKyThi: dataBD[b][1],
+            maDe: dataBD[b][5],
+            diemSo: dataBD[b][7],
+            soLanThoat: dataBD[b][10]
+          });
+        }
+      }
+
+      return phanHoiJSON({
+        status: "success",
+        message: "Đã nộp bài và đồng bộ điểm thành công vào Google Sheet!",
+        diemSo: diemSo,
+        soCauDung: soCauDung,
+        tongSoCau: tongSoCau,
+        soLanThoat: soLanThoat,
+        lichSuDiem: lichSuDiem
+      });
     }
 
-    function evaluateMapConflicts(seatMap) {
-      let tier1Count = 0;
-      let tier2Count = 0;
-      let totalScore = 0;
-      const conflictSeatIds = {};
+    // =====================================================================================
+    // 2.2. HỌC SINH CHỌN CHỖ NGỒI HOẶC ADMIN ĐỔI CHỖ -> CẬP NHẬT CỘT G TAB HOCSINH
+    // =====================================================================================
+    if (action === "updateViTriNgoi") {
+      var sheetHS = ss.getSheetByName("HocSinh");
+      var targetMaHS = String(data.maHS || "").trim().toLowerCase();
+      var viTriMoi = String(data.viTriNgoi || "").trim();
 
-      for (let i = 0; i < SEAT_CATALOG.length; i++) {
-        const s1 = SEAT_CATALOG[i];
-        const c1 = seatMap[s1.id];
-        for (let j = i + 1; j < SEAT_CATALOG.length; j++) {
-          const s2 = SEAT_CATALOG[j];
-          if (seatMap[s2.id] !== c1) continue;
-          const pen = computeSeatPairPenalty(s1, s2);
-          if (pen > 0) {
-            totalScore += pen;
-            if (pen >= 600) {
-              tier1Count++;
-              conflictSeatIds[s1.id] = `tier1`;
-              conflictSeatIds[s2.id] = `tier1`;
-            } else {
-              tier2Count++;
-              if (!conflictSeatIds[s1.id]) conflictSeatIds[s1.id] = `tier2`;
-              if (!conflictSeatIds[s2.id]) conflictSeatIds[s2.id] = `tier2`;
+      if (sheetHS && sheetHS.getLastRow() > 1) {
+        var rangeHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, 7);
+        var valuesHS = rangeHS.getValues();
+        for (var i = 0; i < valuesHS.length; i++) {
+          if (String(valuesHS[i][0]).trim().toLowerCase() === targetMaHS) {
+            sheetHS.getRange(i + 2, 7).setValue(viTriMoi); // Cột G (cột 7)
+            return phanHoiJSON({ status: "success", message: "Đã lưu vị trí ghế vào Sheet!" });
+          }
+        }
+      }
+      return phanHoiJSON({ status: "error", message: "Không tìm thấy mã học sinh: " + targetMaHS });
+    }
+
+    // =====================================================================================
+    // 2.3. ADMIN LƯU SƠ ĐỒ MÃ ĐỀ ĐÃ GÁN SẴN VÀO TỪNG VỊ TRÍ GHẾ
+    // =====================================================================================
+    if (action === "saveSoDoGhe") {
+      var sheetConfig = ss.getSheetByName("CauHinh") || ss.insertSheet("CauHinh");
+      var soDoGheJSON = JSON.stringify(data.soDoGhe || {});
+      sheetConfig.getRange("E1").setValue("SoDoGheJSON");
+      sheetConfig.getRange("E2").setValue(soDoGheJSON);
+
+      return phanHoiJSON({
+        status: "success",
+        message: "Đã đồng bộ sơ đồ phân bổ mã đề của các ghế vào Google Sheet!"
+      });
+    }
+
+    // =====================================================================================
+    // 2.4. ADMIN MỞ PHÒNG THI & LƯU CẤU HÌNH
+    // =====================================================================================
+    if (action === "saveConfig") {
+      var sheetConfig = ss.getSheetByName("CauHinh") || ss.insertSheet("CauHinh");
+      var nhomDe = data.nhomDe || "";
+      var lopApDung = data.lopApDung || "ALL";
+      var thoiGian = data.thoiGian || 15;
+      var trangThai = data.trangThai || "MO";
+      var soDoGheJSON = JSON.stringify(data.soDoGhe || {});
+      
+      sheetConfig.getRange("A1:E1").setValues([["NhomDe", "LopApDung", "ThoiGian", "TrangThai", "SoDoGheJSON"]]);
+      sheetConfig.getRange("A2:E2").setValues([[nhomDe, lopApDung, thoiGian, trangThai, soDoGheJSON]]);
+
+      return phanHoiJSON({
+        status: "success",
+        message: "Đã kích hoạt mở phòng thi thành công trên Google Sheet!"
+      });
+    }
+
+    // =====================================================================================
+    // 2.5. ĐĂNG NHẬP (HỌC SINH HOẶC ADMIN) + TỰ ĐỘNG ĐỒNG BỘ ĐIỂM CŨ VỀ CLIENT
+    // =====================================================================================
+    if (action === "login") {
+      var username = String(data.username || "").trim().toLowerCase();
+      var password = String(data.password || "").trim();
+
+      // Tài khoản Admin
+      if (username === "admin" && (password === "admin123" || password === "giaovien")) {
+        return phanHoiJSON({
+          status: "success",
+          role: "admin",
+          hoTen: "Giáo Viên Quản Trị"
+        });
+      }
+
+      // Tài khoản Học sinh
+      var sheetHS = ss.getSheetByName("HocSinh");
+      if (sheetHS && sheetHS.getLastRow() > 1) {
+        var dataHS = sheetHS.getRange(2, 1, sheetHS.getLastRow() - 1, Math.max(sheetHS.getLastColumn(), 8)).getValues();
+        for (var k = 0; k < dataHS.length; k++) {
+          var u = String(dataHS[k][0]).trim().toLowerCase();
+          var p = String(dataHS[k][3] || "").trim(); // Cột D: MatKhau
+          var hoTen = String(dataHS[k][1] || "").trim();
+          var lop = String(dataHS[k][2] || "").trim();
+          var viTri = String(dataHS[k][6] || "").trim();
+          var trangThaiThi = String(dataHS[k][7] || "SanSang").trim();
+
+          if (u === username && p === password) {
+            // Lấy toàn bộ lịch sử điểm của em này từ BangDiem
+            var lichSuDiem = [];
+            var sheetBD = ss.getSheetByName("BangDiem");
+            if (sheetBD && sheetBD.getLastRow() > 1) {
+              var dataBD = sheetBD.getDataRange().getValues();
+              for (var b = 1; b < dataBD.length; b++) {
+                if (String(dataBD[b][2]).trim().toLowerCase() === u) {
+                  lichSuDiem.push({
+                    thoiGian: dataBD[b][0],
+                    maKyThi: dataBD[b][1],
+                    maDe: dataBD[b][5],
+                    diemSo: dataBD[b][7],
+                    soLanThoat: dataBD[b][10]
+                  });
+                }
+              }
             }
+
+            return phanHoiJSON({
+              status: "success",
+              role: "student",
+              maHS: u,
+              hoTen: hoTen,
+              lop: lop,
+              viTriNgoi: viTri,
+              trangThaiThi: trangThaiThi,
+              lichSuDiem: lichSuDiem
+            });
           }
         }
       }
-      return { tier1Count, tier2Count, totalScore, conflictSeatIds };
+      return phanHoiJSON({ status: "error", message: "Sai tên đăng nhập hoặc mật khẩu!" });
     }
 
-    function generateOptimalStaggeredMap(numCodes) {
-      const count = Math.max(4, Math.min(8, Number(numCodes) || 4));
-      const codes = CODE_LIST_ALL.slice(0, count);
+    return phanHoiJSON({ status: "error", message: "Hành động doPost không hợp lệ!" });
+  } catch (err) {
+    return phanHoiJSON({ status: "error", message: "Lỗi xử lý doPost: " + err.toString() });
+  }
+}
 
-      function shuffledCodes() {
-        const arr = codes.slice();
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = arr[i];
-          arr[i] = arr[j];
-          arr[j] = tmp;
-        }
-        return arr;
-      }
+function phanHoiJSON(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 
-      // Guaranteed 0-tier-1 & 0-across-aisle Latin tiling for 4 codes
-      if (count === 4) {
-        const perm = shuffledCodes();
-        const seatMap = {};
-        SEAT_CATALOG.forEach((s) => {
-          const rowShift = (s.row % 2) * 2;
-          const blockShift = s.block === `B` ? 2 : 0;
-          const idx = (s.col + rowShift + blockShift) % 4;
-          seatMap[s.id] = perm[idx];
-        });
-        return seatMap;
-      }
+// =========================================================================================
+// 3. HÀM QUÉT VÀ NẠP ĐỀ TỪ DRIVE VÀO TAB DEBENNGOAI
+// =========================================================================================
+function thucHienNapDeTuFolderDrive() {
+  var ss = getSpreadsheet();
+  var sheetDe = ss.getSheetByName("DeBenNgoai");
+  if (!sheetDe) {
+    sheetDe = ss.insertSheet("DeBenNgoai");
+    sheetDe.appendRow([
+      "MaDe", "Loai", "CauHoi", "Phan", "NoiDung", "HinhAnh",
+      "DapAnA", "DapAnB", "DapAnC", "DapAnD", "NhomDe"
+    ]);
+  }
 
-      // Best-of-5 restart local swap optimization for 6 or 8 codes
-      function seatLocalCost(idx, mapObj) {
-        const s1 = SEAT_CATALOG[idx];
-        const code1 = mapObj[s1.id];
-        let cost = 0;
-        for (let k = 0; k < SEAT_CATALOG.length; k++) {
-          if (k === idx) continue;
-          const s2 = SEAT_CATALOG[k];
-          if (mapObj[s2.id] === code1) {
-            cost += computeSeatPairPenalty(s1, s2);
-          }
-        }
-        return cost;
-      }
+  var folder = DriveApp.getFolderById(FOLDER_DE_DRIVE_ID);
+  var files = folder.getFiles();
+  var soFile = 0;
+  var tongSoCau = 0;
+  var dsMaDe = [];
 
-      let bestMap = null;
-      let bestScore = Infinity;
+  while (files.hasNext()) {
+    var file = files.next();
+    var fileName = file.getName();
+    var mime = file.getMimeType();
 
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const seatMap = {};
-        const perm = shuffledCodes();
-        const pool = [];
-        for (let i = 0; i < SEAT_CATALOG.length; i++) {
-          pool.push(perm[i % perm.length]);
-        }
-        for (let i = pool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = pool[i];
-          pool[i] = pool[j];
-          pool[j] = tmp;
-        }
-        SEAT_CATALOG.forEach((s, idx) => {
-          seatMap[s.id] = pool[idx];
-        });
+    if (fileName.indexOf(".xlsx") !== -1 || mime === MimeType.GOOGLE_SHEETS) {
+      soFile++;
+      var maDe = fileName.replace(".xlsx", "").trim();
+      dsMaDe.push(maDe);
 
-        for (let iter = 0; iter < 4000; iter++) {
-          const a = Math.floor(Math.random() * SEAT_CATALOG.length);
-          const b = Math.floor(Math.random() * SEAT_CATALOG.length);
-          if (a === b) continue;
-          const idA = SEAT_CATALOG[a].id;
-          const idB = SEAT_CATALOG[b].id;
-          if (seatMap[idA] === seatMap[idB]) continue;
+      var tempSS;
+      var fileIdToTrash = null;
 
-          const before = seatLocalCost(a, seatMap) + seatLocalCost(b, seatMap);
-          const tmp = seatMap[idA];
-          seatMap[idA] = seatMap[idB];
-          seatMap[idB] = tmp;
-          const after = seatLocalCost(a, seatMap) + seatLocalCost(b, seatMap);
-
-          if (after > before) {
-            seatMap[idB] = seatMap[idA];
-            seatMap[idA] = tmp;
-          }
-        }
-
-        const evalRes = evaluateMapConflicts(seatMap);
-        if (evalRes.totalScore < bestScore) {
-          bestScore = evalRes.totalScore;
-          bestMap = seatMap;
-        }
-        if (bestScore === 0) break;
-      }
-      return bestMap;
-    }
-
-    function getCodeToneClass(code) {
-      const idx = CODE_LIST_ALL.indexOf(String(code).trim());
-      const num = idx >= 0 ? idx + 1 : ((parseInt(code, 10) || 1) - 1) % 8 + 1;
-      return `code-tone-${num}`;
-    }
-
-    function isWithinRadius2(s1, s2) {
-      if (!s1 || !s2 || s1.id === s2.id) return false;
-      if (s1.block === s2.block) {
-        return Math.max(Math.abs(s1.col - s2.col), Math.abs(s1.row - s2.row)) <= 2;
-      }
-      const dcGlobal = Math.abs(s1.globalCol - s2.globalCol);
-      const dr = Math.abs(s1.row - s2.row);
-      return dcGlobal <= 2 && dr <= 1;
-    }
-
-    // Persistence via notebookAppApi
-    async function saveState() {
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
-          await window.notebookAppApi.setAppState(appState);
-        }
-      } catch (err) {
-        // Ignore transient serialization error
-      }
-    }
-
-    async function loadState() {
-      const base = getDefaultState();
-      try {
-        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === `object`) {
-            appState = Object.assign(base, saved);
-            if (!appState.students || appState.students.length === 0) appState.students = base.students;
-            if (!appState.exams || appState.exams.length === 0) appState.exams = base.exams;
-            if (!appState.questions || appState.questions.length === 0) appState.questions = base.questions;
-            if (!appState.seatMaps) appState.seatMaps = base.seatMaps;
-            return;
-          }
-        }
-      } catch (err) {
-        // Fallback to default state
-      }
-      appState = base;
-    }
-
-    async function callRemoteApi(payload) {
-      const raw = (appState.scriptEndpoint || ``).trim();
-      if (!raw) return null;
-      const endpoint = /^https?:\/\//i.test(raw) ? raw : `https:` + `//` + raw;
-      try {
-        const res = await fetch(endpoint, {
-          method: `POST`,
-          body: JSON.stringify(payload)
-        });
-        return await res.json();
-      } catch (err) {
-        return { status: `network_fallback`, message: `Không thể kết nối trực tiếp từ trình duyệt sandbox; đã cập nhật cục bộ.` };
-      }
-    }
-
-    // Helper UI functions
-    function showBanner(id, text, type) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.className = `banner banner-${type || 'info'}`;
-      el.textContent = text;
-      el.classList.remove(`hidden`);
-    }
-
-    function hideBanner(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add(`hidden`);
-    }
-
-    function updateSyncStatusUI() {
-      const pill = document.getElementById(`syncStatusPill`);
-      const inpEp = document.getElementById(`inpScriptEndpoint`);
-      const inpDf = document.getElementById(`inpDefaultDriveFolder`);
-      if (inpEp) inpEp.value = appState.scriptEndpoint || ``;
-      if (inpDf) inpDf.value = appState.defaultDriveFolder || ``;
-      if (!pill) return;
-      if (appState.scriptEndpoint) {
-        pill.className = `chip chip-positive`;
-        pill.textContent = `Đã cấu hình Google Sheets`;
+      if (mime === MimeType.GOOGLE_SHEETS) {
+        tempSS = SpreadsheetApp.openById(file.getId());
       } else {
-        pill.className = `chip chip-neutral`;
-        pill.textContent = `Chế độ cục bộ (Đồng bộ State)`;
-      }
-    }
-
-    function toggleSyncDrawer() {
-      const drawer = document.getElementById(`syncDrawer`);
-      if (!drawer) return;
-      drawer.classList.toggle(`hidden`);
-    }
-
-    async function luuCauHinhDongBo() {
-      const ep = document.getElementById(`inpScriptEndpoint`);
-      const df = document.getElementById(`inpDefaultDriveFolder`);
-      const msg = document.getElementById(`syncConfigMsg`);
-      appState.scriptEndpoint = ep ? ep.value.trim() : ``;
-      appState.defaultDriveFolder = df ? df.value.trim() : ``;
-      const driveInput = document.getElementById(`inpDriveFolderLink`);
-      if (driveInput && appState.defaultDriveFolder) driveInput.value = appState.defaultDriveFolder;
-      await saveState();
-      updateSyncStatusUI();
-      if (msg) msg.textContent = `Đã lưu cấu hình đồng bộ.`;
-    }
-
-    async function xoaCauHinhDongBo() {
-      appState.scriptEndpoint = ``;
-      await saveState();
-      updateSyncStatusUI();
-      const msg = document.getElementById(`syncConfigMsg`);
-      if (msg) msg.textContent = `Đã chuyển về chế độ lưu cục bộ.`;
-    }
-
-    function togglePasswordField(inputId, btn) {
-      const inp = document.getElementById(inputId);
-      if (!inp || !btn) return;
-      if (inp.type === `password`) {
-        inp.type = `text`;
-        btn.textContent = `Ẩn`;
-      } else {
-        inp.type = `password`;
-        btn.textContent = `Hiện`;
-      }
-    }
-
-    function switchMainView(viewName) {
-      [`viewLogin`, `viewAdmin`, `viewStudent`].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle(`hidden`, id !== viewName);
-      });
-      const badge = document.getElementById(`userBadgePill`);
-      const logoutBtn = document.getElementById(`btnLogout`);
-      if (viewName === `viewLogin`) {
-        if (badge) badge.classList.add(`hidden`);
-        if (logoutBtn) logoutBtn.classList.add(`hidden`);
-      } else {
-        if (badge) badge.classList.remove(`hidden`);
-        if (logoutBtn) logoutBtn.classList.remove(`hidden`);
-      }
-    }
-
-    function dangNhapNhanh(u, p) {
-      const iu = document.getElementById(`inpLoginUser`);
-      const ip = document.getElementById(`inpLoginPass`);
-      if (iu) iu.value = u;
-      if (ip) ip.value = p;
-      thucHienDangNhap();
-    }
-
-    async function thucHienDangNhap() {
-      const iu = document.getElementById(`inpLoginUser`);
-      const ip = document.getElementById(`inpLoginPass`);
-      const u = iu ? iu.value.trim().toLowerCase() : ``;
-      const p = ip ? ip.value.trim() : ``;
-      hideBanner(`loginErrorBox`);
-
-      if (!u || !p) {
-        showBanner(`loginErrorBox`, `Vui lòng nhập đầy đủ tài khoản và mật khẩu.`, `error`);
-        return;
+        var tempFile = Drive.Files.copy({ title: "temp_" + fileName, mimeType: MimeType.GOOGLE_SHEETS }, file.getId());
+        fileIdToTrash = tempFile.id;
+        tempSS = SpreadsheetApp.openById(tempFile.id);
       }
 
-      // Remote sync if configured
-      if (appState.scriptEndpoint) {
-        const remoteRes = await callRemoteApi({ action: `login`, taiKhoan: u, matKhau: p });
-        if (remoteRes && remoteRes.status === `error`) {
-          showBanner(`loginErrorBox`, remoteRes.message, `error`);
-          return;
+      var sourceData = tempSS.getSheets()[0].getDataRange().getValues();
+      if (fileIdToTrash) {
+        DriveApp.getFileById(fileIdToTrash).setTrashed(true);
+      }
+
+      if (sourceData.length > 1) {
+        var rowsToAdd = [];
+        for (var r = 1; r < sourceData.length; r++) {
+          var row = sourceData[r];
+          var nhomDe = (row[10] && String(row[10]).trim() !== "") ? String(row[10]).trim() : maDe.split("_")[0];
+          
+          rowsToAdd.push([
+            row[0] || maDe,
+            row[1] || 1,
+            row[2] || r,
+            row[3] || "TN",
+            row[4] || "",
+            row[5] || "",
+            row[6] || "",
+            row[7] || "",
+            row[8] || "",
+            row[9] || "",
+            nhomDe
+          ]);
         }
-      }
 
-      if (u === `admin`) {
-        if (p !== `kiemtrathuongxuyen` && p !== `gv2026`) {
-          showBanner(`loginErrorBox`, `Sai mật khẩu quản trị Admin (mặc định: kiemtrathuongxuyen).`, `error`);
-          return;
-        }
-        session.role = `admin`;
-        session.user = { hoTen: `Giáo viên Quản trị`, taiKhoan: `admin` };
-        const badge = document.getElementById(`userBadgePill`);
-        if (badge) {
-          badge.className = `chip chip-warning`;
-          badge.textContent = `Admin • Giáo viên`;
-        }
-        switchMainView(`viewAdmin`);
-        khoiTaoAdmin();
-        return;
-      }
-
-      const found = appState.students.find((s) => s.taiKhoan.toLowerCase() === u);
-      if (!found) {
-        showBanner(`loginErrorBox`, `Không tìm thấy tài khoản "${u}" trong danh sách lớp.`, `error`);
-        return;
-      }
-      const expectedPass = appState.passwords[found.taiKhoan] || `123456`;
-      if (p !== expectedPass) {
-        showBanner(`loginErrorBox`, `Mật khẩu chưa chính xác. Thử lại hoặc liên hệ giáo viên để đặt lại.`, `error`);
-        return;
-      }
-
-      session.role = `student`;
-      session.user = found;
-      const badge = document.getElementById(`userBadgePill`);
-      if (badge) {
-        badge.className = `chip`;
-        badge.textContent = `${found.hoTen} (${found.lop})`;
-      }
-      switchMainView(`viewStudent`);
-      khoiTaoHocSinh();
-    }
-
-    function dangXuat() {
-      if (session.isTesting) {
-        clearInterval(session.timerHandle);
-        session.isTesting = false;
-      }
-      session.role = null;
-      session.user = null;
-      switchMainView(`viewLogin`);
-    }
-
-    // ================= ADMIN FUNCTIONS =================
-    function khoiTaoAdmin() {
-      renderAdminSeatExamSelect();
-      if (!session.selectedAdminExam && appState.exams.length > 0) {
-        session.selectedAdminExam = appState.exams[0].maKyThi;
-      }
-      const sel = document.getElementById(`selAdminSeatExam`);
-      if (sel) sel.value = session.selectedAdminExam;
-      const numSel = document.getElementById(`selNumExamCodes`);
-      if (numSel) numSel.value = String(appState.seatCodeCounts[session.selectedAdminExam] || 4);
-
-      const driveInp = document.getElementById(`inpDriveFolderLink`);
-      if (driveInp && appState.defaultDriveFolder) driveInp.value = appState.defaultDriveFolder;
-
-      chonTabAdmin(session.adminTab || 1);
-      renderAdminClassroom();
-      renderAdminExamsList();
-      renderAdminQuestionPreview();
-      renderAdminScoresPanel();
-      renderAdminStudentList();
-      renderAdminRules();
-      updateAdminKpis();
-    }
-
-    function chonTabAdmin(idx) {
-      session.adminTab = idx;
-      [1, 2, 3, 4].forEach((i) => {
-        const btn = document.getElementById(`admTab${i}`);
-        const pnl = document.getElementById(`admPanel${i}`);
-        if (btn) btn.classList.toggle(`is-active`, i === idx);
-        if (pnl) pnl.classList.toggle(`hidden`, i !== idx);
-      });
-    }
-
-    function updateAdminKpis() {
-      const openEx = appState.exams.find((e) => e.trangThai === `DangMo`) || appState.exams[0];
-      const kpiOpen = document.getElementById(`kpiOpenExam`);
-      const kpiOpenSub = document.getElementById(`kpiOpenExamSub`);
-      if (kpiOpen && openEx) kpiOpen.textContent = openEx.maKyThi;
-      if (kpiOpenSub && openEx) kpiOpenSub.textContent = `Lớp ${openEx.lopApDung || 'Tất cả'} • ${openEx.thoiGian} phút`;
-
-      const cnt = appState.seatCodeCounts[session.selectedAdminExam] || 4;
-      const kpiCode = document.getElementById(`kpiCodeCount`);
-      const kpiCodeSub = document.getElementById(`kpiCodeSub`);
-      if (kpiCode) kpiCode.textContent = `${cnt} mã`;
-      if (kpiCodeSub) kpiCodeSub.textContent = `Đề 01 → Đề 0${cnt}`;
-
-      const curMap = appState.seatMaps[session.selectedAdminExam] || {};
-      const evalRes = evaluateMapConflicts(curMap);
-      const kpiConf = document.getElementById(`kpiConflictValue`);
-      const kpiConfSub = document.getElementById(`kpiConflictSub`);
-      if (kpiConf) {
-        kpiConf.textContent = evalRes.tier1Count === 0 ? `0 sát cạnh` : `${evalRes.tier1Count} sát cạnh`;
-        kpiConf.style.color = evalRes.tier1Count === 0 ? `var(--positive)` : `var(--error)`;
-      }
-      if (kpiConfSub) {
-        kpiConfSub.textContent = evalRes.tier2Count === 0
-          ? `0 trùng lặp toàn bán kính 2`
-          : `${evalRes.tier2Count} cặp cách 1 ghế (nên tăng lên ≥6 mã)`;
-      }
-    }
-
-    function renderAdminSeatExamSelect() {
-      const sel = document.getElementById(`selAdminSeatExam`);
-      if (!sel) return;
-      sel.innerHTML = appState.exams.map((ex) =>
-        `<option value="${ex.maKyThi}">${ex.maKyThi} — Lớp ${ex.lopApDung} (${ex.trangThai === 'DangMo' ? 'Đang mở' : 'Khóa'})</option>`
-      ).join(``);
-    }
-
-    function doiKyThiSoDoAdmin() {
-      const sel = document.getElementById(`selAdminSeatExam`);
-      if (!sel) return;
-      session.selectedAdminExam = sel.value;
-      if (!appState.seatMaps[session.selectedAdminExam]) {
-        appState.seatMaps[session.selectedAdminExam] = generateOptimalStaggeredMap(4);
-        appState.seatCodeCounts[session.selectedAdminExam] = 4;
-      }
-      const numSel = document.getElementById(`selNumExamCodes`);
-      if (numSel) numSel.value = String(appState.seatCodeCounts[session.selectedAdminExam] || 4);
-      session.swapSourceSeat = null;
-      renderAdminClassroom();
-      updateAdminKpis();
-    }
-
-    function thayDoiSoMaDe() {
-      const numSel = document.getElementById(`selNumExamCodes`);
-      if (!numSel) return;
-      const cnt = Number(numSel.value) || 4;
-      appState.seatCodeCounts[session.selectedAdminExam] = cnt;
-      appState.seatMaps[session.selectedAdminExam] = generateOptimalStaggeredMap(cnt);
-      saveState();
-      renderAdminClassroom();
-      updateAdminKpis();
-      showBanner(`adminSeatNotice`, `Đã phân bổ lại sơ đồ với ${cnt} mã đề (Đề 01 → Đề 0${cnt}) tối ưu bán kính 2.`, `positive`);
-    }
-
-    function doiCheDoChinhGhe() {
-      const sel = document.getElementById(`selAdminSeatMode`);
-      session.seatMode = sel ? sel.value : `swap`;
-      session.swapSourceSeat = null;
-      renderAdminClassroom();
-    }
-
-    function phanBoSoLeBanKinh2() {
-      const cnt = Number(document.getElementById(`selNumExamCodes`)?.value || 4);
-      appState.seatCodeCounts[session.selectedAdminExam] = cnt;
-      appState.seatMaps[session.selectedAdminExam] = generateOptimalStaggeredMap(cnt);
-      session.swapSourceSeat = null;
-      saveState();
-      renderAdminClassroom();
-      updateAdminKpis();
-      const evalRes = evaluateMapConflicts(appState.seatMaps[session.selectedAdminExam]);
-      showBanner(`adminSeatNotice`, `Đã xếp lại ngẫu nhiên so le! Trùng sát cạnh: ${evalRes.tier1Count} • Trùng cách 1 ghế: ${evalRes.tier2Count}.`, `positive`);
-    }
-
-    async function luuSoDoAdmin() {
-      await saveState();
-      if (appState.scriptEndpoint) {
-        await callRemoteApi({
-          action: `adminSaveSeatMap`,
-          maKyThi: session.selectedAdminExam,
-          seatMap: appState.seatMaps[session.selectedAdminExam]
-        });
-      }
-      showBanner(`adminSeatNotice`, `Đã lưu sơ đồ mã đề cho kỳ thi ${session.selectedAdminExam}. Học sinh vào thi sẽ nhận đúng mã đề theo ghế đã chọn.`, `positive`);
-    }
-
-    function renderAdminClassroom() {
-      const gridA = document.getElementById(`adminGridA`);
-      const gridB = document.getElementById(`adminGridB`);
-      if (!gridA || !gridB) return;
-
-      const mapObj = appState.seatMaps[session.selectedAdminExam] || {};
-      const evalRes = evaluateMapConflicts(mapObj);
-      const hoverSeat = session.hoverSeatId ? SEAT_CATALOG.find((s) => s.id === session.hoverSeatId) : null;
-
-      function seatHtml(s) {
-        const code = mapObj[s.id] || `01`;
-        const tone = getCodeToneClass(code);
-        const isSwapSrc = session.swapSourceSeat === s.id;
-        const isRad = hoverSeat ? isWithinRadius2(hoverSeat, s) : false;
-        const hasConf = evalRes.conflictSeatIds[s.id] === `tier1`;
-        const classes = [`seat-btn`, tone];
-        if (isSwapSrc) classes.push(`is-swap-selected`);
-        if (isRad) classes.push(`is-radius-highlight`);
-        if (hasConf) classes.push(`is-conflict`);
-
-        return `<button type="button"
-          class="${classes.join(' ')}"
-          draggable="true"
-          data-seat="${s.id}"
-          title="${s.label} — Đề ${code}"
-          onclick="onAdminSeatClick('${s.id}')"
-          onmouseenter="onAdminSeatHover('${s.id}')"
-          onmouseleave="onAdminSeatHover(null)"
-          ondragstart="onSeatDragStart(event, '${s.id}')"
-          ondragover="onSeatDragOver(event)"
-          ondragleave="onSeatDragLeave(event)"
-          ondrop="onSeatDrop(event, '${s.id}')"
-          ondragend="onSeatDragEnd(event)">
-          <span class="seat-coord">${s.id}</span>
-          <span class="seat-code">Đề ${code}</span>
-        </button>`;
-      }
-
-      gridA.innerHTML = SEAT_CATALOG.filter((s) => s.block === `A`).map(seatHtml).join(``);
-      gridB.innerHTML = SEAT_CATALOG.filter((s) => s.block === `B`).map(seatHtml).join(``);
-
-      renderConflictSummary(evalRes, mapObj);
-      renderCodePalette(mapObj);
-    }
-
-    function renderConflictSummary(evalRes, mapObj) {
-      const box = document.getElementById(`conflictSummaryBox`);
-      if (!box) return;
-      const tier1Html = evalRes.tier1Count === 0
-        ? `<div class="banner banner-positive"><span>Trùng sát cạnh / chéo (r = 1)</span><strong>0 cặp</strong></div>`
-        : `<div class="banner banner-error"><span>Trùng sát cạnh / chéo (r = 1)</span><strong>${evalRes.tier1Count} cặp</strong></div>`;
-
-      const tier2Type = evalRes.tier2Count === 0 ? `positive` : `warning`;
-      const tier2Html = `<div class="banner banner-${tier2Type}"><span>Trùng cách 1 ghế (r = 2)</span><strong>${evalRes.tier2Count} cặp</strong></div>`;
-
-      let hoverInfo = ``;
-      if (session.hoverSeatId) {
-        const hs = SEAT_CATALOG.find((s) => s.id === session.hoverSeatId);
-        const hCode = mapObj[session.hoverSeatId];
-        const sameInRad = SEAT_CATALOG.filter((other) => isWithinRadius2(hs, other) && mapObj[other.id] === hCode);
-        hoverInfo = `<div class="tile-white" style="padding: var(--space-sm) var(--space-md); font-size: 0.8125rem;">
-          Đang xem <strong>${session.hoverSeatId} (Đề ${hCode})</strong>: ${sameInRad.length === 0 ? `An toàn, không trùng trong bán kính 2.` : `Trùng với ${sameInRad.map((x) => x.id).join(', ')}`}
-        </div>`;
-      }
-      box.innerHTML = tier1Html + tier2Html + hoverInfo;
-    }
-
-    function renderCodePalette(mapObj) {
-      const box = document.getElementById(`codePaletteBox`);
-      if (!box) return;
-      const cnt = appState.seatCodeCounts[session.selectedAdminExam] || 4;
-      const codes = CODE_LIST_ALL.slice(0, cnt);
-      const counts = {};
-      codes.forEach((c) => { counts[c] = 0; });
-      Object.values(mapObj).forEach((c) => {
-        if (counts[c] !== undefined) counts[c]++;
-      });
-      box.innerHTML = codes.map((c) => {
-        const active = session.paintCode === c ? `is-swap-selected` : ``;
-        return `<button type="button" class="btn btn-sm ${getCodeToneClass(c)} ${active}" style="border: 1px solid var(--outline-variant);" onclick="chonMaDeTo('${c}')">
-          Đề ${c} (${counts[c]})
-        </button>`;
-      }).join(``);
-    }
-
-    function chonMaDeTo(code) {
-      session.paintCode = code;
-      session.seatMode = `paint`;
-      const sel = document.getElementById(`selAdminSeatMode`);
-      if (sel) sel.value = `paint`;
-      renderAdminClassroom();
-    }
-
-    function onAdminSeatHover(seatId) {
-      session.hoverSeatId = seatId;
-      const mapObj = appState.seatMaps[session.selectedAdminExam] || {};
-      const evalRes = evaluateMapConflicts(mapObj);
-      renderConflictSummary(evalRes, mapObj);
-    }
-
-    function onAdminSeatClick(seatId) {
-      const mapObj = appState.seatMaps[session.selectedAdminExam] || {};
-      const cnt = appState.seatCodeCounts[session.selectedAdminExam] || 4;
-      const codes = CODE_LIST_ALL.slice(0, cnt);
-
-      if (session.seatMode === `cycle`) {
-        const curIdx = codes.indexOf(mapObj[seatId]);
-        mapObj[seatId] = codes[(curIdx + 1) % codes.length];
-        saveState();
-        renderAdminClassroom();
-        updateAdminKpis();
-        return;
-      }
-
-      if (session.seatMode === `paint`) {
-        mapObj[seatId] = session.paintCode;
-        saveState();
-        renderAdminClassroom();
-        updateAdminKpis();
-        return;
-      }
-
-      // Swap mode
-      if (!session.swapSourceSeat) {
-        session.swapSourceSeat = seatId;
-        renderAdminClassroom();
-        return;
-      }
-      if (session.swapSourceSeat === seatId) {
-        session.swapSourceSeat = null;
-        renderAdminClassroom();
-        return;
-      }
-      const src = session.swapSourceSeat;
-      const tmp = mapObj[src];
-      mapObj[src] = mapObj[seatId];
-      mapObj[seatId] = tmp;
-      session.swapSourceSeat = null;
-      saveState();
-      renderAdminClassroom();
-      updateAdminKpis();
-    }
-
-    let draggedSeatId = null;
-    function onSeatDragStart(ev, seatId) {
-      draggedSeatId = seatId;
-      if (ev.dataTransfer) {
-        ev.dataTransfer.effectAllowed = `move`;
-        ev.dataTransfer.setData(`text/plain`, seatId);
-      }
-      if (ev.currentTarget) ev.currentTarget.classList.add(`is-dragging`);
-    }
-    function onSeatDragOver(ev) {
-      ev.preventDefault();
-      if (ev.currentTarget) ev.currentTarget.classList.add(`is-drop-target`);
-    }
-    function onSeatDragLeave(ev) {
-      if (ev.currentTarget) ev.currentTarget.classList.remove(`is-drop-target`);
-    }
-    function onSeatDrop(ev, targetSeatId) {
-      ev.preventDefault();
-      if (ev.currentTarget) ev.currentTarget.classList.remove(`is-drop-target`);
-      const srcId = draggedSeatId || (ev.dataTransfer ? ev.dataTransfer.getData(`text/plain`) : null);
-      if (!srcId || srcId === targetSeatId) return;
-      const mapObj = appState.seatMaps[session.selectedAdminExam] || {};
-      const tmp = mapObj[srcId];
-      mapObj[srcId] = mapObj[targetSeatId];
-      mapObj[targetSeatId] = tmp;
-      draggedSeatId = null;
-      saveState();
-      renderAdminClassroom();
-      updateAdminKpis();
-    }
-    function onSeatDragEnd(ev) {
-      if (ev.currentTarget) ev.currentTarget.classList.remove(`is-dragging`);
-      draggedSeatId = null;
-    }
-
-    // Admin Tab 2: Exams & Drive Import
-    function renderAdminExamsList() {
-      const box = document.getElementById(`adminExamCards`);
-      if (!box) return;
-      box.innerHTML = appState.exams.map((ex) => {
-        const isOpen = ex.trangThai === `DangMo`;
-        const qCount = appState.questions.filter((q) => q.maKyThi === ex.maKyThi).length;
-        return `<div class="tile-white row-between" style="padding: var(--space-md);">
-          <div>
-            <div class="row-wrap">
-              <strong>${ex.maKyThi}</strong>
-              <span class="chip ${isOpen ? 'chip-positive' : 'chip-neutral'}">${isOpen ? 'Đang mở' : 'Đã khóa'}</span>
-              <span class="chip chip-neutral">Cột K: ${ex.dotThiCotK || 'TX1_HK1'}</span>
-              <span class="chip">Lớp: ${ex.lopApDung || 'TatCa'}</span>
-            </div>
-            <p class="section-sub" style="margin-top: var(--space-xs);">${ex.tenKyThi} • ${ex.thoiGian} phút • ${qCount} câu trong kho</p>
-          </div>
-          <div class="row-wrap">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="napKyThiVaoForm('${ex.maKyThi}')">Chỉnh sửa</button>
-            <button type="button" class="btn btn-sm ${isOpen ? 'btn-danger' : 'btn-positive'}" onclick="batTatKyThi('${ex.maKyThi}')">${isOpen ? 'Khóa' : 'Mở thi'}</button>
-          </div>
-        </div>`;
-      }).join(``);
-    }
-
-    function napKyThiVaoForm(maKyThi) {
-      const ex = appState.exams.find((x) => x.maKyThi === maKyThi);
-      if (!ex) return;
-      document.getElementById(`cfgMaKyThi`).value = ex.maKyThi;
-      document.getElementById(`cfgTenKyThi`).value = ex.tenKyThi;
-      document.getElementById(`cfgThoiGian`).value = ex.thoiGian;
-      document.getElementById(`cfgDotThiCotK`).value = ex.dotThiCotK || `TX1_HK1`;
-      document.getElementById(`cfgLopApDung`).value = ex.lopApDung || `TatCa`;
-      document.getElementById(`cfgCauTruc`).value = ex.cauTruc || `3Phan|3|4|3`;
-      document.getElementById(`cfgTrangThai`).value = ex.trangThai || `DangMo`;
-    }
-
-    async function luuKyThiAdmin() {
-      const maKyThi = document.getElementById(`cfgMaKyThi`).value.trim().toUpperCase();
-      const tenKyThi = document.getElementById(`cfgTenKyThi`).value.trim();
-      const thoiGian = Number(document.getElementById(`cfgThoiGian`).value) || 15;
-      const dotThiCotK = document.getElementById(`cfgDotThiCotK`).value;
-      const lopApDung = document.getElementById(`cfgLopApDung`).value;
-      const cauTruc = document.getElementById(`cfgCauTruc`).value;
-      const trangThai = document.getElementById(`cfgTrangThai`).value;
-      const msg = document.getElementById(`cfgExamMsg`);
-
-      if (!maKyThi) {
-        if (msg) msg.textContent = `Vui lòng nhập Mã kỳ thi.`;
-        return;
-      }
-
-      if (trangThai === `DangMo`) {
-        appState.exams.forEach((e) => {
-          if (e.maKyThi !== maKyThi && e.lopApDung === lopApDung) e.trangThai = `DaKhoa`;
-        });
-      }
-
-      const idx = appState.exams.findIndex((e) => e.maKyThi === maKyThi);
-      const obj = { maKyThi, tenKyThi: tenKyThi || maKyThi, thoiGian, dotThiCotK, lopApDung, cauTruc, trangThai };
-      if (idx >= 0) appState.exams[idx] = obj;
-      else appState.exams.push(obj);
-
-      if (!appState.seatMaps[maKyThi]) {
-        appState.seatMaps[maKyThi] = generateOptimalStaggeredMap(4);
-        appState.seatCodeCounts[maKyThi] = 4;
-      }
-
-      await saveState();
-      if (appState.scriptEndpoint) {
-        await callRemoteApi(Object.assign({ action: `adminSaveExamConfig` }, obj));
-      }
-      renderAdminExamsList();
-      renderAdminSeatExamSelect();
-      updateAdminKpis();
-      if (msg) msg.textContent = `Đã lưu kỳ thi ${maKyThi}.`;
-    }
-
-    async function batTatKyThi(maKyThi) {
-      const ex = appState.exams.find((e) => e.maKyThi === maKyThi);
-      if (!ex) return;
-      const nextSt = ex.trangThai === `DangMo` ? `DaKhoa` : `DangMo`;
-      ex.trangThai = nextSt;
-      await saveState();
-      renderAdminExamsList();
-      renderAdminSeatExamSelect();
-      updateAdminKpis();
-    }
-
-    async function napDeTuGoogleDrive() {
-      const folderInput = document.getElementById(`inpDriveFolderLink`)?.value.trim() || ``;
-      if (!folderInput) {
-        showBanner(`driveImportMsg`, `Vui lòng dán link hoặc ID thư mục Google Drive, hoặc dùng nút "Nạp gói đề mẫu (01–04)" để thử ngay.`, `warning`);
-        return;
-      }
-      appState.defaultDriveFolder = folderInput;
-      await saveState();
-
-      if (appState.scriptEndpoint) {
-        const res = await callRemoteApi({
-          action: `adminImportFromDriveFolder`,
-          folderUrl: folderInput,
-          maKyThi: session.selectedAdminExam
-        });
-        if (res && res.status === `success` && Array.isArray(res.questions)) {
-          appState.questions = appState.questions.filter((q) => q.maKyThi !== session.selectedAdminExam).concat(res.questions);
-          await saveState();
-          renderAdminQuestionPreview();
-          renderAdminExamsList();
-          showBanner(`driveImportMsg`, res.message || `Đã nạp đề từ Google Drive thành công.`, `positive`);
-          return;
-        }
-      }
-      napGoiDeMauDrive();
-    }
-
-    async function napGoiDeMauDrive() {
-      const targetExam = session.selectedAdminExam || `TX1_12A5`;
-      const ex = appState.exams.find((e) => e.maKyThi === targetExam);
-      const dotK = ex ? ex.dotThiCotK : `TX1_HK1`;
-
-      const cloned = DEFAULT_QUESTIONS.filter((q) => q.maKyThi === `TX1_12A5`).map((q) =>
-        Object.assign({}, q, { maKyThi: targetExam, dotThiCotK: dotK })
-      );
-      appState.questions = appState.questions.filter((q) => q.maKyThi !== targetExam).concat(cloned);
-      await saveState();
-      renderAdminQuestionPreview();
-      renderAdminExamsList();
-      showBanner(`driveImportMsg`, `Đã đồng bộ gói 4 mã đề (01–04) gồm ${cloned.length} câu hỏi chuẩn KaTeX vào kỳ thi ${targetExam} (Cột K: ${dotK}).`, `positive`);
-    }
-
-    function renderMathInContainer(el) {
-      if (!el || typeof window.renderMathInElement !== `function`) return;
-      try {
-        window.renderMathInElement(el, {
-          delimiters: [
-            { left: `$$`, right: `$$`, display: true },
-            { left: `$`, right: `$`, display: false }
-          ],
-          throwOnError: false
-        });
-      } catch (e) {
-        // Ignore KaTeX parse errors on partial input
-      }
-    }
-
-    function renderAdminQuestionPreview() {
-      const box = document.getElementById(`adminQuestionPreviewList`);
-      const selCode = document.getElementById(`selPreviewCode`)?.value || `01`;
-      if (!box) return;
-
-      const list = appState.questions.filter((q) => q.maKyThi === session.selectedAdminExam && q.maDeCon === selCode);
-      if (list.length === 0) {
-        box.innerHTML = `<div class="banner banner-info"><span>Chưa có câu hỏi cho Mã đề ${selCode} trong kỳ thi ${session.selectedAdminExam}. Hãy bấm "Nạp gói đề mẫu (01–04)".</span></div>`;
-        return;
-      }
-
-      box.innerHTML = list.map((q, idx) => {
-        const badge = q.loai === `DungSai` ? `Phần II • Đúng/Sai` : q.loai === `TraLoiNgan` ? `Phần III • Trả lời ngắn` : `Phần I • Trắc nghiệm`;
-        return `<div class="tile-white stack-sm" style="padding: var(--space-md);">
-          <div class="row-between">
-            <span class="chip">${badge}</span>
-            <span class="mono section-sub">Câu ${idx + 1} • Cột K: ${q.dotThiCotK || 'TX1_HK1'}</span>
-          </div>
-          <p style="margin: 0;">${q.noiDung}</p>
-          <p class="section-sub" style="color: var(--positive);">Đáp án: <strong>${q.dapAnDung}</strong></p>
-        </div>`;
-      }).join(``);
-      renderMathInContainer(box);
-    }
-
-    // Admin Tab 3: Scores
-    function renderAdminScoresPanel() {
-      const tbody = document.getElementById(`adminScoresTbody`);
-      const strip = document.getElementById(`adminLiveSeatStrip`);
-      const filter = document.getElementById(`selScoreClassFilter`)?.value || `all`;
-      if (strip) {
-        const activeEx = session.selectedAdminExam || `TX1_12A5`;
-        const claims = appState.seatClaims[activeEx] || {};
-        const seatMap = appState.seatMaps[activeEx] || {};
-        const entries = Object.entries(claims);
-        if (entries.length === 0) {
-          strip.innerHTML = `<span class="section-sub">Chưa có học sinh nào chọn ghế cho kỳ thi <strong class="mono">${activeEx}</strong>. Khi học sinh chọn ghế vào thi, vị trí sẽ hiện trực tiếp tại đây.</span>`;
-        } else {
-          strip.innerHTML = `<span class="section-sub">Đang ngồi (${activeEx}):</span>` + entries.map(([seatId, tk]) => {
-            const stu = appState.students.find((x) => x.taiKhoan === tk);
-            const code = seatMap[seatId] || `01`;
-            const st = stu ? stu.trangThaiThi : `DangThi`;
-            return `<span class="chip ${st === 'DaNop' ? 'chip-positive' : 'chip-warning'}">${seatId} • ${stu ? stu.hoTen : tk} (Đề ${code})</span>`;
-          }).join(``);
-        }
-      }
-      if (!tbody) return;
-      const rows = appState.scores.filter((s) => filter === `all` || s.lop === filter);
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--on-surface-variant);">Chưa có bài nộp nào trong lớp đã chọn.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = rows.slice().reverse().map((s) => `<tr>
-        <td>${s.thoiGian}</td>
-        <td class="mono">${s.maKyThi}</td>
-        <td class="mono">${s.ghe || '--'}</td>
-        <td><span class="chip ${getCodeToneClass(s.maDeCon || '01')}">Đề ${s.maDeCon || '01'}</span></td>
-        <td><strong>${s.hoTen}</strong></td>
-        <td>${s.lop}</td>
-        <td><strong class="mono" style="color: var(--primary);">${Number(s.diem).toFixed(2)}</strong></td>
-        <td>${s.soLanThoat > 0 ? `<span class="chip chip-error">${s.soLanThoat} lần</span>` : `<span class="chip chip-positive">0</span>`}</td>
-      </tr>`).join(``);
-    }
-
-    function xuatBangDiemCSV() {
-      const header = [`ThoiGian`, `MaKyThi`, `Ghe`, `MaDe`, `TaiKhoan`, `HoTen`, `Lop`, `Diem`, `SoLanThoat`].join(`,`);
-      const lines = appState.scores.map((s) =>
-        [s.thoiGian, s.maKyThi, s.ghe || ``, s.maDeCon || ``, s.taiKhoan, `"${s.hoTen}"`, s.lop, s.diem, s.soLanThoat].join(`,`)
-      );
-      const csv = `\uFEFF` + [header].concat(lines).join(`\n`);
-      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
-        window.notebookAppApi.triggerFileDownload({
-          content: csv,
-          contentType: `text/csv`,
-          encoding: `UTF-8`,
-          filename: `BangDiem_Toan.csv`
-        });
-      }
-    }
-
-    // Admin Tab 4: Students & Rules
-    function renderAdminStudentList() {
-      const tbody = document.getElementById(`adminStudentsTbody`);
-      const kw = (document.getElementById(`inpSearchStudent`)?.value || ``).trim().toLowerCase();
-      const cls = document.getElementById(`selStudentClassFilter`)?.value || `all`;
-      if (!tbody) return;
-
-      const list = appState.students.filter((st) => {
-        const matchCls = cls === `all` || st.lop === cls;
-        const matchKw = !kw || st.hoTen.toLowerCase().includes(kw) || st.taiKhoan.toLowerCase().includes(kw);
-        return matchCls && matchKw;
-      });
-
-      tbody.innerHTML = list.map((st) => {
-        const stChip = st.trangThaiThi === `DaNop` ? `chip-positive` : st.trangThaiThi === `DangThi` ? `chip-error` : `chip-neutral`;
-        return `<tr>
-          <td>${st.lop}</td>
-          <td><strong>${st.hoTen}</strong></td>
-          <td class="mono">${st.taiKhoan}</td>
-          <td><span class="chip ${stChip}">${st.trangThaiThi}</span></td>
-          <td>
-            <div class="row-wrap">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="moKhoaMotHS('${st.taiKhoan}')">Mở thi</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="resetMatKhauHS('${st.taiKhoan}')">Reset MK</button>
-            </div>
-          </td>
-        </tr>`;
-      }).join(``);
-    }
-
-    async function moKhoaMotHS(taiKhoan) {
-      const st = appState.students.find((s) => s.taiKhoan === taiKhoan);
-      if (!st) return;
-      st.trangThaiThi = `SanSang`;
-      await saveState();
-      renderAdminStudentList();
-      const msg = document.getElementById(`studentActionMsg`);
-      if (msg) msg.textContent = `Đã mở lại trạng thái SanSang cho ${st.hoTen}.`;
-    }
-
-    async function resetMatKhauHS(taiKhoan) {
-      delete appState.passwords[taiKhoan];
-      await saveState();
-      const msg = document.getElementById(`studentActionMsg`);
-      if (msg) msg.textContent = `Đã đặt lại mật khẩu 123456 cho ${taiKhoan}.`;
-    }
-
-    async function moKhoaTatCaLuotThi() {
-      const cls = document.getElementById(`selStudentClassFilter`)?.value || `all`;
-      let cnt = 0;
-      appState.students.forEach((st) => {
-        if (cls === `all` || st.lop === cls) {
-          st.trangThaiThi = `SanSang`;
-          cnt++;
-        }
-      });
-      await saveState();
-      renderAdminStudentList();
-      const msg = document.getElementById(`studentActionMsg`);
-      if (msg) msg.textContent = `Đã mở lại lượt thi cho ${cnt} học sinh.`;
-    }
-
-    function renderAdminRules() {
-      const box = document.getElementById(`adminRulesBox`);
-      if (!box) return;
-      const cols = Object.keys(DEFAULT_RULES);
-      box.innerHTML = cols.map((col) => {
-        const cur = appState.rules[col] || `CaoNhat`;
-        return `<div class="tile-white row-between" style="padding: var(--space-sm) var(--space-md);">
-          <strong class="mono">${col}</strong>
-          <select class="select" style="width: auto; min-height: 36px;" onchange="doiQuyTacCot('${col}', this.value)">
-            <option value="CaoNhat" ${cur === 'CaoNhat' ? 'selected' : ''}>Cao nhất</option>
-            <option value="TrungBinh05" ${cur === 'TrungBinh05' ? 'selected' : ''}>TB làm tròn 0.5</option>
-          </select>
-        </div>`;
-      }).join(``);
-    }
-
-    async function doiQuyTacCot(col, val) {
-      appState.rules[col] = val;
-      await saveState();
-    }
-
-    // ================= STUDENT FUNCTIONS =================
-    function getActiveExamForStudent(stu) {
-      if (!stu) return null;
-      const stuGrade = (stu.lop.match(/^(10|11|12)/) || [``, ``])[1];
-      return appState.exams.find((e) => {
-        if (e.trangThai !== `DangMo`) return false;
-        if (!e.lopApDung || e.lopApDung === `TatCa`) return true;
-        return e.lopApDung === stu.lop || e.lopApDung === stuGrade;
-      }) || appState.exams.find((e) => e.trangThai === `DangMo`) || appState.exams[0];
-    }
-
-    function khoiTaoHocSinh() {
-      switchStudentSubView(`studentDashView`);
-      const stu = session.user;
-      const passBanner = document.getElementById(`studentPassBanner`);
-      const hasCustomPass = Boolean(appState.passwords[stu.taiKhoan]);
-      if (passBanner) passBanner.classList.toggle(`hidden`, hasCustomPass);
-
-      const ex = getActiveExamForStudent(stu);
-      session.studentExamObj = ex;
-      const submitted = appState.scores.find((s) => s.taiKhoan === stu.taiKhoan && ex && s.maKyThi === ex.maKyThi);
-
-      const chip = document.getElementById(`stuExamStatusChip`);
-      const title = document.getElementById(`stuExamTitle`);
-      const meta = document.getElementById(`stuExamMeta`);
-      const btnGo = document.getElementById(`btnGoToSeatMap`);
-      const doneBox = document.getElementById(`stuCompletedBox`);
-
-      if (ex) {
-        if (title) title.textContent = ex.tenKyThi;
-        if (meta) meta.textContent = `Mã kỳ thi: ${ex.maKyThi} • Lớp ${ex.lopApDung} • Thời gian: ${ex.thoiGian} phút`;
-        if (submitted) {
-          if (chip) { chip.className = `chip chip-positive`; chip.textContent = `Đã nộp bài`; }
-          if (btnGo) btnGo.classList.add(`hidden`);
-          if (doneBox) {
-            doneBox.textContent = `Em đã hoàn thành bài thi tại ghế ${submitted.ghe || '--'} (Đề ${submitted.maDeCon || '01'}). Điểm số: ${Number(submitted.diem).toFixed(2)} điểm.`;
-            doneBox.classList.remove(`hidden`);
-          }
-        } else if (ex.trangThai !== `DangMo`) {
-          if (chip) { chip.className = `chip chip-neutral`; chip.textContent = `Đang khóa`; }
-          if (btnGo) btnGo.classList.add(`hidden`);
-          if (doneBox) doneBox.classList.add(`hidden`);
-        } else {
-          if (chip) { chip.className = `chip chip-positive`; chip.textContent = `Đang mở thi`; }
-          if (btnGo) btnGo.classList.remove(`hidden`);
-          if (doneBox) doneBox.classList.add(`hidden`);
-        }
-      }
-
-      renderStudentGradebook();
-    }
-
-    function switchStudentSubView(viewId) {
-      [`studentDashView`, `studentSeatView`, `studentExamView`].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle(`hidden`, id !== viewId);
-      });
-    }
-
-    function toggleStudentPassDrawer() {
-      const dr = document.getElementById(`studentPassDrawer`);
-      if (dr) dr.classList.toggle(`hidden`);
-    }
-
-    async function capNhatMatKhauHocSinh() {
-      const oldP = document.getElementById(`inpStuOldPass`)?.value.trim() || ``;
-      const newP = document.getElementById(`inpStuNewPass`)?.value.trim() || ``;
-      const confP = document.getElementById(`inpStuConfPass`)?.value.trim() || ``;
-      const msg = document.getElementById(`stuPassMsg`);
-      const curP = appState.passwords[session.user.taiKhoan] || `123456`;
-
-      if (oldP !== curP) {
-        if (msg) msg.textContent = `Mật khẩu hiện tại không đúng.`;
-        return;
-      }
-      if (newP.length < 4 || newP !== confP) {
-        if (msg) msg.textContent = `Mật khẩu mới phải từ 4 ký tự và trùng khớp.`;
-        return;
-      }
-      appState.passwords[session.user.taiKhoan] = newP;
-      await saveState();
-      if (msg) msg.textContent = `Đổi mật khẩu thành công.`;
-      document.getElementById(`studentPassBanner`)?.classList.add(`hidden`);
-    }
-
-    function chonHocKyHocSinh(hk) {
-      document.getElementById(`stuTabHK1`)?.classList.toggle(`is-active`, hk === 1);
-      document.getElementById(`stuTabHK2`)?.classList.toggle(`is-active`, hk === 2);
-      document.getElementById(`stuPanelHK1`)?.classList.toggle(`hidden`, hk !== 1);
-      document.getElementById(`stuPanelHK2`)?.classList.toggle(`hidden`, hk !== 2);
-    }
-
-    function getStudentTxBuckets() {
-      const stu = session.user;
-      const myScores = appState.scores.filter((s) => s.taiKhoan === stu.taiKhoan);
-      const buckets = {
-        TX1_HK1: [], TX2_HK1: [], TX3_HK1: [], TX4_HK1: [],
-        TX1_HK2: [], TX2_HK2: [], TX3_HK2: [], TX4_HK2: [], TX5_HK2: []
-      };
-      myScores.forEach((sc) => {
-        const ex = appState.exams.find((e) => e.maKyThi === sc.maKyThi);
-        const colK = ex && ex.dotThiCotK ? ex.dotThiCotK : (sc.maKyThi.includes(`HK2`) ? `TX1_HK2` : `TX1_HK1`);
-        if (buckets[colK]) buckets[colK].push(sc);
-      });
-      return buckets;
-    }
-
-    function computeTxFinal(colKey, list) {
-      if (!list || list.length === 0) return null;
-      const vals = list.map((x) => Number(x.diem));
-      const rule = appState.rules[colKey] || `CaoNhat`;
-      if (rule === `TrungBinh05`) {
-        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-        return Math.round(avg * 2) / 2;
-      }
-      return Math.max(...vals);
-    }
-
-    function renderStudentGradebook() {
-      const buckets = getStudentTxBuckets();
-      const hk1Keys = [`TX1_HK1`, `TX2_HK1`, `TX3_HK1`, `TX4_HK1`];
-      const hk2Keys = [`TX1_HK2`, `TX2_HK2`, `TX3_HK2`, `TX4_HK2`, `TX5_HK2`];
-
-      function renderGrid(elId, keys) {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        el.innerHTML = keys.map((k, idx) => {
-          const val = computeTxFinal(k, buckets[k]);
-          const active = session.selectedTxKey === k ? `is-selected` : ``;
-          return `<button type="button" class="tx-tile ${active}" onclick="xemChiTietTxHS('${k}')">
-            <span class="section-sub" style="font-size: 0.75rem;">TX${idx + 1}</span>
-            <strong class="mono" style="font-size: 1.15rem; color: ${val !== null ? 'var(--primary)' : 'var(--on-surface-variant)'};">${val !== null ? val.toFixed(1) : '--'}</strong>
-          </button>`;
-        }).join(``);
-      }
-
-      renderGrid(`stuGridHK1`, hk1Keys);
-      renderGrid(`stuGridHK2`, hk2Keys);
-
-      const savedSchool = appState.schoolScores[session.user.taiKhoan] || {};
-      const g1 = document.getElementById(`inpStuGK1`);
-      const c1 = document.getElementById(`inpStuCK1`);
-      const g2 = document.getElementById(`inpStuGK2`);
-      const c2 = document.getElementById(`inpStuCK2`);
-      if (g1) g1.value = savedSchool.gk1 !== undefined ? savedSchool.gk1 : ``;
-      if (c1) c1.value = savedSchool.ck1 !== undefined ? savedSchool.ck1 : ``;
-      if (g2) g2.value = savedSchool.gk2 !== undefined ? savedSchool.gk2 : ``;
-      if (c2) c2.value = savedSchool.ck2 !== undefined ? savedSchool.ck2 : ``;
-
-      tinhDiemTrungBinhHS();
-    }
-
-    function xemChiTietTxHS(colKey) {
-      session.selectedTxKey = colKey;
-      renderStudentGradebook();
-      const box = document.getElementById(`stuTxDetailBox`);
-      if (!box) return;
-      const buckets = getStudentTxBuckets();
-      const items = buckets[colKey] || [];
-      const rule = appState.rules[colKey] || `CaoNhat`;
-      const finalScore = computeTxFinal(colKey, items);
-
-      box.classList.remove(`hidden`);
-      if (items.length === 0) {
-        box.innerHTML = `<div class="row-between"><strong>Chi tiết cột ${colKey}</strong><span class="chip chip-neutral">${rule === 'TrungBinh05' ? 'TB làm tròn 0.5' : 'Cao nhất'}</span></div>
-        <p class="section-sub">Chưa có bài kiểm tra nào trong cột này.</p>`;
-        return;
-      }
-      box.innerHTML = `<div class="row-between"><strong>Chi tiết cột ${colKey}</strong><span class="chip chip-positive">Chốt sổ: ${finalScore.toFixed(1)} đ</span></div>` +
-        items.map((it) => `<div class="row-between" style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-xs);">
-          <span>${it.maKyThi} (Ghế ${it.ghe || '--'} • Đề ${it.maDeCon || '01'})</span>
-          <strong class="mono">${Number(it.diem).toFixed(2)} đ</strong>
-        </div>`).join(``);
-    }
-
-    function tinhDiemTrungBinhHS() {
-      const buckets = getStudentTxBuckets();
-      function calcTerm(keys, gkId, ckId, outId) {
-        const txVals = keys.map((k) => computeTxFinal(k, buckets[k])).filter((v) => v !== null);
-        let sum = txVals.reduce((a, b) => a + b, 0);
-        let weight = txVals.length;
-        const gk = document.getElementById(gkId)?.value.trim() || ``;
-        const ck = document.getElementById(ckId)?.value.trim() || ``;
-        if (gk !== `` && !isNaN(Number(gk))) { sum += Number(gk) * 2; weight += 2; }
-        if (ck !== `` && !isNaN(Number(ck))) { sum += Number(ck) * 3; weight += 3; }
-        const avg = weight > 0 ? Math.round((sum / weight) * 10) / 10 : null;
-        const outEl = document.getElementById(outId);
-        if (outEl) outEl.textContent = avg !== null ? avg.toFixed(1) : `--`;
-        return avg;
-      }
-
-      const tb1 = calcTerm([`TX1_HK1`, `TX2_HK1`, `TX3_HK1`, `TX4_HK1`], `inpStuGK1`, `inpStuCK1`, `stuAvgHK1`);
-      const tb2 = calcTerm([`TX1_HK2`, `TX2_HK2`, `TX3_HK2`, `TX4_HK2`, `TX5_HK2`], `inpStuGK2`, `inpStuCK2`, `stuAvgHK2`);
-      const yearChip = document.getElementById(`stuYearAvgChip`);
-      if (yearChip) {
-        if (tb1 !== null && tb2 !== null) {
-          const cn = Math.round(((tb1 + 2 * tb2) / 3) * 10) / 10;
-          yearChip.textContent = `TB Cả năm: ${cn.toFixed(1)}`;
-        } else {
-          yearChip.textContent = `TB Cả năm: --`;
+        if (rowsToAdd.length > 0) {
+          sheetDe.getRange(sheetDe.getLastRow() + 1, 1, rowsToAdd.length, 11).setValues(rowsToAdd);
+          tongSoCau += rowsToAdd.length;
         }
       }
     }
+  }
 
-    async function luuDiemTruongHS() {
-      const gk1 = document.getElementById(`inpStuGK1`)?.value.trim() || ``;
-      const ck1 = document.getElementById(`inpStuCK1`)?.value.trim() || ``;
-      const gk2 = document.getElementById(`inpStuGK2`)?.value.trim() || ``;
-      const ck2 = document.getElementById(`inpStuCK2`)?.value.trim() || ``;
-      appState.schoolScores[session.user.taiKhoan] = { gk1, ck1, gk2, ck2 };
-      await saveState();
-      const msg = document.getElementById(`stuSchoolSaveMsg`);
-      if (msg) msg.textContent = `Đã lưu điểm Giữa kỳ / Cuối kỳ vào Sổ điểm.`;
+  if (soFile === 0) {
+    throw new Error("Không tìm thấy file đề .xlsx hoặc Sheets nào trong folder: " + FOLDER_DE_DRIVE_ID);
+  }
+
+  return {
+    message: "Đã quét và nạp thành công " + soFile + " file đề (" + tongSoCau + " câu hỏi) từ Folder Drive!",
+    soFile: soFile,
+    soCau: tongSoCau,
+    dsMaDe: dsMaDe
+  };
+}
+
+// =========================================================================================
+// 4. MENU & NÚT BẤM TRỰC TIẾP TRÊN THANH CÔNG CỤ GOOGLE SHEET
+// =========================================================================================
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('🚀 QUẢN LÝ ĐỀ THI')
+    .addItem('📥 Cập nhật đề từ Drive vào Sheet', 'menuNapDeTuDrive')
+    .addToUi();
+}
+
+function menuNapDeTuDrive() {
+  var ui = SpreadsheetApp.getUi();
+  try {
+    var response = ui.alert('Xác nhận cập nhật đề', 'Bạn có muốn quét và nạp toàn bộ đề thi từ thư mục Drive vào tab DeBenNgoai không?', ui.ButtonSet.YES_NO);
+    if (response !== ui.Button.YES) {
+      return;
     }
-
-    // Student Seat Selection
-    function moSoDoChonGhe() {
-      if (!session.studentExamObj) return;
-      session.studentSelectedSeat = null;
-      document.getElementById(`seatEmptyPrompt`)?.classList.remove(`hidden`);
-      document.getElementById(`seatConfirmDetails`)?.classList.add(`hidden`);
-      switchStudentSubView(`studentSeatView`);
-      renderStudentSeatMap();
-    }
-
-    function quayLaiDashboardHS() {
-      switchStudentSubView(`studentDashView`);
-    }
-
-    function renderStudentSeatMap() {
-      const gridA = document.getElementById(`studentGridA`);
-      const gridB = document.getElementById(`studentGridB`);
-      if (!gridA || !gridB || !session.studentExamObj) return;
-
-      const maKyThi = session.studentExamObj.maKyThi;
-      const claims = appState.seatClaims[maKyThi] || {};
-
-      function seatHtml(s) {
-        const occupiedBy = claims[s.id];
-        const isMine = session.studentSelectedSeat === s.id;
-        const isTaken = Boolean(occupiedBy && occupiedBy !== session.user.taiKhoan);
-        const cls = [`seat-btn`];
-        if (isMine) cls.push(`is-student-selected`);
-        else if (isTaken) cls.push(`is-occupied`);
-
-        const sub = isMine ? `Ghế của em` : isTaken ? `Đã có bạn` : `Còn trống`;
-        return `<button type="button"
-          class="${cls.join(' ')}"
-          ${isTaken ? 'disabled' : ''}
-          onclick="chonGheHocSinh('${s.id}')">
-          <span class="seat-coord">${s.id}</span>
-          <span class="seat-sub">${sub}</span>
-        </button>`;
-      }
-
-      gridA.innerHTML = SEAT_CATALOG.filter((s) => s.block === `A`).map(seatHtml).join(``);
-      gridB.innerHTML = SEAT_CATALOG.filter((s) => s.block === `B`).map(seatHtml).join(``);
-    }
-
-    function chonGheHocSinh(seatId) {
-      session.studentSelectedSeat = seatId;
-      const maKyThi = session.studentExamObj.maKyThi;
-      const seatMap = appState.seatMaps[maKyThi] || {};
-      const assignedCode = seatMap[seatId] || `01`;
-      session.studentExamCode = assignedCode;
-
-      const seatObj = SEAT_CATALOG.find((s) => s.id === seatId);
-      document.getElementById(`seatEmptyPrompt`)?.classList.add(`hidden`);
-      document.getElementById(`seatConfirmDetails`)?.classList.remove(`hidden`);
-
-      const lbl = document.getElementById(`confirmSeatLabel`);
-      const coord = document.getElementById(`confirmSeatCoord`);
-      const codeLbl = document.getElementById(`confirmExamCodeLabel`);
-      const titleLbl = document.getElementById(`confirmExamTitleLabel`);
-
-      if (lbl && seatObj) lbl.textContent = seatObj.label;
-      if (coord) coord.textContent = seatId;
-      if (codeLbl) codeLbl.textContent = `Đề ${assignedCode}`;
-      if (titleLbl) titleLbl.textContent = session.studentExamObj.tenKyThi;
-
-      renderStudentSeatMap();
-    }
-
-    function evalParametricExpr(str, vars) {
-      if (!str) return ``;
-      return String(str).replace(/\{\{([^{}]+)\}\}/g, (match, expr) => {
-        const clean = expr.trim();
-        if (/^[abc0-9+\-*/().\s]+$/.test(clean)) {
-          try {
-            const fn = new Function(`a`, `b`, `c`, `return (${clean});`);
-            const val = fn(vars.a, vars.b, vars.c);
-            if (typeof val === `number` && !isNaN(val)) {
-              return Number.isInteger(val) ? String(val) : String(Math.round(val * 100) / 100);
-            }
-          } catch (e) {
-            return match;
-          }
-        }
-        return match;
-      });
-    }
-
-    function deterministicSeed(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return function() {
-        h += h << 13; h ^= h >>> 7; h += h << 3; h ^= h >>> 17; h += h << 5;
-        return (h >>> 0) / 4294967296;
-      };
-    }
-
-    async function xacNhanGheVaVaoThi() {
-      if (!session.studentSelectedSeat || !session.studentExamObj) return;
-      const maKyThi = session.studentExamObj.maKyThi;
-      if (!appState.seatClaims[maKyThi]) appState.seatClaims[maKyThi] = {};
-      appState.seatClaims[maKyThi][session.studentSelectedSeat] = session.user.taiKhoan;
-
-      const stu = appState.students.find((s) => s.taiKhoan === session.user.taiKhoan);
-      if (stu) stu.trangThaiThi = `DangThi`;
-      await saveState();
-
-      // Load questions for the assigned code (fallback to code 01 or template if missing)
-      let qs = appState.questions.filter((q) => q.maKyThi === maKyThi && q.maDeCon === session.studentExamCode);
-      if (qs.length === 0) {
-        qs = appState.questions.filter((q) => q.maKyThi === maKyThi);
-      }
-      if (qs.length === 0) {
-        qs = DEFAULT_QUESTIONS.filter((q) => q.maDeCon === `01`);
-      }
-
-      const rng = deterministicSeed(`${session.user.taiKhoan}_${maKyThi}_${session.studentExamCode}`);
-      session.studentExamQs = qs.map((q, idx) => {
-        const vars = {
-          a: Math.floor(rng() * 5) + 2,
-          b: Math.floor(rng() * 5) + 1,
-          c: Math.floor(rng() * 8) + 1
-        };
-        const noiDung = evalParametricExpr(q.noiDung, vars);
-        const dapAnDung = evalParametricExpr(q.dapAnDung, vars);
-        const nhieu1 = evalParametricExpr(q.nhieu1, vars);
-        const nhieu2 = evalParametricExpr(q.nhieu2, vars);
-        const nhieu3 = evalParametricExpr(q.nhieu3, vars);
-
-        if (q.loai === `TracNghiem`) {
-          const opts = [dapAnDung, nhieu1, nhieu2, nhieu3].filter((x) => x !== ``);
-          const shuffled = opts.slice().sort(() => 0.5 - Math.random());
-          return Object.assign({}, q, { qIndex: idx, noiDung, dapAnDung, options: shuffled });
-        }
-        if (q.loai === `DungSai`) {
-          const p1 = (nhieu1 || ``).split(`||`).map((x) => x.trim());
-          const p2 = (nhieu2 || ``).split(`||`).map((x) => x.trim());
-          const statements = [p1[0] || `Ý a`, p1[1] || `Ý b`, p2[0] || `Ý c`, p2[1] || `Ý d`];
-          const ansList = (dapAnDung || `D|D|D|D`).split(`|`).map((x) => x.trim().toUpperCase());
-          return Object.assign({}, q, { qIndex: idx, noiDung, dapAnDung, statements, ansList });
-        }
-        return Object.assign({}, q, { qIndex: idx, noiDung, dapAnDung });
-      });
-
-      // Attempt fullscreen gently
-      try {
-        if (document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        }
-      } catch (e) {
-        // Iframe may disallow fullscreen; continue smoothly
-      }
-
-      session.isTesting = true;
-      session.exitCount = 0;
-      session.secondsLeft = (Number(session.studentExamObj.thoiGian) || 15) * 60;
-
-      document.getElementById(`hudExamName`).textContent = session.studentExamObj.tenKyThi;
-      document.getElementById(`hudSeatAndCode`).textContent = `Ghế ${session.studentSelectedSeat} • Đề ${session.studentExamCode}`;
-      document.getElementById(`hudExitBadge`).textContent = `Thoát màn hình: 0/2`;
-      hideBanner(`examWarningBanner`);
-
-      switchStudentSubView(`studentExamView`);
-      renderStudentExamQuestions();
-      startExamCountdown();
-    }
-
-    function renderStudentExamQuestions() {
-      const box = document.getElementById(`examQuestionsContainer`);
-      if (!box) return;
-      const letters = [`A`, `B`, `C`, `D`];
-      const subLetters = [`a`, `b`, `c`, `d`];
-
-      box.innerHTML = session.studentExamQs.map((q, idx) => {
-        if (q.loai === `DungSai`) {
-          return `<div class="question-card stack-sm">
-            <span class="chip" style="align-self: flex-start;">Phần II • Đúng / Sai</span>
-            <p style="margin: 0;"><strong>Câu ${idx + 1}:</strong> ${q.noiDung}</p>
-            <div class="stack-sm">
-              ${q.statements.map((st, j) => `<div class="tf-row">
-                <span><strong>${subLetters[j]})</strong> ${st}</span>
-                <div class="row-wrap">
-                  <label class="row-wrap" style="cursor: pointer;"><input type="radio" name="tf_${idx}_${j}" value="D"> Đúng</label>
-                  <label class="row-wrap" style="cursor: pointer;"><input type="radio" name="tf_${idx}_${j}" value="S"> Sai</label>
-                </div>
-              </div>`).join(``)}
-            </div>
-          </div>`;
-        }
-
-        if (q.loai === `TraLoiNgan`) {
-          return `<div class="question-card stack-sm">
-            <span class="chip chip-positive" style="align-self: flex-start;">Phần III • Trả lời ngắn</span>
-            <p style="margin: 0;"><strong>Câu ${idx + 1}:</strong> ${q.noiDung}</p>
-            <div class="field">
-              <label for="sa_${idx}">Nhập đáp số của em</label>
-              <input id="sa_${idx}" type="text" class="input" placeholder="Ví dụ: 8 hoặc -3.5">
-            </div>
-          </div>`;
-        }
-
-        return `<div class="question-card stack-sm">
-          <span class="chip" style="align-self: flex-start;">Phần I • Trắc nghiệm 4 lựa chọn</span>
-          <p style="margin: 0;"><strong>Câu ${idx + 1}:</strong> ${q.noiDung}</p>
-          <div class="stack-sm">
-            ${q.options.map((opt, j) => `<label class="option-label">
-              <input type="radio" name="mc_${idx}" value="${opt.replace(/"/g, '&quot;')}">
-              <span><strong>${letters[j]}.</strong> ${opt}</span>
-            </label>`).join(``)}
-          </div>
-        </div>`;
-      }).join(``);
-
-      renderMathInContainer(box);
-    }
-
-    function startExamCountdown() {
-      clearInterval(session.timerHandle);
-      function tick() {
-        const m = String(Math.floor(session.secondsLeft / 60)).padStart(2, `0`);
-        const s = String(session.secondsLeft % 60).padStart(2, `0`);
-        const el = document.getElementById(`hudTimer`);
-        if (el) el.textContent = `${m}:${s}`;
-        if (session.secondsLeft <= 0) {
-          nopBaiThi(true);
-          return;
-        }
-        session.secondsLeft--;
-      }
-      tick();
-      session.timerHandle = setInterval(tick, 1000);
-    }
-
-    function playWarningBeep() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        osc.type = `sine`;
-        osc.frequency.value = 880;
-        osc.connect(ctx.destination);
-        osc.start();
-        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
-      } catch (e) {
-        // Audio blocked by browser policy
-      }
-    }
-
-    document.addEventListener(`visibilitychange`, () => {
-      if (!session.isTesting || !document.hidden) return;
-      session.exitCount++;
-      const badge = document.getElementById(`hudExitBadge`);
-      if (badge) badge.textContent = `Thoát màn hình: ${session.exitCount}/2`;
-      playWarningBeep();
-      if (session.exitCount >= 2) {
-        showBanner(`examWarningBanner`, `Đã vượt quá 2 lần rời khỏi màn hình thi! Hệ thống tự động thu bài.`, `error`);
-        nopBaiThi(true);
-      } else {
-        showBanner(`examWarningBanner`, `Cảnh báo lần ${session.exitCount}/2: Không chuyển tab hoặc thoát toàn màn hình trong lúc làm bài!`, `error`);
-      }
-    });
-
-    function yeuCauNopBai(btn) {
-      if (!btn) return;
-      if (btn.dataset.armed !== `true`) {
-        btn.dataset.armed = `true`;
-        btn.textContent = `Bấm lại để xác nhận nộp`;
-        setTimeout(() => {
-          if (btn.dataset.armed === `true`) {
-            btn.dataset.armed = `false`;
-            btn.textContent = `Nộp bài`;
-          }
-        }, 4000);
-        return;
-      }
-      btn.dataset.armed = `false`;
-      btn.textContent = `Nộp bài`;
-      nopBaiThi(false);
-    }
-
-    async function nopBaiThi(isAuto) {
-      if (!session.isTesting) return;
-      session.isTesting = false;
-      clearInterval(session.timerHandle);
-
-      const parts = (session.studentExamObj.cauTruc || `3Phan|3|4|3`).split(`|`);
-      const maxP1 = Number(parts[1]) || 0;
-      const maxP2 = Number(parts[2]) || 0;
-      const maxP3 = Number(parts[3]) || 0;
-
-      const p1Qs = session.studentExamQs.filter((q) => q.loai === `TracNghiem`);
-      const p2Qs = session.studentExamQs.filter((q) => q.loai === `DungSai`);
-      const p3Qs = session.studentExamQs.filter((q) => q.loai === `TraLoiNgan`);
-
-      let score = 0;
-      const details = [];
-
-      session.studentExamQs.forEach((q, idx) => {
-        if (q.loai === `TracNghiem`) {
-          const checked = document.querySelector(`input[name="mc_${idx}"]:checked`);
-          const ok = checked && checked.value === q.dapAnDung;
-          if (ok && p1Qs.length > 0) score += (maxP1 || 10) / p1Qs.length;
-          details.push(`I.${idx + 1}:${ok ? 'Đ' : 'S'}`);
-        } else if (q.loai === `DungSai`) {
-          let right = 0;
-          for (let j = 0; j < 4; j++) {
-            const ch = document.querySelector(`input[name="tf_${idx}_${j}"]:checked`);
-            if (ch && ch.value === q.ansList[j]) right++;
-          }
-          if (p2Qs.length > 0) score += ((maxP2 || 10) / (p2Qs.length * 4)) * right;
-          details.push(`II.${idx + 1}:${right}/4`);
-        } else {
-          const inp = document.getElementById(`sa_${idx}`);
-          const val = inp ? inp.value.trim().replace(`,`, `.`).toLowerCase() : ``;
-          const ok = val !== `` && val === String(q.dapAnDung).trim().replace(`,`, `.`).toLowerCase();
-          if (ok && p3Qs.length > 0) score += (maxP3 || 10) / p3Qs.length;
-          details.push(`III.${idx + 1}:${ok ? 'Đ' : 'S'}`);
-        }
-      });
-
-      const finalScore = Math.min(10, Math.round(score * 100) / 100);
-      const now = new Date();
-      const ts = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      const record = {
-        thoiGian: ts,
-        maKyThi: session.studentExamObj.maKyThi,
-        ghe: session.studentSelectedSeat,
-        maDeCon: session.studentExamCode,
-        taiKhoan: session.user.taiKhoan,
-        hoTen: session.user.hoTen,
-        lop: session.user.lop,
-        diem: finalScore,
-        soLanThoat: session.exitCount,
-        chiTiet: details.join(` | `)
-      };
-
-      appState.scores.push(record);
-      const stu = appState.students.find((s) => s.taiKhoan === session.user.taiKhoan);
-      if (stu) stu.trangThaiThi = `DaNop`;
-      await saveState();
-
-      if (appState.scriptEndpoint) {
-        await callRemoteApi(Object.assign({ action: `submitExam` }, record));
-      }
-
-      try {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          await document.exitFullscreen();
-        }
-      } catch (e) {
-        // Ignore fullscreen exit error
-      }
-
-      khoiTaoHocSinh();
-    }
-
-    // Boot
-    (async function initApp() {
-      await loadState();
-      updateSyncStatusUI();
-      switchMainView(`viewLogin`);
-      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
-        window.notebookAppApi.notifyAppReady();
-      }
-    })();
-  </script>
-</body>
-</html>
+    
+    var ketQua = thucHienNapDeTuFolderDrive();
+    ui.alert('Thành công', '✅ ' + ketQua.message + '\nDanh sách đề: ' + ketQua.dsMaDe.join(', '), ui.ButtonSet.OK);
+  } catch (err) {
+    ui.alert('Lỗi nạp đề', '❌ ' + err.toString(), ui.ButtonSet.OK);
+  }
+}
