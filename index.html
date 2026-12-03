@@ -2644,7 +2644,7 @@
       const label = `${q.maDeCon || "Đề"} - Câu ${q.cauSo || (idx + 1)}`;
       const texts = [q.noiDung, q.dapAnDung, q.nhieu1, q.nhieu2, q.nhieu3].join(" ");
       // Kiem tra dau $ bi le (thieu dong/mo LaTeX)
-      const dollarCount = (texts.match(/(?<!\)\$/g) || []).length;
+      const dollarCount = (texts.match(/(?<!\\)\$/g) || []).length;
       if (dollarCount % 2 !== 0) {
         issues.push(`• <b>${label}:</b> Lẻ dấu <code>$</code> trong công thức LaTeX (có thể làm lỗi hiển thị công thức).`);
       }
