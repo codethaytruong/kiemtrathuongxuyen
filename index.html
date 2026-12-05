@@ -640,6 +640,72 @@
     }
 
     /* ================= 3. EXAM ROOM ================= */
+            .exam-watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      opacity: 0.14;
+      background-repeat: repeat;
+      background-size: 280px 180px;
+    }
+    .exam-privacy-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      gap: 1rem;
+    }
+    #examView.blurred-shield {
+      filter: blur(18px);
+      pointer-events: none;
+    }
+    #examView img {
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+    @media print {
+      body * { display: none !important; }
+      body::after {
+        content: "Nội dung bài thi được bảo vệ — Không được phép in hoặc xuất PDF!";
+        display: block !important;
+        padding: 48px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #dc2626;
+        text-align: center;
+      }
+    }
+
+    #examView {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .fs-reenter-bar {
+      background: var(--warning-bg);
+      border: 1.5px solid var(--warning);
+      color: var(--warning);
+      border-radius: var(--rounded);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-weight: 600;
+    }
+
     .exam-shell {
       max-width: 960px;
       margin: 0 auto;
@@ -1011,6 +1077,7 @@
             <span class="badge badge-primary" id="stuClassBadge">Lớp: ---</span>
             <span class="badge badge-neutral mono" id="stuAccountBadge">---</span>
             <span class="badge badge-emerald" id="stuStatusBadge">SanSang</span>
+            <span class="badge badge-warning" id="stuSyncBadge">🟡 Cục bộ</span>
           </div>
         </div>
       </div>
@@ -1159,6 +1226,10 @@
     </div>
 
     <div id="examAntiCheatAlert" class="login-error hidden"></div>
+    <div id="examFsPrompt" class="fs-reenter-bar hidden">
+      <span>⚠ Em vừa thoát chế độ toàn màn hình. Bấm nút bên cạnh để quay lại ngay!</span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="reenterFullscreen()">Vào lại toàn màn hình</button>
+    </div>
 
     <div id="examQuestionsWrap" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
   </section>
@@ -1374,7 +1445,9 @@
         <div class="tv-clock-value" id="tvCountdown">15:00</div>
       </div>
 
-      <div style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:var(--space-sm);">
+      <div style="display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+        <span id="tvSyncStatus" class="badge badge-warning">🟡 Cục bộ</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="pollLiveFromCloud()">🔄 Làm mới</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnTvHideScores" onclick="toggleTvHideScores()">Ẩn điểm số</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="toggleTvFullscreen()">Toàn màn hình</button>
         <button type="button" class="btn btn-danger btn-sm" onclick="closeTvProjector()">Thoát Tivi</button>
@@ -1428,6 +1501,14 @@
     </div>
   </section>
 
+    <div id="examWatermarkOverlay" class="exam-watermark hidden" aria-hidden="true"></div>
+  <div id="examPrivacyCurtain" class="exam-privacy-curtain hidden" onclick="hidePrivacyCurtain()">
+    <div style="font-size:2.5rem;">🔒</div>
+    <h2 style="color:#f8fafc; font-size:1.35rem;">Nội dung bài thi đang được che bảo vệ</h2>
+    <p style="color:#94a3b8; max-width:44ch; margin:0;">Hệ thống tự động ẩn đề khi phát hiện rời màn hình hoặc thao tác chụp ảnh. Chạm vào đây để quay lại làm bài.</p>
+    <button type="button" class="btn btn-primary" onclick="hidePrivacyCurtain()">Quay lại làm bài</button>
+  </div>
+
   <div id="toastBanner" class="toast-bar hidden" role="status"></div>
 
   
@@ -1443,6 +1524,10 @@
     // =========================================================================
     // Thầy có thể dán sẵn link Web App (.../exec) vào DEFAULT_GAS_URL trước khi đẩy GitHub:
     const DEFAULT_GAS_URL = ``;
+    const _urlGasParam = new URLSearchParams(window.location.search).get(`gas`) || ``;
+    if (_urlGasParam && _urlGasParam.startsWith(`https://script.google.com/`)) {
+      localStorage.setItem(`phongthi_gas_url_v8`, _urlGasParam.trim());
+    }
     let GAS_WEBAPP_URL = (localStorage.getItem(`phongthi_gas_url_v8`) || DEFAULT_GAS_URL || ``).trim();
     let livePollTimer = null;
 
@@ -1460,6 +1545,16 @@
       if (badge) {
         badge.className = ok ? `badge badge-emerald` : `badge badge-warning`;
         badge.textContent = text || (ok ? `🟢 Đã đồng bộ 2 chiều Google Sheet` : `🟡 Chưa gắn link Web App (Chạy cục bộ)`);
+      }
+      const tvBadge = document.getElementById(`tvSyncStatus`);
+      if (tvBadge) {
+        tvBadge.className = ok ? `badge badge-emerald` : `badge badge-warning`;
+        tvBadge.textContent = ok ? (text || `🟢 Trực tiếp`) : `🟡 Cục bộ (Chưa gắn link)`;
+      }
+      const stuBadge = document.getElementById(`stuSyncBadge`);
+      if (stuBadge) {
+        stuBadge.className = ok ? `badge badge-emerald` : `badge badge-error`;
+        stuBadge.textContent = ok ? `🟢 Đã nối Google Sheet` : `🔴 Chưa có link Sheet`;
       }
       if (hint) {
         hint.textContent = ok ? `🟢 Đã kết nối Google Sheet thành công.` : (GAS_WEBAPP_URL ? `⚠ Chưa kết nối được link này.` : `Chưa dán link Web App (đang chạy cục bộ).`);
@@ -1494,6 +1589,7 @@
           showToast(`Kết nối Google Sheet thành công!`);
           if (currentSession && currentSession.role === `admin`) {
             await syncAdminFromCloud();
+            startLivePolling();
           }
         } else {
           updateSyncBadges(false, `⚠ Link không phản hồi đúng chuẩn Code-v8`);
@@ -1580,6 +1676,7 @@
 
     function startLivePolling() {
       stopLivePolling();
+      clearExamShields();
       if (!isCloudSyncEnabled()) return;
       livePollTimer = setInterval(pollLiveFromCloud, 3000);
     }
@@ -2603,16 +2700,43 @@
         document.documentElement.requestFullscreen().catch(() => {});
       }
 
+      const examKey = `phongthi_rt_${appState.round}_${stu.taiKhoan}`;
+      let restored = null;
+      try { restored = JSON.parse(localStorage.getItem(examKey) || `null`); } catch (e) {}
+
+      const nowMs = Date.now();
+      const totalSec = 15 * 60;
+      let timeLeftSec = totalSec;
+      let initViolations = 0;
+      let initMcq = {};
+      let initTf = {};
+      let startAtMs = nowMs;
+
+      if (restored && restored.seatId === selectedSeatPending && restored.examCode === examCode) {
+        startAtMs = restored.startAtMs || nowMs;
+        const elapsed = Math.floor((nowMs - startAtMs) / 1000);
+        timeLeftSec = Math.max(5, totalSec - elapsed);
+        initViolations = Number(restored.violations || 0) + 1; // Tải lại trang giữa giờ tính 1 lần vi phạm
+        initMcq = restored.answersMcq || {};
+        initTf = restored.answersTf || {};
+      }
+
       activeExamRuntime = {
+        examKey,
         examCode,
         seatId: selectedSeatPending,
         questions,
-        answersMcq: {},
-        answersTf: {},
-        timeLeftSec: 15 * 60,
-        violations: 0,
+        answersMcq: initMcq,
+        answersTf: initTf,
+        startAtMs,
+        timeLeftSec,
+        violations: initViolations,
+        enteredFullscreen: Boolean(document.fullscreenElement || document.webkitFullscreenElement),
+        initW: window.innerWidth,
+        initH: window.innerHeight,
         timerId: null
       };
+      saveExamRuntimeSnapshot();
 
       const hCode = document.getElementById(`examHeaderCode`);
       const hSeat = document.getElementById(`examHeaderSeat`);
@@ -2624,11 +2748,14 @@
       if (hCode) hCode.textContent = `Mã đề: ${examCode}`;
       if (hSeat) hSeat.textContent = `Ghế: ${selectedSeatPending}`;
       if (hStu) hStu.textContent = `${stu.hoTen} (${stu.lop})`;
-      if (hWarn) hWarn.textContent = `Rời màn hình: 0/3`;
+      if (hWarn) hWarn.textContent = `Vi phạm: ${activeExamRuntime.violations}/3`;
+      const fsPrompt = document.getElementById(`examFsPrompt`);
+      if (fsPrompt) fsPrompt.classList.add(`hidden`);
       if (alertBox) alertBox.classList.add(`hidden`);
       if (timerEl) { timerEl.textContent = `15:00`; timerEl.classList.remove(`urgent`); }
 
       switchView(`examView`);
+      applyExamWatermark(stu, selectedSeatPending, examCode);
       renderExamQuestions();
 
       activeExamRuntime.timerId = setInterval(() => {
@@ -2704,6 +2831,7 @@
     function chooseMcq(qId, key, btnEl) {
       if (!activeExamRuntime) return;
       activeExamRuntime.answersMcq[qId] = key;
+      saveExamRuntimeSnapshot();
       const card = btnEl.closest(`.question-card`);
       if (card) {
         card.querySelectorAll(`.opt-btn`).forEach(b => b.classList.remove(`selected`));
@@ -2717,6 +2845,7 @@
       if (!activeExamRuntime) return;
       if (!activeExamRuntime.answersTf[qId]) activeExamRuntime.answersTf[qId] = [`-`, `-`, `-`, `-`];
       activeExamRuntime.answersTf[qId][stmtIdx] = val;
+      saveExamRuntimeSnapshot();
       const row = btnEl.closest(`.tf-row`);
       if (row) {
         const pills = row.querySelectorAll(`.tf-pill`);
@@ -2745,6 +2874,8 @@
       clearInterval(activeExamRuntime.timerId);
       const rt = activeExamRuntime;
       activeExamRuntime = null;
+      clearExamShields();
+      try { if (rt.examKey) localStorage.removeItem(rt.examKey); } catch (e) {}
 
       const stu = getCurrentStudent();
       if (!stu) return;
@@ -2853,7 +2984,8 @@
 
       const warnBadge = document.getElementById(`examViolationBadge`);
       const alertBox = document.getElementById(`examAntiCheatAlert`);
-      if (warnBadge) warnBadge.textContent = `Rời màn hình: ${activeExamRuntime.violations}/3`;
+      saveExamRuntimeSnapshot();
+      if (warnBadge) warnBadge.textContent = `Vi phạm: ${activeExamRuntime.violations}/3`;
       if (alertBox) {
         alertBox.textContent = `CẢNH BÁO (${activeExamRuntime.violations}/3): Phát hiện ${reason}. Vui lòng giữ nguyên màn hình làm bài!`;
         alertBox.classList.remove(`hidden`);
@@ -2864,15 +2996,162 @@
       }
     }
 
+    function applyExamWatermark(stu, seatId, examCode) {
+      const wm = document.getElementById(`examWatermarkOverlay`);
+      if (!wm || !stu) return;
+      const line1 = `${stu.hoTen} - ${stu.lop}`;
+      const line2 = `${stu.taiKhoan} | ${seatId} | ${examCode}`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180">
+        <g transform="rotate(-24 140 90)" fill="#0f172a" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="140" y="78" font-size="13">${line1.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
+          <text x="140" y="98" font-size="11">${line2.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
+        </g>
+      </svg>`;
+      wm.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+      wm.classList.remove(`hidden`);
+    }
+
+    function clearExamShields() {
+      const wm = document.getElementById(`examWatermarkOverlay`);
+      const curtain = document.getElementById(`examPrivacyCurtain`);
+      const exView = document.getElementById(`examView`);
+      if (wm) wm.classList.add(`hidden`);
+      if (curtain) curtain.classList.add(`hidden`);
+      if (exView) exView.classList.remove(`blurred-shield`);
+    }
+
+    function showPrivacyCurtain() {
+      if (!activeExamRuntime) return;
+      const curtain = document.getElementById(`examPrivacyCurtain`);
+      const exView = document.getElementById(`examView`);
+      if (curtain) curtain.classList.remove(`hidden`);
+      if (exView) exView.classList.add(`blurred-shield`);
+    }
+
+    function hidePrivacyCurtain() {
+      const curtain = document.getElementById(`examPrivacyCurtain`);
+      const exView = document.getElementById(`examView`);
+      if (curtain) curtain.classList.add(`hidden`);
+      if (exView) exView.classList.remove(`blurred-shield`);
+    }
+
+    function saveExamRuntimeSnapshot() {
+      if (!activeExamRuntime || !activeExamRuntime.examKey) return;
+      try {
+        localStorage.setItem(activeExamRuntime.examKey, JSON.stringify({
+          examCode: activeExamRuntime.examCode,
+          seatId: activeExamRuntime.seatId,
+          startAtMs: activeExamRuntime.startAtMs,
+          violations: activeExamRuntime.violations,
+          answersMcq: activeExamRuntime.answersMcq,
+          answersTf: activeExamRuntime.answersTf
+        }));
+      } catch (e) {}
+    }
+
+    function reenterFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(el)).then(() => {
+          const fsPrompt = document.getElementById(`examFsPrompt`);
+          if (fsPrompt) fsPrompt.classList.add(`hidden`);
+          if (activeExamRuntime) activeExamRuntime.enteredFullscreen = true;
+        }).catch(() => {});
+      }
+    }
+
     document.addEventListener(`visibilitychange`, () => {
       if (activeExamRuntime && document.hidden) {
+        showPrivacyCurtain();
+        saveExamRuntimeSnapshot();
         recordAntiCheatViolation(`chuyển tab hoặc thu nhỏ trình duyệt`);
       }
     });
 
     window.addEventListener(`blur`, () => {
       if (activeExamRuntime) {
+        showPrivacyCurtain();
+        saveExamRuntimeSnapshot();
         recordAntiCheatViolation(`rời khỏi cửa sổ làm bài`);
+      }
+    });
+
+    function onFullscreenExitCheck() {
+      if (!activeExamRuntime) return;
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const fsPrompt = document.getElementById(`examFsPrompt`);
+      if (isFs) {
+        activeExamRuntime.enteredFullscreen = true;
+        if (fsPrompt) fsPrompt.classList.add(`hidden`);
+      } else if (activeExamRuntime.enteredFullscreen) {
+        if (fsPrompt) fsPrompt.classList.remove(`hidden`);
+        saveExamRuntimeSnapshot();
+        recordAntiCheatViolation(`thoát chế độ toàn màn hình (Fullscreen)`);
+      }
+    }
+    document.addEventListener(`fullscreenchange`, onFullscreenExitCheck);
+    document.addEventListener(`webkitfullscreenchange`, onFullscreenExitCheck);
+
+    // Chống chia đôi màn hình / cửa sổ nổi (Split-screen / Floating window)
+    let splitCheckTimer = null;
+    window.addEventListener(`resize`, () => {
+      if (!activeExamRuntime) return;
+      clearTimeout(splitCheckTimer);
+      splitCheckTimer = setTimeout(() => {
+        if (!activeExamRuntime) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const initArea = Math.max(1, activeExamRuntime.initW * activeExamRuntime.initH);
+        const curArea = w * h;
+        const isOrientationSwap = Math.abs(w - activeExamRuntime.initH) < 80 && Math.abs(h - activeExamRuntime.initW) < 80;
+        if (!isOrientationSwap && curArea / initArea < 0.65) {
+          saveExamRuntimeSnapshot();
+          recordAntiCheatViolation(`chia đôi màn hình hoặc thu nhỏ cửa sổ`);
+        }
+      }, 450);
+    });
+
+    // Chặn sao chép đề, menu chuột phải và phím tắt DevTools / in trang
+    [`copy`, `cut`, `paste`, `contextmenu`].forEach(evt => {
+      document.addEventListener(evt, e => {
+        if (activeExamRuntime) {
+          e.preventDefault();
+          showToast(`Không được phép sao chép hoặc mở menu trong khi làm bài!`);
+        }
+      });
+    });
+
+    document.addEventListener(`keydown`, e => {
+      if (!activeExamRuntime) return;
+      const key = (e.key || ``).toLowerCase();
+      const isDevTools = key === `f12` || (e.ctrlKey && e.shiftKey && [`i`, `j`, `c`].includes(key)) || (e.ctrlKey && key === `u`);
+      const isCopyPrint = (e.ctrlKey || e.metaKey) && [`c`, `v`, `x`, `p`, `s`, `a`].includes(key);
+      if (isDevTools) {
+        e.preventDefault();
+        saveExamRuntimeSnapshot();
+        recordAntiCheatViolation(`mở công cụ kiểm tra mã nguồn (DevTools)`);
+      } else if (isCopyPrint || key === `printscreen` || (e.shiftKey && e.metaKey && [`s`,`3`,`4`,`5`].includes(key))) {
+        e.preventDefault();
+        showPrivacyCurtain();
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(``).catch(() => {}); }
+        showToast(`Đã che màn hình và khóa thao tác sao chép / chụp ảnh trong giờ thi.`);
+      }
+    });
+
+    document.addEventListener(`keyup`, e => {
+      if (activeExamRuntime && (e.key === `PrintScreen` || e.keyCode === 44)) {
+        showPrivacyCurtain();
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(``).catch(() => {}); }
+        recordAntiCheatViolation(`nhấn phím chụp màn hình (PrintScreen)`);
+      }
+    });
+
+    window.addEventListener(`beforeunload`, e => {
+      if (activeExamRuntime) {
+        saveExamRuntimeSnapshot();
+        e.preventDefault();
+        e.returnValue = ``;
       }
     });
 
@@ -3220,7 +3499,12 @@
     // =========================================================================
     function openTvProjector() {
       switchView(`tvView`);
+      updateSyncBadges(isCloudSyncEnabled());
       renderTvBoard();
+      if (isCloudSyncEnabled()) {
+        pollLiveFromCloud();
+        startLivePolling();
+      }
 
       let tvSeconds = 15 * 60;
       clearInterval(tvTimerInterval);
