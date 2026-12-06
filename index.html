@@ -1426,25 +1426,19 @@
 
     <!-- Tab 3: Preview 10 Exam Variants -->
     <div id="admTabPreview" class="card hidden">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:var(--space-md); margin-bottom:var(--space-md);">
         <div>
-          <h3 style="font-size:1.1rem;">Kiểm tra nội dung đề &amp; Công thức KaTeX</h3>
-          <p class="field-hint">Chọn mã đề từ kho Google Drive (12B2_01 đến 12B2_10) để duyệt trước khi phát.</p>
+          <h3 style="font-size:1.1rem;">Kiểm tra &amp; Tạo đề theo Cột A + Cột K</h3>
+          <p class="field-hint" id="admPreviewSubtitle">Đang lọc đề theo Cột K (Nhóm đề) và Cột A (Mã đề) từ tab DeBenNgoai.</p>
         </div>
-        <div class="field-group" style="min-width:180px;">
-          <label class="field-label" for="admPreviewCode">Chọn mã đề</label>
-          <select id="admPreviewCode" class="field-select" onchange="renderAdminPreview()">
-            <option value="12B2_01">12B2_01</option>
-            <option value="12B2_02">12B2_02</option>
-            <option value="12B2_03">12B2_03</option>
-            <option value="12B2_04">12B2_04</option>
-            <option value="12B2_05">12B2_05</option>
-            <option value="12B2_06">12B2_06</option>
-            <option value="12B2_07">12B2_07</option>
-            <option value="12B2_08">12B2_08</option>
-            <option value="12B2_09">12B2_09</option>
-            <option value="12B2_10">12B2_10</option>
-          </select>
+        <div style="display:flex; flex-wrap:wrap; align-items:end; gap:var(--space-sm);">
+          <div class="field-group" style="min-width:165px;">
+            <label class="field-label" for="admPreviewCode">Mã đề (Cột A)</label>
+            <select id="admPreviewCode" class="field-select" onchange="renderAdminPreview(false)">
+              <option value="12B2_01">12B2_01</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="renderAdminPreview(true)">🚀 Tạo đề (Cột A + K)</button>
         </div>
       </div>
       <div id="admPreviewContainer" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
@@ -1719,6 +1713,9 @@
         }
         if (Array.isArray(data.dsNhomDe) && data.dsNhomDe.length > 0) {
           appState.availableRounds = data.dsNhomDe;
+        }
+        if (data.dsChiTietDe) {
+          appState.examCatalog = data.dsChiTietDe;
         }
         if (data.cauHinh) {
           appState.round = data.cauHinh.nhomDe || (appState.availableRounds[0] || appState.round);
@@ -2244,18 +2241,45 @@
     const EXAM_CODES = [`12B2_01`,`12B2_02`,`12B2_03`,`12B2_04`,`12B2_05`,`12B2_06`,`12B2_07`,`12B2_08`,`12B2_09`,`12B2_10`];
 
     // Anti-cheat staggered seat code assignment: no adjacent/diagonal collision within 3x3 neighborhood across aisles
+    const cloudExamCache = {};
+
+    function getActiveExamCodes() {
+      if (typeof appState !== `undefined` && appState && appState.examCatalog && Array.isArray(appState.examCatalog[appState.round]) && appState.examCatalog[appState.round].length > 0) {
+        return appState.examCatalog[appState.round];
+      }
+      return EXAM_CODES;
+    }
+
     function createStaggeredSeatMap(seedOffset) {
+      const codes = getActiveExamCodes();
       const map = {};
       for (let r = 0; r < 6; r++) {
         for (let c = 0; c < 8; c++) {
           const isLeft = c < 4;
           const localCol = isLeft ? c + 1 : c - 3;
           const seatId = `${isLeft ? 'T' : 'P'}${r + 1}-${localCol}`;
-          const codeIdx = (r * 3 + c + seedOffset) % EXAM_CODES.length;
-          map[seatId] = EXAM_CODES[codeIdx];
+          const codeIdx = (r * 3 + c + seedOffset) % codes.length;
+          map[seatId] = codes[codeIdx];
         }
       }
       return map;
+    }
+
+    async function fetchQuestionsByColAK(maDe, nhomDe, forceReload) {
+      const cacheKey = `${nhomDe || ''}::${maDe || ''}`;
+      if (!forceReload && cloudExamCache[cacheKey] && cloudExamCache[cacheKey].length > 0) {
+        return { source: `cloud`, questions: cloudExamCache[cacheKey] };
+      }
+      if (isCloudSyncEnabled()) {
+        try {
+          const res = await gasGet(`layDeThiTheoMa`, { maDe: maDe, nhomDe: nhomDe || ``, admin: `1` });
+          if (res && res.status === `success` && Array.isArray(res.questions) && res.questions.length > 0) {
+            cloudExamCache[cacheKey] = res.questions;
+            return { source: `cloud`, questions: res.questions };
+          }
+        } catch (e) {}
+      }
+      return { source: `local`, questions: buildQuestionsForCode(maDe) };
     }
 
     // =========================================================================
@@ -2269,6 +2293,7 @@
       round: `Kiểm tra chương II`,
       targetCol: `TX1_HK1`,
       availableRounds: [`Kiểm tra chương II`, `Chính thức`, `Gỡ điểm lần 1`, `Gỡ điểm lần 2`],
+      examCatalog: {},
       examOpen: true,
       gradingRule: `CaoNhat`,
       diemTruong: {},
@@ -3022,11 +3047,13 @@
     // =========================================================================
     // 6. EXAM ROOM & ANTI-CHEAT RUNTIME
     // =========================================================================
-    function startSelectedExam() {
+    async function startSelectedExam() {
       const stu = getCurrentStudent();
       if (!stu || !selectedSeatPending) return;
-      const examCode = appState.seatCodes[selectedSeatPending] || `12B2_01`;
-      const questions = buildQuestionsForCode(examCode);
+      const examCode = appState.seatCodes[selectedSeatPending] || getActiveExamCodes()[0] || `12B2_01`;
+      showToast(`Đang tải đề ${examCode} (${appState.round})...`);
+      const fetched = await fetchQuestionsByColAK(examCode, appState.round, false);
+      const questions = fetched.questions;
 
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -3505,6 +3532,13 @@
         const ruleForCol = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[appState.targetCol]) || appState.gradingRule || `CaoNhat`;
         ruleSel.value = ruleForCol;
       }
+      const pSel = document.getElementById(`admPreviewCode`);
+      if (pSel) {
+        const codes = getActiveExamCodes();
+        const prev = pSel.value;
+        pSel.innerHTML = codes.map(c => `<option value="${c}">${c}</option>`).join(``);
+        pSel.value = codes.includes(prev) ? prev : codes[0];
+      }
     }
 
     function openAdminDashboard() {
@@ -3604,9 +3638,10 @@
     }
 
     async function cycleAdminSeatCode(seatId) {
-      const cur = appState.seatCodes[seatId] || `12B2_01`;
-      const idx = EXAM_CODES.indexOf(cur);
-      const next = EXAM_CODES[(idx + 1) % EXAM_CODES.length];
+      const codes = getActiveExamCodes();
+      const cur = appState.seatCodes[seatId] || codes[0];
+      const idx = codes.indexOf(cur);
+      const next = codes[(idx + 1) % codes.length];
       appState.seatCodes[seatId] = next;
       if (isCloudSyncEnabled()) gasPost({ action: `saveSoDoGhe`, soDoGhe: appState.seatCodes }).catch(() => {});
       await persistState();
@@ -3663,10 +3698,12 @@
     async function changeAdminRound(val) {
       appState.round = val;
       if (!appState.seatLocks[val]) appState.seatLocks[val] = {};
+      appState.seatCodes = createStaggeredSeatMap(0);
       if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, nhomDe: val, cotDiem: appState.targetCol, trangThai: appState.examOpen ? `MO` : `DONG`, quyTacDiem: appState.gradingRule, soDoGhe: appState.seatCodes }).catch(() => {});
       await persistState();
       renderAdminAll();
-      showToast(`Đã chọn đợt thi (Cột K): ${val}`);
+      if (adminActiveTab === `preview`) renderAdminPreview(true);
+      showToast(`Đã chọn đợt thi (Cột K): ${val} & cập nhật lại mã đề ghế`);
     }
 
     async function changeTargetGradeCol(colVal) {
@@ -3773,29 +3810,47 @@
       showToast(`Đã mở lại lượt thi đợt ${round} cho ${taiKhoan}`);
     }
 
-    function renderAdminPreview() {
+    async function renderAdminPreview(forceReload = false) {
       const sel = document.getElementById(`admPreviewCode`);
       const container = document.getElementById(`admPreviewContainer`);
+      const sub = document.getElementById(`admPreviewSubtitle`);
       if (!sel || !container) return;
+
+      const codes = getActiveExamCodes();
+      if (!codes.includes(sel.value)) {
+        sel.innerHTML = codes.map(c => `<option value="${c}">${c}</option>`).join(``);
+        sel.value = codes[0];
+      }
       const code = sel.value;
-      const qs = buildQuestionsForCode(code);
+      const nhomDe = appState.round;
+
+      if (sub) sub.textContent = `⏳ Đang tải đề: Cột K = "${nhomDe}" • Cột A = "${code}"...`;
+      container.innerHTML = `<div class="field-hint" style="padding:16px;">Đang tải câu hỏi từ Google Sheet (Cột K: ${nhomDe} | Cột A: ${code})...</div>`;
+
+      const { source, questions: qs } = await fetchQuestionsByColAK(code, nhomDe, forceReload);
+      if (sub) {
+        sub.textContent = source === `cloud`
+          ? `✅ Đã tạo đề từ Google Sheet (DeBenNgoai): Cột K = "${nhomDe}" • Cột A = "${code}" (${qs.length} câu).`
+          : `⚠ Đang dùng đề mẫu cục bộ (không tìm thấy cặp Cột K = "${nhomDe}" + Cột A = "${code}" trên Sheet).`;
+      }
 
       container.innerHTML = qs.map(q => `
         <div style="padding:var(--space-md); border:1px solid var(--outline-variant); border-radius:var(--rounded); background:var(--background);">
           <div style="display:flex; justify-content:space-between; gap:var(--space-sm); margin-bottom:6px;">
             <span class="badge badge-primary">Câu ${q.id} (${q.type === 1 ? `Trắc nghiệm` : `Đúng/Sai`})</span>
-            <span class="badge badge-emerald mono">Đáp án: ${q.answer}</span>
+            <span class="badge badge-emerald mono">Đáp án: ${q.answer || ``}</span>
           </div>
           <div style="margin-bottom:8px;">${q.text}</div>
           ${buildImageHtml(q.imgId)}
           <ul style="margin:6px 0; padding-left:1.25rem; font-size:0.875rem;">
-            ${q.options.map((o, i) => `<li><strong>${q.type === 1 ? [`A`,`B`,`C`,`D`][i] : [`a`,`b`,`c`,`d`][i]}:</strong> ${o}</li>`).join(``)}
+            ${(q.options || []).filter(Boolean).map((o, i) => `<li><strong>${q.type === 1 ? [`A`,`B`,`C`,`D`][i] : [`a`,`b`,`c`,`d`][i]}:</strong> ${o}</li>`).join(``)}
           </ul>
-          <div class="field-hint">Giải thích: ${q.sol}</div>
+          ${q.sol ? `<div class="field-hint">Giải thích: ${q.sol}</div>` : ``}
         </div>
       `).join(``);
 
       renderMathInContainer(container);
+      if (forceReload) showToast(`Đã tạo đề ${code} thuộc đợt ${nhomDe} (${qs.length} câu)`);
     }
 
     function renderAdminStudents() {
