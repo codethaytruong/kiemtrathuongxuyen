@@ -1166,7 +1166,7 @@
         <div class="kpi-value" id="stuMaxScore">--</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">Quy tắc tính TX1_HK1</div>
+        <div class="kpi-label" id="stuRuleTitle">Hình thức tính điểm</div>
         <div class="kpi-value" style="font-size:1.25rem; padding-top:0.35rem;" id="stuRuleLabel">CaoNhat</div>
       </div>
     </div>
@@ -1290,11 +1290,12 @@
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px,100%), 1fr)); gap:var(--space-md); align-items:end;">
         <div class="field-group">
-          <label class="field-label" for="admRoundSelect">Đợt thi (Cột K)</label>
+          <label class="field-label" for="admRoundSelect">Đợt thi / Nhóm đề (Cột K)</label>
           <select id="admRoundSelect" class="field-select" onchange="changeAdminRound(this.value)">
-            <option value="12B2_ChinhThuc">12B2_ChinhThuc (Chính thức)</option>
-            <option value="12B2_GoDiem1">12B2_GoDiem1 (Gỡ điểm lần 1)</option>
-            <option value="12B2_GoDiem2">12B2_GoDiem2 (Gỡ điểm lần 2)</option>
+            <option value="Kiểm tra chương II">Kiểm tra chương II</option>
+            <option value="Chính thức">Chính thức</option>
+            <option value="Gỡ điểm lần 1">Gỡ điểm lần 1</option>
+            <option value="Gỡ điểm lần 2">Gỡ điểm lần 2</option>
           </select>
         </div>
 
@@ -1309,10 +1310,25 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="admRuleSelect">Quy tắc điểm (TX1_HK1)</label>
+          <label class="field-label" for="admTargetColSelect">Tính điểm vào cột</label>
+          <select id="admTargetColSelect" class="field-select" onchange="changeTargetGradeCol(this.value)">
+            <option value="TX1_HK1">TX1_HK1</option>
+            <option value="TX2_HK1">TX2_HK1</option>
+            <option value="TX3_HK1">TX3_HK1</option>
+            <option value="TX4_HK1">TX4_HK1</option>
+            <option value="TX1_HK2">TX1_HK2</option>
+            <option value="TX2_HK2">TX2_HK2</option>
+            <option value="TX3_HK2">TX3_HK2</option>
+            <option value="TX4_HK2">TX4_HK2</option>
+            <option value="TX5_HK2">TX5_HK2</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="admRuleSelect">Hình thức tính điểm</label>
           <select id="admRuleSelect" class="field-select" onchange="changeGradingRule(this.value)">
-            <option value="CaoNhat">CaoNhat (Điểm cao nhất)</option>
-            <option value="TrungBinh05">TrungBinh05 (TB làm tròn 0.5)</option>
+            <option value="CaoNhat">Cao nhất</option>
+            <option value="TrungBinh05">Trung bình (làm tròn 0.5)</option>
           </select>
         </div>
 
@@ -1701,10 +1717,14 @@
         if (Array.isArray(data.dsHocSinh) && data.dsHocSinh.length > 0) {
           appState.students = data.dsHocSinh;
         }
+        if (Array.isArray(data.dsNhomDe) && data.dsNhomDe.length > 0) {
+          appState.availableRounds = data.dsNhomDe;
+        }
         if (data.cauHinh) {
-          appState.round = data.cauHinh.nhomDe || appState.round;
+          appState.round = data.cauHinh.nhomDe || (appState.availableRounds[0] || appState.round);
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
+          appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
         }
         if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) {
           appState.seatCodes = data.soDoGhe;
@@ -1728,10 +1748,14 @@
         const data = await gasGet(`pollPhongThi`, params);
         if (!data || data.status !== `success`) return;
 
+        if (Array.isArray(data.dsNhomDe) && data.dsNhomDe.length > 0) {
+          appState.availableRounds = data.dsNhomDe;
+        }
         if (data.cauHinh) {
-          appState.round = data.cauHinh.nhomDe || appState.round;
+          appState.round = data.cauHinh.nhomDe || (appState.availableRounds[0] || appState.round);
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
+          appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
         }
         if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) {
           appState.seatCodes = data.soDoGhe;
@@ -2242,7 +2266,9 @@
         stt: row[0], lop: row[1], hoTen: row[2],
         taiKhoan: row[3], matKhau: row[4], trangThai: row[5]
       })),
-      round: `12B2_ChinhThuc`,
+      round: `Kiểm tra chương II`,
+      targetCol: `TX1_HK1`,
+      availableRounds: [`Kiểm tra chương II`, `Chính thức`, `Gỡ điểm lần 1`, `Gỡ điểm lần 2`],
       examOpen: true,
       gradingRule: `CaoNhat`,
       diemTruong: {},
@@ -2423,6 +2449,7 @@
                 appState.round = res.cauHinh.nhomDe || appState.round;
                 appState.examOpen = (res.cauHinh.trangThai !== `DONG`);
                 appState.gradingRule = res.cauHinh.quyTacDiem || appState.gradingRule;
+                appState.targetCol = res.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
               }
               if (res.soDoGhe && Object.keys(res.soDoGhe).length > 0) appState.seatCodes = res.soDoGhe;
               if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
@@ -2516,7 +2543,7 @@
       if (nameEl) nameEl.textContent = stu.hoTen;
       if (clsEl) clsEl.textContent = `Lớp: ${stu.lop}`;
       if (accEl) accEl.textContent = stu.taiKhoan;
-      if (rndEl) rndEl.textContent = `Đợt thi: ${appState.round}`;
+      if (rndEl) rndEl.textContent = `Đợt thi: ${appState.round} • Tính vào cột ${appState.targetCol || 'TX1_HK1'}`;
 
       const roundLocks = appState.seatLocks[appState.round] || {};
       const mySubmission = appState.bangDiem.find(b => b.taiKhoan === stu.taiKhoan && b.round === appState.round);
@@ -2562,7 +2589,7 @@
       rows.forEach(r => {
         const sc = Number(r.score);
         if (isNaN(sc)) return;
-        const tag = String(r.round || r.maKyThi || ``).toUpperCase();
+        const tag = String((r.maKyThi || ``) + ` ` + (r.round || ``)).toUpperCase();
         if (tag.includes(`HK2`)) {
           if (tag.includes(`TX2`)) buckets.TX2_HK2.push(sc);
           else if (tag.includes(`TX3`)) buckets.TX3_HK2.push(sc);
@@ -2783,7 +2810,9 @@
       const ruleEl = document.getElementById(`stuRuleLabel`);
       const tbody = document.getElementById(`stuScoreBody`);
 
-      if (ruleEl) ruleEl.textContent = appState.gradingRule;
+      const rTitle = document.getElementById(`stuRuleTitle`);
+      if (rTitle) rTitle.textContent = `Tính cột ${appState.targetCol || 'TX1_HK1'}`;
+      if (ruleEl) ruleEl.textContent = appState.gradingRule === `TrungBinh05` ? `Trung bình (0.5)` : `Cao nhất`;
       if (cntEl) cntEl.textContent = String(rows.length);
 
       if (rows.length > 0) {
@@ -3211,8 +3240,8 @@
 
       appState.bangDiem.unshift({
         timestamp: ts,
-        round: appState.round,
-        maKyThi: `TX1_12A5`,
+        round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
+        maKyThi: appState.targetCol || `TX1_HK1`,
         taiKhoan: stu.taiKhoan,
         hoTen: stu.hoTen,
         lop: stu.lop,
@@ -3239,7 +3268,8 @@
         try {
           const resSub = await gasPost({
             action: `submitExam`,
-            round: appState.round,
+            round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
+            maKyThi: appState.targetCol || `TX1_HK1`,
             taiKhoan: stu.taiKhoan,
             hoTen: stu.hoTen,
             lop: stu.lop,
@@ -3461,12 +3491,25 @@
     // =========================================================================
     // 7. ADMIN DASHBOARD & TV PROJECTOR MODE
     // =========================================================================
+    function syncAdminDropdowns() {
+      const rSel = document.getElementById(`admRoundSelect`);
+      const colSel = document.getElementById(`admTargetColSelect`);
+      const ruleSel = document.getElementById(`admRuleSelect`);
+      if (rSel) {
+        const list = Array.from(new Set([...(appState.availableRounds || []), appState.round].filter(Boolean)));
+        rSel.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join(``);
+        rSel.value = appState.round;
+      }
+      if (colSel) colSel.value = appState.targetCol || `TX1_HK1`;
+      if (ruleSel) {
+        const ruleForCol = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[appState.targetCol]) || appState.gradingRule || `CaoNhat`;
+        ruleSel.value = ruleForCol;
+      }
+    }
+
     function openAdminDashboard() {
       switchView(`adminView`);
-      const rSel = document.getElementById(`admRoundSelect`);
-      const ruleSel = document.getElementById(`admRuleSelect`);
-      if (rSel) rSel.value = appState.round;
-      if (ruleSel) ruleSel.value = appState.gradingRule;
+      syncAdminDropdowns();
       switchAdminTab(adminActiveTab);
       renderAdminAll();
     }
@@ -3521,6 +3564,7 @@
         btnLock.className = appState.examOpen ? `btn btn-secondary` : `btn btn-danger`;
       }
 
+      syncAdminDropdowns();
       renderAdminMatrix();
       renderAdminResults();
       renderAdminStudents();
@@ -3619,17 +3663,31 @@
     async function changeAdminRound(val) {
       appState.round = val;
       if (!appState.seatLocks[val]) appState.seatLocks[val] = {};
-      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, nhomDe: val, trangThai: appState.examOpen ? `MO` : `DONG`, quyTacDiem: appState.gradingRule, soDoGhe: appState.seatCodes }).catch(() => {});
+      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, nhomDe: val, cotDiem: appState.targetCol, trangThai: appState.examOpen ? `MO` : `DONG`, quyTacDiem: appState.gradingRule, soDoGhe: appState.seatCodes }).catch(() => {});
       await persistState();
       renderAdminAll();
-      showToast(`Đã chuyển sang đợt thi: ${val}`);
+      showToast(`Đã chọn đợt thi (Cột K): ${val}`);
+    }
+
+    async function changeTargetGradeCol(colVal) {
+      appState.targetCol = colVal;
+      const existingRule = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[colVal]) || appState.gradingRule || `CaoNhat`;
+      appState.gradingRule = existingRule;
+      syncAdminDropdowns();
+      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, cotDiem: colVal, quyTacDiem: existingRule }).catch(() => {});
+      await persistState();
+      renderAdminGradebook();
+      showToast(`Đợt thi hiện tại sẽ tính điểm vào cột ${colVal} (${existingRule === 'CaoNhat' ? 'Cao nhất' : 'Trung bình 0.5'})`);
     }
 
     async function changeGradingRule(val) {
       appState.gradingRule = val;
-      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, quyTacDiem: val }).catch(() => {});
+      if (!appState.quyTacTinhDiem) appState.quyTacTinhDiem = {};
+      appState.quyTacTinhDiem[appState.targetCol || `TX1_HK1`] = val;
+      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, cotDiem: appState.targetCol || `TX1_HK1`, quyTacDiem: val }).catch(() => {});
       await persistState();
-      showToast(`Đã đổi quy tắc tính điểm thành ${val}`);
+      renderAdminGradebook();
+      showToast(`Đã đổi hình thức tính cột ${appState.targetCol || 'TX1_HK1'} thành ${val === 'CaoNhat' ? 'Cao nhất' : 'Trung bình (làm tròn 0.5)'}`);
     }
 
     async function toggleExamOpenState() {
