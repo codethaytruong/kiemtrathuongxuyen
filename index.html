@@ -1171,6 +1171,33 @@
       </div>
     </div>
 
+    <!-- Sổ điểm học kỳ (TX, GK, CK, ĐTB theo Thông tư 22) -->
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+        <div>
+          <h3 style="font-size:1.1rem;">📊 Bảng điểm tổng hợp Toán học (HK1 &amp; HK2)</h3>
+          <p class="field-hint">Tự động lấy điểm TX từ các kỳ kiểm tra và điểm GK/CK từ tab <strong>DiemTruong</strong> (Thông tư 22: ĐTB = (Tổng TX + 2×GK + 3×CK) / (Số TX + 5)).</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Học kỳ</th>
+              <th>TX1</th>
+              <th>TX2</th>
+              <th>TX3</th>
+              <th>TX4</th>
+              <th>GK (×2)</th>
+              <th>CK (×3)</th>
+              <th>ĐTB Môn</th>
+            </tr>
+          </thead>
+          <tbody id="stuTermGradeBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="card">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
         <div>
@@ -1322,7 +1349,8 @@
       <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">1. Ma trận ghế 4×6 &amp; Xếp mã đề</button>
       <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">2. Bảng điểm &amp; Giám sát (BangDiem)</button>
       <button type="button" class="tab-btn" id="tabBtnPreview" onclick="switchAdminTab('preview')">3. Xem thử 10 mã đề (12B2_01–10)</button>
-      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">4. Danh sách học sinh (123 HS)</button>
+      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">4. Tài khoản học sinh (123 HS)</button>
+      <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">5. Sổ điểm HK1/HK2 (DiemTruong)</button>
     </div>
 
     <!-- Tab 1: 4x6 Seating Matrix (Admin sees codes!) -->
@@ -1410,6 +1438,15 @@
     <div id="admTabStudents" class="card hidden">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
         <h3 style="font-size:1.1rem;">Danh sách tài khoản học sinh (Tab HocSinh)</h3>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(150px,100%),1fr)); gap:8px; margin-bottom:var(--space-md); padding:12px; background:var(--surface-container); border-radius:var(--rounded);">
+        <input id="newStuLop" type="text" class="field-input" style="min-height:38px;" placeholder="Lớp (VD: 12A5)">
+        <input id="newStuHoTen" type="text" class="field-input" style="min-height:38px;" placeholder="Họ và tên học sinh">
+        <input id="newStuTK" type="text" class="field-input" style="min-height:38px;" placeholder="Tài khoản (VD: anbt_12a5)">
+        <input id="newStuMK" type="text" class="field-input" style="min-height:38px;" value="123456" placeholder="Mật khẩu">
+        <button type="button" class="btn btn-emerald btn-sm" onclick="addNewStudentAccount()">+ Thêm học sinh</button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; margin-bottom:var(--space-sm);">
         <input id="admSearchStudent" type="search" class="field-input" style="max-width:260px; min-height:38px;" placeholder="Tìm họ tên, lớp, tài khoản..." oninput="renderAdminStudents()">
       </div>
       <div class="table-wrap">
@@ -1426,6 +1463,42 @@
             </tr>
           </thead>
           <tbody id="admStudentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 5: Full Gradebook (DiemTruong + TX from BangDiem) -->
+    <div id="admTabGradebook" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+        <div>
+          <h3 style="font-size:1.1rem;">Sổ điểm tổng hợp Toán học (HK1 &amp; HK2 — Tab DiemTruong)</h3>
+          <p class="field-hint">Điểm TX tự động lấy từ các đợt thi. Thầy nhập trực tiếp điểm GK1, CK1, GK2, CK2 rồi bấm <strong>Lưu</strong> để đồng bộ Google Sheet.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="admSearchGradebook" type="search" class="field-input" style="max-width:220px; min-height:38px;" placeholder="Tìm học sinh..." oninput="renderAdminGradebook()">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportGradebookCsv()">Xuất CSV Sổ điểm</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Lớp</th>
+              <th>Họ tên</th>
+              <th>TX1</th>
+              <th>TX2</th>
+              <th>GK1</th>
+              <th>CK1</th>
+              <th>ĐTB HK1</th>
+              <th>GK2</th>
+              <th>CK2</th>
+              <th>ĐTB HK2</th>
+              <th>Cả năm</th>
+              <th>Lưu</th>
+            </tr>
+          </thead>
+          <tbody id="admGradebookBody"></tbody>
         </table>
       </div>
     </div>
@@ -1638,6 +1711,8 @@
         }
         appState.seatLocks[appState.round] = data.gheDaChon || {};
         if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+        if (data.diemTruong) appState.diemTruong = data.diemTruong;
+        if (data.quyTacTinhDiem) appState.quyTacTinhDiem = data.quyTacTinhDiem;
         updateSyncBadges(true, `🟢 Đã đồng bộ (${new Date().toLocaleTimeString('vi-VN')})`);
         renderAdminAll();
         if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
@@ -1822,15 +1897,15 @@
         q4: { A: [2,-1,0], B: [1,3,-2], AB: [-1,4,-2], opts: [`(3; 2; -2)`,`(-1; 4; -2)`,`(1; -4; 2)`,`(-1; 4; 2)`] },
         q5: { M: [2,-3,5], ans: `(-2; 3; -5)`, opts: [`(-2; 3; -5)`,`(2; 3; -5)`,`(-2; -3; -5)`,`(2; -3; -5)`] },
         q7: { u: [2,1,-1], v: [-1,0,3], opts: [`(3; 1; -4)`,`(1; 1; 2)`,`(-3; -1; 4)`,`(1; -1; 2)`] },
-        q8: { A: [1,2,3], B: [3,4,3], vec: `(2;2;0)`, opts: [`4`,`$2\\\\sqrt{3}$`,`8`,`$2\\\\sqrt{2}$`], sol: `$AB=\\\\sqrt{4+4+0}=2\\\\sqrt{2}$` },
-        q9: { a: [1,2,-1], b: [2,0,3], opts: [`-1`,`1`,`5`,`-5`], sol: `$\\\\vec a\\\\cdot\\\\vec b=1\\\\cdot2+2\\\\cdot0+(-1)\\\\cdot3=-1$` },
-        q10: { a: [1,-2,2], opts: [`5`,`$\\\\sqrt{5}$`,`3`,`9`], sol: `$|\\\\vec a|=\\\\sqrt{1+4+4}=3$` },
+        q8: { A: [1,2,3], B: [3,4,3], vec: `(2;2;0)`, opts: [`4`,`$2\\sqrt{3}$`,`8`,`$2\\sqrt{2}$`], sol: `$AB=\\sqrt{4+4+0}=2\\sqrt{2}$` },
+        q9: { a: [1,2,-1], b: [2,0,3], opts: [`-1`,`1`,`5`,`-5`], sol: `$\\vec a\\cdot\\vec b=1\\cdot2+2\\cdot0+(-1)\\cdot3=-1$` },
+        q10: { a: [1,-2,2], opts: [`5`,`$\\sqrt{5}$`,`3`,`9`], sol: `$|\\vec a|=\\sqrt{1+4+4}=3$` },
         q11: { A: [1,0,2], B: [3,1,0], C: [4,2,3], D: `(2; 1; 5)`, opts: [`(6; 3; 1)`,`(0; -1; -1)`,`(8; 3; 5)`,`(2; 1; 5)`], img: `1r4rYBM8XPAM2pP6Jp6WeuBs424qGevWX` },
         q12: { a: `1;m;2`, b: `2;-4;1`, expr: `2-4m+2=4-4m=0`, m: 1, opts: [`0`,`1`,`-1`,`2`] },
-        q13: { B: 2, D: 3, Ap: 4, wrongLen: `5`, realLen: `\\\\sqrt{29}`, img: `1nWvxQXBk-DmOExZvlnCJYiS2XiBaaso5` },
-        q14: { a: [1,2,-2], b: [2,-1,2], dot: -4, cosWrong: `\\\\frac{4}{9}`, cosReal: `-\\\\frac{4}{9}`, k: `\\\\frac{4}{9}` },
+        q13: { B: 2, D: 3, Ap: 4, wrongLen: `5`, realLen: `\\sqrt{29}`, img: `1nWvxQXBk-DmOExZvlnCJYiS2XiBaaso5` },
+        q14: { a: [1,2,-2], b: [2,-1,2], dot: -4, cosWrong: `\\frac{4}{9}`, cosReal: `-\\frac{4}{9}`, k: `\\frac{4}{9}` },
         q15: { P: [2,-1,5], eqWrong: `2x+y=15`, eqReal: `2x-y=15`, img: `1kKOQA06t8lValfUD_x71LtCEXgFxjFp1` },
-        q16: { A: [1,2,0], v: [2,-1,1], t1: `(3; 1; 1)`, t2Wrong: `(5; 0; 4)`, t2Real: `(5; 0; 2)`, dist: `\\\\sqrt{29}`, img: `1aPx58sbuFa17McfJSV1iIWmI4fAialjq` }
+        q16: { A: [1,2,0], v: [2,-1,1], t1: `(3; 1; 1)`, t2Wrong: `(5; 0; 4)`, t2Real: `(5; 0; 2)`, dist: `\\sqrt{29}`, img: `1aPx58sbuFa17McfJSV1iIWmI4fAialjq` }
       },
       '12B2_02': {
         q1: { x: 4, z: 1, y: -4, d: [4,4,0] },
@@ -1839,15 +1914,15 @@
         q4: { A: [5,-5,1], B: [1,5,-4], AB: [-4,10,-5], opts: [`(6; 0; -3)`,`(-4; 10; -5)`,`(4; -10; 5)`,`(-4; 10; 5)`] },
         q5: { M: [-1,4,1], ans: `(1; -4; -1)`, opts: [`(1; -4; -1)`,`(-1; -4; -1)`,`(1; 4; -1)`,`(-1; 4; -1)`] },
         q7: { u: [4,2,3], v: [3,3,-2], opts: [`(7; 5; 5)`,`(7; 5; 1)`,`(-7; -5; -1)`,`(1; -1; 5)`] },
-        q8: { A: [0,3,-1], B: [-1,5,-5], vec: `(-1;2;-4)`, opts: [`$\\\\sqrt{22}$`,`$21$`,`$\\\\sqrt{20}$`,`$\\\\sqrt{21}$`], sol: `$AB=\\\\sqrt{21}$` },
-        q9: { a: [-2,1,-2], b: [1,-1,-1], opts: [`-1`,`1`,`0`,`-2`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(-2)(1)+(1)(-1)+(-2)(-1)=-1$` },
-        q10: { a: [6,-6,7], opts: [`13`,`$\\\\sqrt{11}$`,`11`,`22`], sol: `$|\\\\vec a|=\\\\sqrt{121}=11$` },
+        q8: { A: [0,3,-1], B: [-1,5,-5], vec: `(-1;2;-4)`, opts: [`$\\sqrt{22}$`,`$21$`,`$\\sqrt{20}$`,`$\\sqrt{21}$`], sol: `$AB=\\sqrt{21}$` },
+        q9: { a: [-2,1,-2], b: [1,-1,-1], opts: [`-1`,`1`,`0`,`-2`], sol: `$\\vec a\\cdot\\vec b=(-2)(1)+(1)(-1)+(-2)(-1)=-1$` },
+        q10: { a: [6,-6,7], opts: [`13`,`$\\sqrt{11}$`,`11`,`22`], sol: `$|\\vec a|=\\sqrt{121}=11$` },
         q11: { A: [2,-1,-1], B: [-4,0,-3], C: [-4,4,-1], D: `(2; 3; 1)`, opts: [`(-2; -1; -4)`,`(-10; 5; -3)`,`(2; 3; 2)`,`(2; 3; 1)`], img: `1J4DzlHemisyEj4SFXDoVwnRUeif0FUcI` },
         q12: { a: `1;m;2`, b: `8;2;-2`, expr: `8+2m-4=0`, m: -2, opts: [`0`,`-2`,`2`,`-4`] },
-        q13: { B: 3, D: 4, Ap: 2, wrongLen: `\\\\sqrt{31}`, realLen: `\\\\sqrt{29}`, img: `1E5eYtK3Xa06IYUXZjO8f8arTDh3cLhIm` },
-        q14: { a: [2,-2,1], b: [2,-1,2], dot: 8, cosWrong: `-\\\\frac{8}{9}`, cosReal: `\\\\frac{8}{9}`, k: `-\\\\frac{8}{9}` },
+        q13: { B: 3, D: 4, Ap: 2, wrongLen: `\\sqrt{31}`, realLen: `\\sqrt{29}`, img: `1E5eYtK3Xa06IYUXZjO8f8arTDh3cLhIm` },
+        q14: { a: [2,-2,1], b: [2,-1,2], dot: 8, cosWrong: `-\\frac{8}{9}`, cosReal: `\\frac{8}{9}`, k: `-\\frac{8}{9}` },
         q15: { P: [-4,-5,3], eqWrong: `-4x + 5y = 25`, eqReal: `-4x - 5y = 25`, img: `1PrTKpz4Amkaq3AIKPo_nMBD_NBROVtad` },
-        q16: { A: [1,4,-1], v: [-2,-2,-2], t1: `(-1; 2; -3)`, t2Wrong: `(-3; 0; -3)`, t2Real: `(-3; 0; -5)`, dist: `\\\\sqrt{34}`, img: `1Q9SZ0oqNelyK18qGnfrHh4gE4j139K7Q` }
+        q16: { A: [1,4,-1], v: [-2,-2,-2], t1: `(-1; 2; -3)`, t2Wrong: `(-3; 0; -3)`, t2Real: `(-3; 0; -5)`, dist: `\\sqrt{34}`, img: `1Q9SZ0oqNelyK18qGnfrHh4gE4j139K7Q` }
       },
       '12B2_03': {
         q1: { x: 4, z: 3, y: -4, d: [4,2,0] },
@@ -1856,15 +1931,15 @@
         q4: { A: [1,-3,-2], B: [-1,-4,1], AB: [-2,-1,3], opts: [`(0; -7; -1)`,`(-2; -1; 3)`,`(2; 1; -3)`,`(-2; -1; -3)`] },
         q5: { M: [2,-2,3], ans: `(-2; 2; -3)`, opts: [`(-2; 2; -3)`,`(2; 2; -3)`,`(-2; -2; -3)`,`(2; -2; -3)`] },
         q7: { u: [4,-1,-1], v: [1,-4,2], opts: [`(5; -5; -3)`,`(5; -5; 1)`,`(-5; 5; -1)`,`(3; 3; -3)`] },
-        q8: { A: [3,3,-2], B: [1,-1,-7], vec: `(-2;-4;-5)`, opts: [`$\\\\sqrt{46}$`,`$45$`,`$\\\\sqrt{44}$`,`$3\\\\sqrt{5}$`], sol: `$AB=\\\\sqrt{45}=3\\\\sqrt{5}$` },
-        q9: { a: [-3,2,2], b: [2,-1,3], opts: [`-2`,`2`,`-1`,`-4`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(-3)(2)+(2)(-1)+(2)(3)=-2$` },
-        q10: { a: [-2,3,-6], opts: [`9`,`$\\\\sqrt{7}$`,`7`,`14`], sol: `$|\\\\vec a|=\\\\sqrt{49}=7$` },
+        q8: { A: [3,3,-2], B: [1,-1,-7], vec: `(-2;-4;-5)`, opts: [`$\\sqrt{46}$`,`$45$`,`$\\sqrt{44}$`,`$3\\sqrt{5}$`], sol: `$AB=\\sqrt{45}=3\\sqrt{5}$` },
+        q9: { a: [-3,2,2], b: [2,-1,3], opts: [`-2`,`2`,`-1`,`-4`], sol: `$\\vec a\\cdot\\vec b=(-3)(2)+(2)(-1)+(2)(3)=-2$` },
+        q10: { a: [-2,3,-6], opts: [`9`,`$\\sqrt{7}$`,`7`,`14`], sol: `$|\\vec a|=\\sqrt{49}=7$` },
         q11: { A: [1,3,3], B: [-2,-2,-4], C: [-4,3,0], D: `(-1; 8; 7)`, opts: [`(-1; 1; -1)`,`(-7; -2; -7)`,`(-1; 8; 8)`,`(-1; 8; 7)`], img: `1oa_y3V1YOV3jUnPsPET7yHSivvqsTas8` },
         q12: { a: `1;m;2`, b: `1;1;-1`, expr: `1+m-2=0`, m: 1, opts: [`0`,`1`,`-1`,`2`] },
-        q13: { B: 5, D: 3, Ap: 4, wrongLen: `\\\\sqrt{52}`, realLen: `\\\\sqrt{50}`, img: `17KOjJaIS0HrM52-kF_lVHbyfgAMQcTf8` },
-        q14: { a: [1,2,2], b: [-1,2,2], dot: 7, cosWrong: `-\\\\frac{7}{9}`, cosReal: `\\\\frac{7}{9}`, k: `-\\\\frac{7}{9}` },
+        q13: { B: 5, D: 3, Ap: 4, wrongLen: `\\sqrt{52}`, realLen: `\\sqrt{50}`, img: `17KOjJaIS0HrM52-kF_lVHbyfgAMQcTf8` },
+        q14: { a: [1,2,2], b: [-1,2,2], dot: 7, cosWrong: `-\\frac{7}{9}`, cosReal: `\\frac{7}{9}`, k: `-\\frac{7}{9}` },
         q15: { P: [-5,-1,2], eqWrong: `-5x + y = 15`, eqReal: `-5x - y = 15`, img: `1rIWztVGXjn6JHtEljoTgxqkSl5Wia1B8` },
-        q16: { A: [-4,4,3], v: [3,-2,1], t1: `(-1; 2; 4)`, t2Wrong: `(2; 0; 7)`, t2Real: `(2; 0; 5)`, dist: `\\\\sqrt{29}`, img: `11vKb4M20Nqh2kEkn9Pt3uMJ65swDa6I9` }
+        q16: { A: [-4,4,3], v: [3,-2,1], t1: `(-1; 2; 4)`, t2Wrong: `(2; 0; 7)`, t2Real: `(2; 0; 5)`, dist: `\\sqrt{29}`, img: `11vKb4M20Nqh2kEkn9Pt3uMJ65swDa6I9` }
       },
       '12B2_04': {
         q1: { x: 3, z: 2, y: -3, d: [3,2,0] },
@@ -1873,15 +1948,15 @@
         q4: { A: [3,4,3], B: [-3,1,2], AB: [-6,-3,-1], opts: [`(0; 5; 5)`,`(-6; -3; -1)`,`(6; 3; 1)`,`(-6; -3; 1)`] },
         q5: { M: [-3,2,-4], ans: `(3; -2; 4)`, opts: [`(3; -2; 4)`,`(-3; -2; 4)`,`(3; 2; 4)`,`(-3; 2; 4)`] },
         q7: { u: [-3,-4,-2], v: [-3,-1,-3], opts: [`(-6; -5; 1)`,`(-6; -5; -5)`,`(6; 5; 5)`,`(0; -3; 1)`] },
-        q8: { A: [3,-1,0], B: [1,2,1], vec: `(-2;3;1)`, opts: [`$\\\\sqrt{15}$`,`$14$`,`$\\\\sqrt{13}$`,`$\\\\sqrt{14}$`], sol: `$AB=\\\\sqrt{14}$` },
-        q9: { a: [2,1,3], b: [-2,3,-2], opts: [`-7`,`7`,`-6`,`-14`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(2)(-2)+(1)(3)+(3)(-2)=-7$` },
-        q10: { a: [-2,-6,-9], opts: [`13`,`$\\\\sqrt{11}$`,`11`,`22`], sol: `$|\\\\vec a|=\\\\sqrt{121}=11$` },
+        q8: { A: [3,-1,0], B: [1,2,1], vec: `(-2;3;1)`, opts: [`$\\sqrt{15}$`,`$14$`,`$\\sqrt{13}$`,`$\\sqrt{14}$`], sol: `$AB=\\sqrt{14}$` },
+        q9: { a: [2,1,3], b: [-2,3,-2], opts: [`-7`,`7`,`-6`,`-14`], sol: `$\\vec a\\cdot\\vec b=(2)(-2)+(1)(3)+(3)(-2)=-7$` },
+        q10: { a: [-2,-6,-9], opts: [`13`,`$\\sqrt{11}$`,`11`,`22`], sol: `$|\\vec a|=\\sqrt{121}=11$` },
         q11: { A: [0,2,-2], B: [4,3,0], C: [1,3,4], D: `(-3; 2; 2)`, opts: [`(4; 5; -2)`,`(5; 4; 6)`,`(-3; 2; 3)`,`(-3; 2; 2)`], img: `1ydItRjCX2GfrjLQ0UIM5jFasSzNXjyUc` },
         q12: { a: `1;m;2`, b: `-13;3;2`, expr: `-13+3m+4=0`, m: 3, opts: [`0`,`3`,`-3`,`6`] },
-        q13: { B: 5, D: 2, Ap: 4, wrongLen: `\\\\sqrt{47}`, realLen: `\\\\sqrt{45}`, img: `1wh-4sLQvthy6ia_U_nT9noiFZV-dQ7kV` },
+        q13: { B: 5, D: 2, Ap: 4, wrongLen: `\\sqrt{47}`, realLen: `\\sqrt{45}`, img: `1wh-4sLQvthy6ia_U_nT9noiFZV-dQ7kV` },
         q14: { a: [1,-2,2], b: [1,-2,2], dot: 9, cosWrong: `-1`, cosReal: `1`, k: `-1` },
         q15: { P: [-2,5,-3], eqWrong: `-2x - 5y = 19`, eqReal: `-2x + 5y = 19`, img: `1QbhJgjYhKAi-8bbYpZ7DOfaguPsW1eRf` },
-        q16: { A: [-5,4,-2], v: [-2,-2,3], t1: `(-7; 2; 1)`, t2Wrong: `(-9; 0; 6)`, t2Real: `(-9; 0; 4)`, dist: `\\\\sqrt{97}`, img: `1QZvSiX43sDYZhpycmdef8OMTelHTh5fu` }
+        q16: { A: [-5,4,-2], v: [-2,-2,3], t1: `(-7; 2; 1)`, t2Wrong: `(-9; 0; 6)`, t2Real: `(-9; 0; 4)`, dist: `\\sqrt{97}`, img: `1QZvSiX43sDYZhpycmdef8OMTelHTh5fu` }
       },
       '12B2_05': {
         q1: { x: 2, z: 1, y: -5, d: [2,1,0] },
@@ -1890,15 +1965,15 @@
         q4: { A: [4,-5,-5], B: [-2,-4,-3], AB: [-6,1,2], opts: [`(2; -9; -8)`,`(-6; 1; 2)`,`(6; -1; -2)`,`(-6; 1; -2)`] },
         q5: { M: [3,2,-2], ans: `(-3; -2; 2)`, opts: [`(-3; -2; 2)`,`(3; -2; 2)`,`(-3; 2; 2)`,`(3; 2; 2)`] },
         q7: { u: [-2,2,2], v: [-1,-1,-3], opts: [`(-3; 1; 5)`,`(-3; 1; -1)`,`(3; -1; 1)`,`(-1; 3; 5)`] },
-        q8: { A: [-1,-2,1], B: [-3,2,4], vec: `(-2;4;3)`, opts: [`$\\\\sqrt{30}$`,`$29$`,`$\\\\sqrt{28}$`,`$\\\\sqrt{29}$`], sol: `$AB=\\\\sqrt{29}$` },
-        q9: { a: [3,-1,2], b: [-1,-2,3], opts: [`5`,`-5`,`6`,`10`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(3)(-1)+(-1)(-2)+(2)(3)=5$` },
-        q10: { a: [2,-4,4], opts: [`8`,`$\\\\sqrt{6}$`,`6`,`12`], sol: `$|\\\\vec a|=\\\\sqrt{36}=6$` },
+        q8: { A: [-1,-2,1], B: [-3,2,4], vec: `(-2;4;3)`, opts: [`$\\sqrt{30}$`,`$29$`,`$\\sqrt{28}$`,`$\\sqrt{29}$`], sol: `$AB=\\sqrt{29}$` },
+        q9: { a: [3,-1,2], b: [-1,-2,3], opts: [`5`,`-5`,`6`,`10`], sol: `$\\vec a\\cdot\\vec b=(3)(-1)+(-1)(-2)+(2)(3)=5$` },
+        q10: { a: [2,-4,4], opts: [`8`,`$\\sqrt{6}$`,`6`,`12`], sol: `$|\\vec a|=\\sqrt{36}=6$` },
         q11: { A: [-4,3,-2], B: [-2,2,4], C: [0,-3,3], D: `(-2; -2; -3)`, opts: [`(-6; 5; 2)`,`(2; -4; 9)`,`(-2; -2; -2)`,`(-2; -2; -3)`], img: `1yKGNxfuYNSY59wA1bVMtRBY7z-5sWDq0` },
         q12: { a: `1;m;2`, b: `-3;-3;3`, expr: `-3-3m+6=0`, m: 1, opts: [`0`,`1`,`-1`,`2`] },
-        q13: { B: 1, D: 3, Ap: 4, wrongLen: `\\\\sqrt{28}`, realLen: `\\\\sqrt{26}`, img: `19dANfpGIPZ22B784AfltIy-YM7sTXl__` },
-        q14: { a: [2,1,-2], b: [2,2,1], dot: 4, cosWrong: `-\\\\frac{4}{9}`, cosReal: `\\\\frac{4}{9}`, k: `-\\\\frac{4}{9}` },
+        q13: { B: 1, D: 3, Ap: 4, wrongLen: `\\sqrt{28}`, realLen: `\\sqrt{26}`, img: `19dANfpGIPZ22B784AfltIy-YM7sTXl__` },
+        q14: { a: [2,1,-2], b: [2,2,1], dot: 4, cosWrong: `-\\frac{4}{9}`, cosReal: `\\frac{4}{9}`, k: `-\\frac{4}{9}` },
         q15: { P: [-5,3,-2], eqWrong: `-5x - 3y = 19`, eqReal: `-5x + 3y = 19`, img: `1fqQ9kR24VW3IMIOA9cIdTxu5pEAg3QdC` },
-        q16: { A: [-5,-4,-1], v: [2,2,-2], t1: `(-3; -2; -3)`, t2Wrong: `(-1; 0; -3)`, t2Real: `(-1; 0; -5)`, dist: `\\\\sqrt{26}`, img: `1cLvYoxsffvNZ-b0qbH8yAS6tBXXPE1y5` }
+        q16: { A: [-5,-4,-1], v: [2,2,-2], t1: `(-3; -2; -3)`, t2Wrong: `(-1; 0; -3)`, t2Real: `(-1; 0; -5)`, dist: `\\sqrt{26}`, img: `1cLvYoxsffvNZ-b0qbH8yAS6tBXXPE1y5` }
       },
       '12B2_06': {
         q1: { x: 3, z: 3, y: -4, d: [3,1,0] },
@@ -1907,15 +1982,15 @@
         q4: { A: [-5,-1,-4], B: [3,-4,-5], AB: [8,-3,-1], opts: [`(-2; -5; -9)`,`(8; -3; -1)`,`(-8; 3; 1)`,`(8; -3; 1)`] },
         q5: { M: [-2,-2,1], ans: `(2; 2; -1)`, opts: [`(2; 2; -1)`,`(-2; 2; -1)`,`(2; -2; -1)`,`(-2; -2; -1)`] },
         q7: { u: [2,3,-3], v: [2,-2,-4], opts: [`(4; 1; 1)`,`(4; 1; -7)`,`(-4; -1; 7)`,`(0; 5; 1)`] },
-        q8: { A: [-2,1,3], B: [2,-4,-1], vec: `(4;-5;-4)`, opts: [`$\\\\sqrt{58}$`,`$57$`,`$\\\\sqrt{56}$`,`$\\\\sqrt{57}$`], sol: `$AB=\\\\sqrt{57}$` },
-        q9: { a: [-2,-2,-3], b: [2,-1,-2], opts: [`4`,`-4`,`5`,`8`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(-2)(2)+(-2)(-1)+(-3)(-2)=4$` },
-        q10: { a: [-2,-4,-4], opts: [`8`,`$\\\\sqrt{6}$`,`6`,`12`], sol: `$|\\\\vec a|=\\\\sqrt{36}=6$` },
+        q8: { A: [-2,1,3], B: [2,-4,-1], vec: `(4;-5;-4)`, opts: [`$\\sqrt{58}$`,`$57$`,`$\\sqrt{56}$`,`$\\sqrt{57}$`], sol: `$AB=\\sqrt{57}$` },
+        q9: { a: [-2,-2,-3], b: [2,-1,-2], opts: [`4`,`-4`,`5`,`8`], sol: `$\\vec a\\cdot\\vec b=(-2)(2)+(-2)(-1)+(-3)(-2)=4$` },
+        q10: { a: [-2,-4,-4], opts: [`8`,`$\\sqrt{6}$`,`6`,`12`], sol: `$|\\vec a|=\\sqrt{36}=6$` },
         q11: { A: [-3,-4,2], B: [-2,1,-2], C: [4,4,0], D: `(3; -1; 4)`, opts: [`(-5; -3; 0)`,`(5; 9; -4)`,`(3; -1; 5)`,`(3; -1; 4)`], img: `1Cl2Tn6LMl-Ll9jefbd6gHJa_vWxU3xcn` },
         q12: { a: `1;m;2`, b: `10;3;1`, expr: `10+3m+2=0`, m: -4, opts: [`0`,`-4`,`4`,`-8`] },
-        q13: { B: 5, D: 4, Ap: 4, wrongLen: `\\\\sqrt{59}`, realLen: `\\\\sqrt{57}`, img: `1vdNaiFw0_buNjDWWreo-jfvm90whrhkS` },
-        q14: { a: [-2,2,-1], b: [-2,1,-2], dot: 8, cosWrong: `-\\\\frac{8}{9}`, cosReal: `\\\\frac{8}{9}`, k: `-\\\\frac{8}{9}` },
+        q13: { B: 5, D: 4, Ap: 4, wrongLen: `\\sqrt{59}`, realLen: `\\sqrt{57}`, img: `1vdNaiFw0_buNjDWWreo-jfvm90whrhkS` },
+        q14: { a: [-2,2,-1], b: [-2,1,-2], dot: 8, cosWrong: `-\\frac{8}{9}`, cosReal: `\\frac{8}{9}`, k: `-\\frac{8}{9}` },
         q15: { P: [-4,2,2], eqWrong: `-4x - 2y = 12`, eqReal: `-4x + 2y = 12`, img: `14m_iMuhT56VSd2ms031r_w6T7B71s6fV` },
-        q16: { A: [-1,-4,-1], v: [4,2,2], t1: `(3; -2; 1)`, t2Wrong: `(7; 0; 5)`, t2Real: `(7; 0; 3)`, dist: `\\\\sqrt{58}`, img: `14PKzqMGUKPw_-7UmNbjaGyn9ot55oUNK` }
+        q16: { A: [-1,-4,-1], v: [4,2,2], t1: `(3; -2; 1)`, t2Wrong: `(7; 0; 5)`, t2Real: `(7; 0; 3)`, dist: `\\sqrt{58}`, img: `14PKzqMGUKPw_-7UmNbjaGyn9ot55oUNK` }
       },
       '12B2_07': {
         q1: { x: 3, z: 5, y: -6, d: [3,1,0] },
@@ -1924,15 +1999,15 @@
         q4: { A: [-3,-4,5], B: [1,-3,1], AB: [4,1,-4], opts: [`(-2; -7; 6)`,`(4; 1; -4)`,`(-4; -1; 4)`,`(4; 1; 4)`] },
         q5: { M: [3,1,1], ans: `(-3; -1; -1)`, opts: [`(-3; -1; -1)`,`(3; -1; -1)`,`(-3; 1; -1)`,`(3; 1; -1)`] },
         q7: { u: [-1,-2,4], v: [-4,1,-3], opts: [`(-5; -1; 7)`,`(-5; -1; 1)`,`(5; 1; -1)`,`(3; -3; 7)`] },
-        q8: { A: [-1,3,2], B: [4,0,3], vec: `(5;-3;1)`, opts: [`$\\\\sqrt{36}$`,`$35$`,`$\\\\sqrt{34}$`,`$\\\\sqrt{35}$`], sol: `$AB=\\\\sqrt{35}$` },
-        q9: { a: [1,1,1], b: [3,2,2], opts: [`7`,`-7`,`8`,`14`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(1)(3)+(1)(2)+(1)(2)=7$` },
-        q10: { a: [4,4,-7], opts: [`11`,`$\\\\sqrt{9}$`,`9`,`18`], sol: `$|\\\\vec a|=\\\\sqrt{81}=9$` },
+        q8: { A: [-1,3,2], B: [4,0,3], vec: `(5;-3;1)`, opts: [`$\\sqrt{36}$`,`$35$`,`$\\sqrt{34}$`,`$\\sqrt{35}$`], sol: `$AB=\\sqrt{35}$` },
+        q9: { a: [1,1,1], b: [3,2,2], opts: [`7`,`-7`,`8`,`14`], sol: `$\\vec a\\cdot\\vec b=(1)(3)+(1)(2)+(1)(2)=7$` },
+        q10: { a: [4,4,-7], opts: [`11`,`$\\sqrt{9}$`,`9`,`18`], sol: `$|\\vec a|=\\sqrt{81}=9$` },
         q11: { A: [2,1,0], B: [0,-2,-3], C: [4,3,2], D: `(6; 6; 5)`, opts: [`(2; -1; -3)`,`(2; 0; -1)`,`(6; 6; 6)`,`(6; 6; 5)`], img: `1FfSkVwWhRHZmQnHgbrPaMDEz2jc9PCom` },
         q12: { a: `1;m;2`, b: `-5;3;1`, expr: `-5+3m+2=0`, m: 1, opts: [`0`,`1`,`-1`,`2`] },
-        q13: { B: 1, D: 5, Ap: 2, wrongLen: `\\\\sqrt{32}`, realLen: `\\\\sqrt{30}`, img: `1ufhDJiuMULS-4lTj73INoHasNeFg66yO` },
-        q14: { a: [-2,2,1], b: [-2,1,-2], dot: 4, cosWrong: `-\\\\frac{4}{9}`, cosReal: `\\\\frac{4}{9}`, k: `-\\\\frac{4}{9}` },
+        q13: { B: 1, D: 5, Ap: 2, wrongLen: `\\sqrt{32}`, realLen: `\\sqrt{30}`, img: `1ufhDJiuMULS-4lTj73INoHasNeFg66yO` },
+        q14: { a: [-2,2,1], b: [-2,1,-2], dot: 4, cosWrong: `-\\frac{4}{9}`, cosReal: `\\frac{4}{9}`, k: `-\\frac{4}{9}` },
         q15: { P: [-2,-5,-1], eqWrong: `-2x + 5y = 15`, eqReal: `-2x - 5y = 15`, img: `1I3I7tCB4ihZ2YFshiF3xcMb-wzHc-pOH` },
-        q16: { A: [-2,-2,1], v: [-2,1,4], t1: `(-4; -1; 5)`, t2Wrong: `(-6; 0; 11)`, t2Real: `(-6; 0; 9)`, dist: `\\\\sqrt{117}`, img: `1ZJiMw0N9y-1DCA5AtiSbC6Do0cHvZD4q` }
+        q16: { A: [-2,-2,1], v: [-2,1,4], t1: `(-4; -1; 5)`, t2Wrong: `(-6; 0; 11)`, t2Real: `(-6; 0; 9)`, dist: `\\sqrt{117}`, img: `1ZJiMw0N9y-1DCA5AtiSbC6Do0cHvZD4q` }
       },
       '12B2_08': {
         q1: { x: 1, z: 5, y: -5, d: [1,4,0] },
@@ -1941,15 +2016,15 @@
         q4: { A: [-2,2,-1], B: [2,5,-3], AB: [4,3,-2], opts: [`(0; 7; -4)`,`(4; 3; -2)`,`(-4; -3; 2)`,`(4; 3; 2)`] },
         q5: { M: [-4,-2,-1], ans: `(4; 2; 1)`, opts: [`(4; 2; 1)`,`(-4; 2; 1)`,`(4; -2; 1)`,`(-4; -2; 1)`] },
         q7: { u: [3,1,-3], v: [1,1,-2], opts: [`(4; 2; -1)`,`(4; 2; -5)`,`(-4; -2; 5)`,`(2; 0; -1)`] },
-        q8: { A: [-2,0,-3], B: [-7,-4,-7], vec: `(-5;-4;-4)`, opts: [`$\\\\sqrt{58}$`,`$57$`,`$\\\\sqrt{56}$`,`$\\\\sqrt{57}$`], sol: `$AB=\\\\sqrt{57}$` },
-        q9: { a: [2,-2,3], b: [2,-1,2], opts: [`12`,`-12`,`13`,`24`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(2)(2)+(-2)(-1)+(3)(2)=12$` },
-        q10: { a: [2,4,4], opts: [`8`,`$\\\\sqrt{6}$`,`6`,`12`], sol: `$|\\\\vec a|=\\\\sqrt{36}=6$` },
+        q8: { A: [-2,0,-3], B: [-7,-4,-7], vec: `(-5;-4;-4)`, opts: [`$\\sqrt{58}$`,`$57$`,`$\\sqrt{56}$`,`$\\sqrt{57}$`], sol: `$AB=\\sqrt{57}$` },
+        q9: { a: [2,-2,3], b: [2,-1,2], opts: [`12`,`-12`,`13`,`24`], sol: `$\\vec a\\cdot\\vec b=(2)(2)+(-2)(-1)+(3)(2)=12$` },
+        q10: { a: [2,4,4], opts: [`8`,`$\\sqrt{6}$`,`6`,`12`], sol: `$|\\vec a|=\\sqrt{36}=6$` },
         q11: { A: [3,2,-1], B: [-2,-2,3], C: [-1,-2,-1], D: `(4; 2; -5)`, opts: [`(1; 0; 2)`,`(-6; -6; 3)`,`(4; 2; -4)`,`(4; 2; -5)`], img: `1RblshLAcIHWGlndT9t7tK3HVFO_yP6ZR` },
         q12: { a: `1;m;2`, b: `-3;-1;1`, expr: `-3-m+2=0`, m: -1, opts: [`0`,`-1`,`1`,`-2`] },
-        q13: { B: 5, D: 2, Ap: 2, wrongLen: `\\\\sqrt{35}`, realLen: `\\\\sqrt{33}`, img: `185LHWB7LE07ENzkZ5U-jemqIMY0v0cFz` },
-        q14: { a: [2,2,1], b: [1,2,2], dot: 8, cosWrong: `-\\\\frac{8}{9}`, cosReal: `\\\\frac{8}{9}`, k: `-\\\\frac{8}{9}` },
+        q13: { B: 5, D: 2, Ap: 2, wrongLen: `\\sqrt{35}`, realLen: `\\sqrt{33}`, img: `185LHWB7LE07ENzkZ5U-jemqIMY0v0cFz` },
+        q14: { a: [2,2,1], b: [1,2,2], dot: 8, cosWrong: `-\\frac{8}{9}`, cosReal: `\\frac{8}{9}`, k: `-\\frac{8}{9}` },
         q15: { P: [4,-5,3], eqWrong: `4x + 5y = 25`, eqReal: `4x - 5y = 25`, img: `1yBsN5kJmQKJB0tcb1s6h8jMf13FtaAPG` },
-        q16: { A: [-1,4,3], v: [4,-2,-1], t1: `(3; 2; 2)`, t2Wrong: `(7; 0; 3)`, t2Real: `(7; 0; 1)`, dist: `\\\\sqrt{50}`, img: `1fnTanJH7nrzFrEJcx3qu4a9wgNkL4U-h` }
+        q16: { A: [-1,4,3], v: [4,-2,-1], t1: `(3; 2; 2)`, t2Wrong: `(7; 0; 3)`, t2Real: `(7; 0; 1)`, dist: `\\sqrt{50}`, img: `1fnTanJH7nrzFrEJcx3qu4a9wgNkL4U-h` }
       },
       '12B2_09': {
         q1: { x: 1, z: 2, y: -4, d: [1,1,0] },
@@ -1958,15 +2033,15 @@
         q4: { A: [-2,1,3], B: [3,5,-1], AB: [5,4,-4], opts: [`(1; 6; 2)`,`(5; 4; -4)`,`(-5; -4; 4)`,`(5; 4; 4)`] },
         q5: { M: [3,3,4], ans: `(-3; -3; -4)`, opts: [`(-3; -3; -4)`,`(3; -3; -4)`,`(-3; 3; -4)`,`(3; 3; -4)`] },
         q7: { u: [2,3,2], v: [-4,4,-3], opts: [`(-2; 7; 5)`,`(-2; 7; -1)`,`(2; -7; 1)`,`(6; -1; 5)`] },
-        q8: { A: [-1,-1,-3], B: [-2,-4,-1], vec: `(-1;-3;2)`, opts: [`$\\\\sqrt{15}$`,`$14$`,`$\\\\sqrt{13}$`,`$\\\\sqrt{14}$`], sol: `$AB=\\\\sqrt{14}$` },
-        q9: { a: [1,-2,-2], b: [3,-2,1], opts: [`5`,`-5`,`6`,`10`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(1)(3)+(-2)(-2)+(-2)(1)=5$` },
-        q10: { a: [-2,3,-6], opts: [`9`,`$\\\\sqrt{7}$`,`7`,`14`], sol: `$|\\\\vec a|=\\\\sqrt{49}=7$` },
+        q8: { A: [-1,-1,-3], B: [-2,-4,-1], vec: `(-1;-3;2)`, opts: [`$\\sqrt{15}$`,`$14$`,`$\\sqrt{13}$`,`$\\sqrt{14}$`], sol: `$AB=\\sqrt{14}$` },
+        q9: { a: [1,-2,-2], b: [3,-2,1], opts: [`5`,`-5`,`6`,`10`], sol: `$\\vec a\\cdot\\vec b=(1)(3)+(-2)(-2)+(-2)(1)=5$` },
+        q10: { a: [-2,3,-6], opts: [`9`,`$\\sqrt{7}$`,`7`,`14`], sol: `$|\\vec a|=\\sqrt{49}=7$` },
         q11: { A: [-3,4,-4], B: [1,0,2], C: [-3,0,-3], D: `(-7; 4; -9)`, opts: [`(-2; 4; -2)`,`(1; -4; 3)`,`(-7; 4; -8)`,`(-7; 4; -9)`], img: `1l9ty7b-uNObQV35P6EpLKtf8rSwWfROi` },
         q12: { a: `1;m;2`, b: `-8;-1;2`, expr: `-8-m+4=0`, m: -4, opts: [`0`,`-4`,`4`,`-8`] },
-        q13: { B: 2, D: 2, Ap: 4, wrongLen: `\\\\sqrt{26}`, realLen: `\\\\sqrt{24}`, img: `1AbJTvsdSlG3qBd_ypqiJaUdOAHiJuRRU` },
-        q14: { a: [1,-2,2], b: [-2,2,1], dot: -4, cosWrong: `\\\\frac{4}{9}`, cosReal: `-\\\\frac{4}{9}`, k: `\\\\frac{4}{9}` },
+        q13: { B: 2, D: 2, Ap: 4, wrongLen: `\\sqrt{26}`, realLen: `\\sqrt{24}`, img: `1AbJTvsdSlG3qBd_ypqiJaUdOAHiJuRRU` },
+        q14: { a: [1,-2,2], b: [-2,2,1], dot: -4, cosWrong: `\\frac{4}{9}`, cosReal: `-\\frac{4}{9}`, k: `\\frac{4}{9}` },
         q15: { P: [2,3,1], eqWrong: `2x - 3y = 7`, eqReal: `2x + 3y = 7`, img: `1YaZy4RygzzkBErj-VIYW30gYpSxJS2Qs` },
-        q16: { A: [-2,2,4], v: [-4,-1,2], t1: `(-6; 1; 6)`, t2Wrong: `(-10; 0; 10)`, t2Real: `(-10; 0; 8)`, dist: `\\\\sqrt{164}`, img: `1Hj5ufbbH-F7jwH_0yREsApbTv8588J6M` }
+        q16: { A: [-2,2,4], v: [-4,-1,2], t1: `(-6; 1; 6)`, t2Wrong: `(-10; 0; 10)`, t2Real: `(-10; 0; 8)`, dist: `\\sqrt{164}`, img: `1Hj5ufbbH-F7jwH_0yREsApbTv8588J6M` }
       },
       '12B2_10': {
         q1: { x: 3, z: 4, y: -3, d: [3,2,0] },
@@ -1975,15 +2050,15 @@
         q4: { A: [5,-3,-4], B: [-2,3,1], AB: [-7,6,5], opts: [`(3; 0; -3)`,`(-7; 6; 5)`,`(7; -6; -5)`,`(-7; 6; -5)`] },
         q5: { M: [-2,4,4], ans: `(2; -4; -4)`, opts: [`(2; -4; -4)`,`(-2; -4; -4)`,`(2; 4; -4)`,`(-2; 4; -4)`] },
         q7: { u: [1,2,1], v: [-3,-3,-3], opts: [`(-2; -1; 4)`,`(-2; -1; -2)`,`(2; 1; 2)`,`(4; 5; 4)`] },
-        q8: { A: [1,3,0], B: [2,2,4], vec: `(1;-1;4)`, opts: [`$\\\\sqrt{19}$`,`$18$`,`$\\\\sqrt{17}$`,`$3\\\\sqrt{2}$`], sol: `$AB=\\\\sqrt{18}=3\\\\sqrt{2}$` },
-        q9: { a: [-1,-3,-3], b: [-3,-1,-1], opts: [`9`,`-9`,`10`,`18`], sol: `$\\\\vec a\\\\cdot\\\\vec b=(-1)(-3)+(-3)(-1)+(-3)(-1)=9$` },
-        q10: { a: [-1,2,2], opts: [`5`,`$\\\\sqrt{3}$`,`3`,`6`], sol: `$|\\\\vec a|=\\\\sqrt{9}=3$` },
+        q8: { A: [1,3,0], B: [2,2,4], vec: `(1;-1;4)`, opts: [`$\\sqrt{19}$`,`$18$`,`$\\sqrt{17}$`,`$3\\sqrt{2}$`], sol: `$AB=\\sqrt{18}=3\\sqrt{2}$` },
+        q9: { a: [-1,-3,-3], b: [-3,-1,-1], opts: [`9`,`-9`,`10`,`18`], sol: `$\\vec a\\cdot\\vec b=(-1)(-3)+(-3)(-1)+(-3)(-1)=9$` },
+        q10: { a: [-1,2,2], opts: [`5`,`$\\sqrt{3}$`,`3`,`6`], sol: `$|\\vec a|=\\sqrt{9}=3$` },
         q11: { A: [0,4,3], B: [2,-4,1], C: [-1,0,1], D: `(-3; 8; 3)`, opts: [`(2; 0; 4)`,`(1; -8; -1)`,`(-3; 8; 4)`,`(-3; 8; 3)`], img: `1f90CmKv9xHLKaNP3qTmcBRjCW2yGUQY1` },
         q12: { a: `1;m;2`, b: `-8;-3;1`, expr: `-8-3m+2=0`, m: -2, opts: [`0`,`-2`,`2`,`-4`] },
-        q13: { B: 5, D: 5, Ap: 2, wrongLen: `\\\\sqrt{56}`, realLen: `\\\\sqrt{54}`, img: `1jzkQjQ-AOxvnwHV-rvZJWdicMbEWkvWR` },
-        q14: { a: [-1,-2,-2], b: [1,-2,-2], dot: 7, cosWrong: `-\\\\frac{7}{9}`, cosReal: `\\\\frac{7}{9}`, k: `-\\\\frac{7}{9}` },
+        q13: { B: 5, D: 5, Ap: 2, wrongLen: `\\sqrt{56}`, realLen: `\\sqrt{54}`, img: `1jzkQjQ-AOxvnwHV-rvZJWdicMbEWkvWR` },
+        q14: { a: [-1,-2,-2], b: [1,-2,-2], dot: 7, cosWrong: `-\\frac{7}{9}`, cosReal: `\\frac{7}{9}`, k: `-\\frac{7}{9}` },
         q15: { P: [-4,4,-2], eqWrong: `-4x - 4y = 18`, eqReal: `-4x + 4y = 18`, img: `1vskc8jysPgxLkMTpFoE3plcokh0fnk2E` },
-        q16: { A: [-3,-4,4], v: [-4,2,2], t1: `(-7; -2; 6)`, t2Wrong: `(-11; 0; 10)`, t2Real: `(-11; 0; 8)`, dist: `\\\\sqrt{185}`, img: `185ibVLERSp6tyddFwgUmLSD7TBvlxmLg` }
+        q16: { A: [-3,-4,4], v: [-4,2,2], t1: `(-7; -2; 6)`, t2Wrong: `(-11; 0; 10)`, t2Real: `(-11; 0; 8)`, dist: `\\sqrt{185}`, img: `185ibVLERSp6tyddFwgUmLSD7TBvlxmLg` }
       }
     };
 
@@ -2000,24 +2075,24 @@
         },
         {
           id: 2, type: 1,
-          text: `Cho $\\\\vec a = ${fmtP(s.q2.a)}$. Tọa độ của $2\\\\vec a$ là:`,
+          text: `Cho $\\vec a = ${fmtP(s.q2.a)}$. Tọa độ của $2\\vec a$ là:`,
           options: s.q2.opts.map(o => `$${o}$`),
           answer: `A`,
-          sol: `$2\\\\vec a = ${s.q2.opts[0]}$.`
+          sol: `$2\\vec a = ${s.q2.opts[0]}$.`
         },
         {
           id: 3, type: 1,
           text: `Cho $A${fmtP(s.q3.A)}$, $B${fmtP(s.q3.B)}$. Tọa độ trung điểm $I$ của đoạn $AB$ là:`,
           options: s.q3.opts.map(o => `$${o}$`),
           answer: `D`,
-          sol: `$I = \\\\left(\\\\frac{${s.q3.A[0]}+(${s.q3.B[0]})}{2}; \\\\frac{${s.q3.A[1]}+(${s.q3.B[1]})}{2}; \\\\frac{${s.q3.A[2]}+(${s.q3.B[2]})}{2}\\\\right) = ${fmtP(s.q3.I)}$.`
+          sol: `$I = \\left(\\frac{${s.q3.A[0]}+(${s.q3.B[0]})}{2}; \\frac{${s.q3.A[1]}+(${s.q3.B[1]})}{2}; \\frac{${s.q3.A[2]}+(${s.q3.B[2]})}{2}\\right) = ${fmtP(s.q3.I)}$.`
         },
         {
           id: 4, type: 1,
-          text: `Cho $A${fmtP(s.q4.A)}$, $B${fmtP(s.q4.B)}$. Tọa độ vectơ $\\\\overrightarrow{AB}$ là:`,
+          text: `Cho $A${fmtP(s.q4.A)}$, $B${fmtP(s.q4.B)}$. Tọa độ vectơ $\\overrightarrow{AB}$ là:`,
           options: s.q4.opts.map(o => `$${o}$`),
           answer: `B`,
-          sol: `$\\\\overrightarrow{AB} = ${fmtP(s.q4.AB)}$.`
+          sol: `$\\overrightarrow{AB} = ${fmtP(s.q4.AB)}$.`
         },
         {
           id: 5, type: 1,
@@ -2031,32 +2106,32 @@
           text: `Vectơ đơn vị trên trục $Ox$ có tọa độ là:`,
           options: [`$(0; 1; 0)$`, `$(0; 0; 1)$`, `$(1; 0; 0)$`, `$(1; 1; 1)$`],
           answer: `C`,
-          sol: `Vectơ đơn vị trên trục $Ox$ là $\\\\vec i = (1; 0; 0)$.`
+          sol: `Vectơ đơn vị trên trục $Ox$ là $\\vec i = (1; 0; 0)$.`
         },
         {
           id: 7, type: 1,
-          text: `Cho $\\\\vec u = ${fmtP(s.q7.u)}$, $\\\\vec v = ${fmtP(s.q7.v)}$. Tọa độ của $\\\\vec u + \\\\vec v$ là:`,
+          text: `Cho $\\vec u = ${fmtP(s.q7.u)}$, $\\vec v = ${fmtP(s.q7.v)}$. Tọa độ của $\\vec u + \\vec v$ là:`,
           options: s.q7.opts.map(o => `$${o}$`),
           answer: `B`,
-          sol: `$\\\\vec u + \\\\vec v = ${s.q7.opts[1]}$.`
+          sol: `$\\vec u + \\vec v = ${s.q7.opts[1]}$.`
         },
         {
           id: 8, type: 1,
           text: `Cho $A${fmtP(s.q8.A)}$, $B${fmtP(s.q8.B)}$. Độ dài đoạn thẳng $AB$ là:`,
           options: s.q8.opts,
           answer: `D`,
-          sol: `$\\\\overrightarrow{AB} = ${s.q8.vec}$, nên ${s.q8.sol}.`
+          sol: `$\\overrightarrow{AB} = ${s.q8.vec}$, nên ${s.q8.sol}.`
         },
         {
           id: 9, type: 1,
-          text: `Cho $\\\\vec a = ${fmtP(s.q9.a)}$, $\\\\vec b = ${fmtP(s.q9.b)}$. Tích vô hướng $\\\\vec a \\\\cdot \\\\vec b$ bằng:`,
+          text: `Cho $\\vec a = ${fmtP(s.q9.a)}$, $\\vec b = ${fmtP(s.q9.b)}$. Tích vô hướng $\\vec a \\cdot \\vec b$ bằng:`,
           options: s.q9.opts,
           answer: `A`,
           sol: s.q9.sol
         },
         {
           id: 10, type: 1,
-          text: `Độ dài của vectơ $\\\\vec a = ${fmtP(s.q10.a)}$ bằng:`,
+          text: `Độ dài của vectơ $\\vec a = ${fmtP(s.q10.a)}$ bằng:`,
           options: s.q10.opts,
           answer: `C`,
           sol: s.q10.sol
@@ -2066,15 +2141,15 @@
           text: `Cho $A${fmtP(s.q11.A)}$, $B${fmtP(s.q11.B)}$, $C${fmtP(s.q11.C)}$ (xem hình). Tọa độ điểm $D$ để $ABCD$ là hình bình hành là:`,
           options: s.q11.opts.map(o => `$${o}$`),
           answer: `D`,
-          sol: `$ABCD$ là hình bình hành khi $\\\\overrightarrow{AD} = \\\\overrightarrow{BC}$, suy ra $D = A + C - B = ${s.q11.D}$.`,
+          sol: `$ABCD$ là hình bình hành khi $\\overrightarrow{AD} = \\overrightarrow{BC}$, suy ra $D = A + C - B = ${s.q11.D}$.`,
           imgId: s.q11.img
         },
         {
           id: 12, type: 1,
-          text: `Cho $\\\\vec a = (${s.q12.a})$ và $\\\\vec b = (${s.q12.b})$. Vectơ $\\\\vec a$ vuông góc với $\\\\vec b$ khi $m$ bằng:`,
+          text: `Cho $\\vec a = (${s.q12.a})$ và $\\vec b = (${s.q12.b})$. Vectơ $\\vec a$ vuông góc với $\\vec b$ khi $m$ bằng:`,
           options: s.q12.opts,
           answer: `B`,
-          sol: `$\\\\vec a \\\\cdot \\\\vec b = ${s.q12.expr}$, suy ra $m = ${s.q12.m}$.`
+          sol: `$\\vec a \\cdot \\vec b = ${s.q12.expr}$, suy ra $m = ${s.q12.m}$.`
         },
         {
           id: 13, type: 2,
@@ -2083,23 +2158,23 @@
             `Tọa độ điểm $C'$ là $(${s.q13.B}; ${s.q13.D}; ${s.q13.Ap})$.`,
             `Độ dài đoạn $AC'$ bằng $${s.q13.wrongLen}$.`,
             `Trung điểm của $BB'$ có tọa độ $(${s.q13.B}; 0; ${s.q13.Ap / 2})$.`,
-            `Trọng tâm $G$ của tam giác $A'BD$ có tọa độ $\\\\left(\\\\frac{${s.q13.B}}{3}; \\\\frac{${s.q13.D}}{3}; \\\\frac{${s.q13.Ap}}{3}\\\\right)$.`
+            `Trọng tâm $G$ của tam giác $A'BD$ có tọa độ $\\left(\\frac{${s.q13.B}}{3}; \\frac{${s.q13.D}}{3}; \\frac{${s.q13.Ap}}{3}\\right)$.`
           ],
           answer: `ĐSĐĐ`,
-          sol: `a) $C'(${s.q13.B}; ${s.q13.D}; ${s.q13.Ap})$ đúng. b) $AC' = ${s.q13.realLen} \\\\ne ${s.q13.wrongLen}$ sai. c) Đúng. d) Đúng.`,
+          sol: `a) $C'(${s.q13.B}; ${s.q13.D}; ${s.q13.Ap})$ đúng. b) $AC' = ${s.q13.realLen} \\ne ${s.q13.wrongLen}$ sai. c) Đúng. d) Đúng.`,
           imgId: s.q13.img
         },
         {
           id: 14, type: 2,
-          text: `Cho $\\\\vec a = ${fmtP(s.q14.a)}$ và $\\\\vec b = ${fmtP(s.q14.b)}$. Xét tính đúng, sai của các khẳng định sau:`,
+          text: `Cho $\\vec a = ${fmtP(s.q14.a)}$ và $\\vec b = ${fmtP(s.q14.b)}$. Xét tính đúng, sai của các khẳng định sau:`,
           options: [
-            `$|\\\\vec a| = 3$.`,
-            `$\\\\vec a \\\\cdot \\\\vec b = ${s.q14.dot}$.`,
-            `$\\\\cos(\\\\vec a, \\\\vec b) = ${s.q14.cosWrong}$.`,
-            `Vectơ $\\\\vec x = \\\\vec a + k\\\\vec b$ vuông góc với $\\\\vec b$ khi $k = ${s.q14.k}$.`
+            `$|\\vec a| = 3$.`,
+            `$\\vec a \\cdot \\vec b = ${s.q14.dot}$.`,
+            `$\\cos(\\vec a, \\vec b) = ${s.q14.cosWrong}$.`,
+            `Vectơ $\\vec x = \\vec a + k\\vec b$ vuông góc với $\\vec b$ khi $k = ${s.q14.k}$.`
           ],
           answer: `ĐĐSĐ`,
-          sol: `a) Đúng. b) Đúng. c) $\\\\cos(\\\\vec a, \\\\vec b) = ${s.q14.cosReal}$ nên sai. d) $\\\\vec x \\\\cdot \\\\vec b = ${s.q14.dot} + 9k = 0 \\\\Rightarrow k = ${s.q14.k}$ đúng.`
+          sol: `a) Đúng. b) Đúng. c) $\\cos(\\vec a, \\vec b) = ${s.q14.cosReal}$ nên sai. d) $\\vec x \\cdot \\vec b = ${s.q14.dot} + 9k = 0 \\Rightarrow k = ${s.q14.k}$ đúng.`
         },
         {
           id: 15, type: 2,
@@ -2111,7 +2186,7 @@
             `Điểm $N(x; y; 0)$ thuộc mặt phẳng $(Oxy)$ cách đều $O$ và $P$ khi $${s.q15.eqWrong}$.`
           ],
           answer: `ĐĐSS`,
-          sol: `a) Đúng. b) Đúng. c) Đối xứng qua $(Oyz)$ phải đổi dấu $x$: $(${-s.q15.P[0]}; ${s.q15.P[1]}; ${s.q15.P[2]})$, sai. d) $NO^2 = NP^2 \\\\Leftrightarrow ${s.q15.eqReal}$, sai.`,
+          sol: `a) Đúng. b) Đúng. c) Đối xứng qua $(Oyz)$ phải đổi dấu $x$: $(${-s.q15.P[0]}; ${s.q15.P[1]}; ${s.q15.P[2]})$, sai. d) $NO^2 = NP^2 \\Leftrightarrow ${s.q15.eqReal}$, sai.`,
           imgId: s.q15.img
         },
         {
@@ -2170,6 +2245,8 @@
       round: `12B2_ChinhThuc`,
       examOpen: true,
       gradingRule: `CaoNhat`,
+      diemTruong: {},
+      quyTacTinhDiem: { TX1_HK1: `CaoNhat`, TX2_HK1: `CaoNhat`, TX3_HK1: `CaoNhat`, TX4_HK1: `CaoNhat`, TX1_HK2: `CaoNhat`, TX2_HK2: `CaoNhat`, TX3_HK2: `CaoNhat`, TX4_HK2: `CaoNhat`, TX5_HK2: `CaoNhat` },
       seatCodes: createStaggeredSeatMap(0),
       // seatLocks[round][seatId] = { taiKhoan, hoTen, lop, status: 'DangThi'|'DaNop', violations: 0, score: null }
       seatLocks: {
@@ -2349,6 +2426,8 @@
               }
               if (res.soDoGhe && Object.keys(res.soDoGhe).length > 0) appState.seatCodes = res.soDoGhe;
               if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+              if (res.diemTruong) Object.assign(appState.diemTruong, res.diemTruong);
+              if (res.quyTacTinhDiem) appState.quyTacTinhDiem = res.quyTacTinhDiem;
               currentSession = { role: `student`, taiKhoan: res.student.taiKhoan };
               openStudentPortal();
               await pollLiveFromCloud();
@@ -2472,7 +2551,231 @@
       renderStudentScorebook(stu);
     }
 
+
+    function computeStudentTermGrades(taiKhoan) {
+      const tk = String(taiKhoan || ``).toLowerCase();
+      const rows = appState.bangDiem.filter(b => String(b.taiKhoan || ``).toLowerCase() === tk);
+      const dt = (appState.diemTruong && appState.diemTruong[tk]) ? appState.diemTruong[tk] : {};
+
+      // Gom điểm TX1..TX4 HK1 & HK2 từ BangDiem (hỗ trợ cả TX1_HK1, TX1_12A5, 12B2_ChinhThuc...)
+      const buckets = { TX1_HK1: [], TX2_HK1: [], TX3_HK1: [], TX4_HK1: [], TX1_HK2: [], TX2_HK2: [], TX3_HK2: [], TX4_HK2: [] };
+      rows.forEach(r => {
+        const sc = Number(r.score);
+        if (isNaN(sc)) return;
+        const tag = String(r.round || r.maKyThi || ``).toUpperCase();
+        if (tag.includes(`HK2`)) {
+          if (tag.includes(`TX2`)) buckets.TX2_HK2.push(sc);
+          else if (tag.includes(`TX3`)) buckets.TX3_HK2.push(sc);
+          else if (tag.includes(`TX4`)) buckets.TX4_HK2.push(sc);
+          else buckets.TX1_HK2.push(sc);
+        } else {
+          if (tag.includes(`TX2`)) buckets.TX2_HK1.push(sc);
+          else if (tag.includes(`TX3`)) buckets.TX3_HK1.push(sc);
+          else if (tag.includes(`TX4`)) buckets.TX4_HK1.push(sc);
+          else buckets.TX1_HK1.push(sc);
+        }
+      });
+
+      const aggregate = (arr, colName) => {
+        if (!arr.length) return null;
+        const rule = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[colName]) || appState.gradingRule || `CaoNhat`;
+        if (rule === `TrungBinh05`) {
+          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+          return Math.round(avg * 2) / 2;
+        }
+        return Math.max(...arr);
+      };
+
+      const tx1_1 = aggregate(buckets.TX1_HK1, `TX1_HK1`);
+      const tx2_1 = aggregate(buckets.TX2_HK1, `TX2_HK1`);
+      const tx3_1 = aggregate(buckets.TX3_HK1, `TX3_HK1`);
+      const tx4_1 = aggregate(buckets.TX4_HK1, `TX4_HK1`);
+      const gk1 = (dt.GK1 !== `` && dt.GK1 !== undefined && dt.GK1 !== null) ? Number(dt.GK1) : null;
+      const ck1 = (dt.CK1 !== `` && dt.CK1 !== undefined && dt.CK1 !== null) ? Number(dt.CK1) : null;
+
+      const tx1_2 = aggregate(buckets.TX1_HK2, `TX1_HK2`);
+      const tx2_2 = aggregate(buckets.TX2_HK2, `TX2_HK2`);
+      const tx3_2 = aggregate(buckets.TX3_HK2, `TX3_HK2`);
+      const tx4_2 = aggregate(buckets.TX4_HK2, `TX4_HK2`);
+      const gk2 = (dt.GK2 !== `` && dt.GK2 !== undefined && dt.GK2 !== null) ? Number(dt.GK2) : null;
+      const ck2 = (dt.CK2 !== `` && dt.CK2 !== undefined && dt.CK2 !== null) ? Number(dt.CK2) : null;
+
+      const calcTerm = (txs, gk, ck) => {
+        const validTx = txs.filter(v => v !== null && !isNaN(v));
+        let sum = validTx.reduce((a, b) => a + b, 0);
+        let weight = validTx.length;
+        if (gk !== null && !isNaN(gk)) { sum += gk * 2; weight += 2; }
+        if (ck !== null && !isNaN(ck)) { sum += ck * 3; weight += 3; }
+        return weight > 0 ? Math.round((sum / weight) * 10) / 10 : null;
+      };
+
+      const dtb1 = calcTerm([tx1_1, tx2_1, tx3_1, tx4_1], gk1, ck1);
+      const dtb2 = calcTerm([tx1_2, tx2_2, tx3_2, tx4_2], gk2, ck2);
+      const dtbCN = (dtb1 !== null && dtb2 !== null) ? Math.round(((dtb1 + dtb2 * 2) / 3) * 10) / 10 : (dtb1 !== null ? dtb1 : dtb2);
+
+      return { tx1_1, tx2_1, tx3_1, tx4_1, gk1, ck1, dtb1, tx1_2, tx2_2, tx3_2, tx4_2, gk2, ck2, dtb2, dtbCN };
+    }
+
+    function renderStudentTermGradebook(stu) {
+      const tbody = document.getElementById(`stuTermGradeBody`);
+      if (!tbody || !stu) return;
+      const g = computeStudentTermGrades(stu.taiKhoan);
+      const fmt = v => (v === null || v === undefined || v === ``) ? `--` : Number(v).toFixed(1);
+      tbody.innerHTML = `
+        <tr>
+          <td><strong>Học kỳ I</strong></td>
+          <td class="tabular">${fmt(g.tx1_1)}</td>
+          <td class="tabular">${fmt(g.tx2_1)}</td>
+          <td class="tabular">${fmt(g.tx3_1)}</td>
+          <td class="tabular">${fmt(g.tx4_1)}</td>
+          <td class="tabular">${fmt(g.gk1)}</td>
+          <td class="tabular">${fmt(g.ck1)}</td>
+          <td><span class="badge badge-primary tabular">${fmt(g.dtb1)}</span></td>
+        </tr>
+        <tr>
+          <td><strong>Học kỳ II</strong></td>
+          <td class="tabular">${fmt(g.tx1_2)}</td>
+          <td class="tabular">${fmt(g.tx2_2)}</td>
+          <td class="tabular">${fmt(g.tx3_2)}</td>
+          <td class="tabular">${fmt(g.tx4_2)}</td>
+          <td class="tabular">${fmt(g.gk2)}</td>
+          <td class="tabular">${fmt(g.ck2)}</td>
+          <td><span class="badge badge-emerald tabular">${fmt(g.dtb2)}</span></td>
+        </tr>
+        <tr style="background:var(--surface-container);">
+          <td colspan="7" style="text-align:right;"><strong>Điểm Trung bình Cả năm (dự kiến):</strong></td>
+          <td><span class="badge badge-emerald tabular" style="font-size:0.85rem;">${fmt(g.dtbCN)}</span></td>
+        </tr>
+      `;
+    }
+
+    function renderAdminGradebook() {
+      const tbody = document.getElementById(`admGradebookBody`);
+      if (!tbody) return;
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const qEl = document.getElementById(`admSearchGradebook`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const q = qEl ? qEl.value.trim().toLowerCase() : ``;
+
+      const list = appState.students.filter(s => {
+        if (clsFilter !== `ALL` && s.lop !== clsFilter) return false;
+        if (q && !s.hoTen.toLowerCase().includes(q) && !s.taiKhoan.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const fmt = v => (v === null || v === undefined || v === ``) ? `--` : Number(v).toFixed(1);
+      const val = v => (v === null || v === undefined || v === ``) ? `` : v;
+
+      tbody.innerHTML = list.map(s => {
+        const g = computeStudentTermGrades(s.taiKhoan);
+        const idSafe = s.taiKhoan.replace(/[^a-zA-Z0-9_-]/g, `_`);
+        return `<tr>
+          <td class="mono">${s.stt}</td>
+          <td><span class="badge badge-neutral">${s.lop}</span></td>
+          <td><strong>${s.hoTen}</strong><div class="mono" style="font-size:0.72rem; color:var(--on-surface-muted);">${s.taiKhoan}</div></td>
+          <td class="tabular">${fmt(g.tx1_1)}</td>
+          <td class="tabular">${fmt(g.tx2_1)}</td>
+          <td><input id="gb_gk1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk1)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
+          <td><input id="gb_ck1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck1)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
+          <td><span class="badge badge-primary tabular">${fmt(g.dtb1)}</span></td>
+          <td><input id="gb_gk2_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk2)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
+          <td><input id="gb_ck2_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck2)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
+          <td><span class="badge badge-emerald tabular">${fmt(g.dtb2)}</span></td>
+          <td><strong class="tabular">${fmt(g.dtbCN)}</strong></td>
+          <td><button type="button" class="btn btn-primary btn-sm" onclick="saveStudentTermGrade('${s.taiKhoan}')">Lưu</button></td>
+        </tr>`;
+      }).join(``);
+    }
+
+    async function saveStudentTermGrade(taiKhoan) {
+      const stu = appState.students.find(s => s.taiKhoan === taiKhoan);
+      if (!stu) return;
+      const idSafe = taiKhoan.replace(/[^a-zA-Z0-9_-]/g, `_`);
+      const readNum = (id) => {
+        const el = document.getElementById(id);
+        return (el && el.value.trim() !== ``) ? Number(el.value.trim()) : ``;
+      };
+      const payload = {
+        action: `saveDiemTruong`,
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        GK1: readNum(`gb_gk1_${idSafe}`),
+        CK1: readNum(`gb_ck1_${idSafe}`),
+        GK2: readNum(`gb_gk2_${idSafe}`),
+        CK2: readNum(`gb_ck2_${idSafe}`)
+      };
+      if (!appState.diemTruong) appState.diemTruong = {};
+      appState.diemTruong[stu.taiKhoan.toLowerCase()] = payload;
+      if (isCloudSyncEnabled()) {
+        await gasPost(payload).catch(() => {});
+      }
+      await persistState();
+      renderAdminGradebook();
+      showToast(`Đã lưu điểm GK/CK cho ${stu.hoTen}`);
+    }
+
+    async function addNewStudentAccount() {
+      const lop = (document.getElementById(`newStuLop`).value || ``).trim();
+      const hoTen = (document.getElementById(`newStuHoTen`).value || ``).trim();
+      const taiKhoan = (document.getElementById(`newStuTK`).value || ``).trim().toLowerCase();
+      const matKhau = (document.getElementById(`newStuMK`).value || `123456`).trim();
+
+      if (!lop || !hoTen || !taiKhoan) {
+        showToast(`Vui lòng nhập đầy đủ Lớp, Họ tên và Tài khoản!`);
+        return;
+      }
+      if (appState.students.some(s => s.taiKhoan.toLowerCase() === taiKhoan)) {
+        showToast(`Tài khoản ${taiKhoan} đã tồn tại!`);
+        return;
+      }
+
+      const newStu = {
+        stt: appState.students.length + 1,
+        lop, hoTen, taiKhoan, matKhau, trangThai: `SanSang`
+      };
+
+      if (isCloudSyncEnabled()) {
+        const res = await gasPost(Object.assign({ action: `addStudent` }, newStu)).catch(() => null);
+        if (res && res.status === `error`) {
+          showToast(res.message);
+          return;
+        }
+      }
+
+      appState.students.push(newStu);
+      await persistState();
+      document.getElementById(`newStuHoTen`).value = ``;
+      document.getElementById(`newStuTK`).value = ``;
+      renderAdminAll();
+      showToast(`Đã bổ sung tài khoản ${taiKhoan} (${hoTen} - ${lop})`);
+    }
+
+    function exportGradebookCsv() {
+      const header = [`STT`, `Lop`, `HoTen`, `TaiKhoan`, `TX1_HK1`, `TX2_HK1`, `GK1`, `CK1`, `DTB_HK1`, `GK2`, `CK2`, `DTB_HK2`, `DTB_CaNam`];
+      const lines = [header.join(`,`)];
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      appState.students.filter(s => clsFilter === `ALL` || s.lop === clsFilter).forEach(s => {
+        const g = computeStudentTermGrades(s.taiKhoan);
+        const f = v => (v === null || v === undefined || v === ``) ? `` : v;
+        lines.push([s.stt, `"${s.lop}"`, `"${s.hoTen}"`, `"${s.taiKhoan}"`, f(g.tx1_1), f(g.tx2_1), f(g.gk1), f(g.ck1), f(g.dtb1), f(g.gk2), f(g.ck2), f(g.dtb2), f(g.dtbCN)].join(`,`));
+      });
+      const csv = `\uFEFF` + lines.join(`\n`);
+      const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `SoDiem_Toan_${clsFilter}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file SoDiem_Toan_${clsFilter}.csv`);
+    }
+
     function renderStudentScorebook(stu) {
+      renderStudentTermGradebook(stu);
       const rows = appState.bangDiem.filter(b => b.taiKhoan === stu.taiKhoan);
       const avgEl = document.getElementById(`stuAvgScore`);
       const cntEl = document.getElementById(`stuCountSubmitted`);
@@ -3174,7 +3477,8 @@
         matrix: [`tabBtnMatrix`, `admTabMatrix`],
         results: [`tabBtnResults`, `admTabResults`],
         preview: [`tabBtnPreview`, `admTabPreview`],
-        students: [`tabBtnStudents`, `admTabStudents`]
+        students: [`tabBtnStudents`, `admTabStudents`],
+        gradebook: [`tabBtnGradebook`, `admTabGradebook`]
       };
       Object.entries(map).forEach(([k, [btnId, panelId]]) => {
         const b = document.getElementById(btnId);
@@ -3220,6 +3524,7 @@
       renderAdminMatrix();
       renderAdminResults();
       renderAdminStudents();
+      renderAdminGradebook();
     }
 
     function renderAdminMatrix() {
