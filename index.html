@@ -1289,8 +1289,8 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="admClassFilter">Lọc theo Lớp (HocSinh)</label>
-          <select id="admClassFilter" class="field-select" onchange="renderAdminAll()">
+          <label class="field-label" for="admClassFilter">Lớp được phép thi (HocSinh)</label>
+          <select id="admClassFilter" class="field-select" onchange="changeAdminClass(this.value)">
             <option value="ALL">Tất cả lớp (123 HS)</option>
             <option value="12A5">Lớp 12A5 (44 HS)</option>
             <option value="11A9">Lớp 11A9 (35 HS)</option>
@@ -1729,6 +1729,7 @@
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
           appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
+          appState.activeClass = data.cauHinh.lopApDung || `ALL`;
           appState.durationMin = Number(data.cauHinh.thoiGian) || 15;
           appState.openTime = data.cauHinh.gioMo || ``;
           appState.closeTime = data.cauHinh.gioDong || ``;
@@ -1763,6 +1764,7 @@
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
           appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
+          appState.activeClass = data.cauHinh.lopApDung || `ALL`;
           appState.durationMin = Number(data.cauHinh.thoiGian) || 15;
           appState.openTime = data.cauHinh.gioMo || ``;
           appState.closeTime = data.cauHinh.gioDong || ``;
@@ -2308,6 +2310,7 @@
         taiKhoan: row[3], matKhau: row[4], trangThai: row[5]
       })),
       round: `Kiểm tra chương II`,
+      activeClass: `ALL`,
       targetCol: `TX1_HK1`,
       availableRounds: [`Kiểm tra chương II`, `Chính thức`, `Gỡ điểm lần 1`, `Gỡ điểm lần 2`],
       examCatalog: {},
@@ -2508,6 +2511,7 @@
                 appState.examOpen = (res.cauHinh.trangThai !== `DONG`);
                 appState.gradingRule = res.cauHinh.quyTacDiem || appState.gradingRule;
                 appState.targetCol = res.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
+                appState.activeClass = res.cauHinh.lopApDung || `ALL`;
                 appState.durationMin = Number(res.cauHinh.thoiGian) || 15;
                 appState.openTime = res.cauHinh.gioMo || ``;
                 appState.closeTime = res.cauHinh.gioDong || ``;
@@ -2604,7 +2608,7 @@
       if (nameEl) nameEl.textContent = stu.hoTen;
       if (clsEl) clsEl.textContent = `Lớp: ${stu.lop}`;
       if (accEl) accEl.textContent = stu.taiKhoan;
-      if (rndEl) rndEl.textContent = `Đợt thi: ${appState.round} • Tính vào cột ${appState.targetCol || 'TX1_HK1'}`;
+      if (rndEl) rndEl.textContent = `Đợt thi: ${appState.round} • Cột ${appState.targetCol || 'TX1_HK1'}` + (appState.activeClass && appState.activeClass !== `ALL` ? ` • Lớp ${appState.activeClass}` : ``);
 
       const roundLocks = appState.seatLocks[appState.round] || {};
       const mySubmission = appState.bangDiem.find(b => b.taiKhoan === stu.taiKhoan && b.round === appState.round);
@@ -2982,6 +2986,10 @@
     function openSeatSelector() {
       const stu = getCurrentStudent();
       if (!stu) return;
+      if (appState.activeClass && appState.activeClass !== `ALL` && stu.lop !== appState.activeClass) {
+        showToast(`Phòng thi hiện chỉ mở cho lớp ${appState.activeClass}. Em thuộc lớp ${stu.lop}!`);
+        return;
+      }
       const panel = document.getElementById(`seatSelectorPanel`);
       if (!panel) return;
       panel.classList.remove(`hidden`);
@@ -3578,6 +3586,8 @@
         rSel.value = appState.round;
       }
       if (colSel) colSel.value = appState.targetCol || `TX1_HK1`;
+      const clsSel = document.getElementById(`admClassFilter`);
+      if (clsSel && appState.activeClass) clsSel.value = appState.activeClass;
       const dInp = document.getElementById(`admDurationInput`);
       const oInp = document.getElementById(`admOpenTime`);
       const cInp = document.getElementById(`admCloseTime`);
@@ -3797,6 +3807,11 @@
         btnEnter.textContent = `Phòng thi đang tạm khóa`;
         return;
       }
+      if (appState.activeClass && appState.activeClass !== `ALL` && stu.lop !== appState.activeClass) {
+        btnEnter.disabled = true;
+        btnEnter.textContent = `🔒 Chỉ mở thi cho lớp ${appState.activeClass}`;
+        return;
+      }
       if (mySubmission) {
         btnEnter.disabled = true;
         btnEnter.textContent = `Đã hoàn thành đợt thi này`;
@@ -3854,6 +3869,16 @@
       }
       await persistState();
       showToast(`Đã xóa hẹn giờ — học sinh có thể vào thi ngay khi phòng mở.`);
+    }
+
+    async function changeAdminClass(clsVal) {
+      appState.activeClass = clsVal || `ALL`;
+      if (isCloudSyncEnabled()) {
+        gasPost({ action: `saveConfig`, lopApDung: appState.activeClass }).catch(() => {});
+      }
+      await persistState();
+      renderAdminAll();
+      showToast(appState.activeClass === `ALL` ? `Đã mở phòng thi cho tất cả các lớp.` : `Đã khóa phòng thi: chỉ cho phép lớp ${appState.activeClass} vào thi!`);
     }
 
     async function changeAdminRound(val) {
