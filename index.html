@@ -1071,6 +1071,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btnStuRefresh" onclick="refreshStudentPortalNow()">🔄 Làm mới</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleChangePwBox()">Đổi mật khẩu</button>
         <button type="button" class="btn btn-secondary btn-sm" onclick="logout()">Đăng xuất</button>
       </div>
@@ -1098,6 +1099,7 @@
       <div style="font-size:2rem; margin-bottom:8px;">📋</div>
       <h3 id="stuNoExamTitle" style="font-size:1.15rem; margin-bottom:4px;">Hiện lớp em chưa có bài kiểm tra nào đang mở</h3>
       <p class="field-hint" style="margin:0;">Khi giáo viên bấm <strong>Ấn định lớp</strong> cho lớp của em, phần vào phòng thi sẽ tự động xuất hiện tại đây. Trong lúc chờ, em vẫn xem được sổ điểm cá nhân bên dưới.</p>
+      <div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="refreshStudentPortalNow()">🔄 Kiểm tra lại ngay</button></div>
     </div>
 
     <!-- Active Exam Hero -->
@@ -1785,35 +1787,53 @@
         const data = await gasGet(`pollPhongThi`, params);
         if (!data || data.status !== `success`) return;
 
-        if (Array.isArray(data.dsNhomDe) && data.dsNhomDe.length > 0) {
-          appState.availableRounds = data.dsNhomDe;
+        if (data.classConfigs) {
+          appState.classConfigs = data.classConfigs;
         }
-        if (data.cauHinh) {
-          appState.round = data.cauHinh.nhomDe || (appState.availableRounds[0] || appState.round);
-          appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
-          appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
-          appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
-          appState.activeClass = data.cauHinh.lopApDung || `ALL`;
-          appState.durationMin = Number(data.cauHinh.thoiGian) || 15;
-          appState.openTime = data.cauHinh.gioMo || ``;
-          appState.closeTime = data.cauHinh.gioDong || ``;
-        }
-        if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) {
-          appState.seatCodes = data.soDoGhe;
-        }
-        appState.seatLocks[appState.round] = data.gheDaChon || {};
-        if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
 
-        if (currentSession.role === `admin`) {
+        if (currentSession.role === `student`) {
+          const myStu = getCurrentStudent();
+          if (myStu) applyClassConfigToWorkspace(myStu.lop);
+          if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) appState.seatCodes = data.soDoGhe;
+          appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
+          if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+          refreshStudentScheduleUI();
+          if (myStu) renderStudentScorebook(myStu);
+          if (!document.getElementById(`seatSelectorPanel`).classList.contains(`hidden`)) {
+            renderStudentSeats();
+          }
+        } else {
+          // Admin: KHÔNG ghi đè dropdown đang chọn (tránh nhảy ngược test12 -> Tess11)
+          appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
+          if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
-          if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
-          else renderAdminAll();
-        } else if (!document.getElementById(`seatSelectorPanel`).classList.contains(`hidden`)) {
-          renderStudentSeats();
+          renderAssignedClassSwitchers();
+          if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
+            renderTvBoard();
+          } else {
+            renderAdminMatrix();
+            renderAdminResults();
+          }
         }
       } catch (e) {}
     }
 
+    async function refreshStudentPortalNow() {
+      const btn = document.getElementById(`btnStuRefresh`);
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang tải...`; }
+      try {
+        if (isCloudSyncEnabled()) {
+          await pollLiveFromCloud();
+        } else {
+          refreshStudentScheduleUI();
+          const stu = getCurrentStudent();
+          if (stu) renderStudentScorebook(stu);
+        }
+        showToast(`Đã làm mới trạng thái phòng thi & sổ điểm!`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `🔄 Làm mới`; }
+      }
+    }
     function startLivePolling() {
       stopLivePolling();
       clearInterval(studentScheduleTimer);
@@ -3995,7 +4015,13 @@
 
     async function assignCurrentClassExam() {
       const clsSel = document.getElementById(`admClassFilter`);
+      const roundSel = document.getElementById(`admRoundSelect`);
+      const colSel = document.getElementById(`admTargetColSelect`);
+      const ruleSel = document.getElementById(`admRuleSelect`);
       const lop = clsSel ? clsSel.value : appState.activeClass;
+      if (roundSel && roundSel.value) appState.round = roundSel.value;
+      if (colSel && colSel.value) appState.targetCol = colSel.value;
+      if (ruleSel && ruleSel.value) appState.gradingRule = ruleSel.value;
       if (!lop || lop === `ALL`) {
         showToast(`Vui lòng chọn 1 lớp cụ thể (12A5, 11A9, 11A4...) trước khi bấm Ấn định!`);
         return;
@@ -4065,24 +4091,26 @@
         syncAdminDropdowns();
       }
       renderAssignedClassSwitchers();
+      renderAdminMatrix();
+      renderAdminResults();
+      renderAdminStudents();
+      renderAdminGradebook();
       if (isCloudSyncEnabled() && appState.activeClass !== `ALL`) {
-        await pollLiveFromCloud();
-      } else {
-        renderAdminAll();
+        pollLiveFromCloud();
       }
     }
-
-    async function changeAdminRound(val) {
+    function changeAdminRound(val) {
       appState.round = val;
-      if (!appState.seatLocks[val]) appState.seatLocks[val] = {};
       appState.seatCodes = createStaggeredSeatMap(0);
-      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, nhomDe: val, cotDiem: appState.targetCol, trangThai: appState.examOpen ? `MO` : `DONG`, quyTacDiem: appState.gradingRule, soDoGhe: appState.seatCodes }).catch(() => {});
-      await persistState();
-      renderAdminAll();
+      const pSel = document.getElementById(`admPreviewCode`);
+      if (pSel) {
+        const codes = getActiveExamCodes();
+        pSel.innerHTML = codes.map(c => `<option value="${c}">${c}</option>`).join(``);
+        pSel.value = codes[0];
+      }
+      renderAdminMatrix();
       if (adminActiveTab === `preview`) renderAdminPreview(true);
-      showToast(`Đã chọn đợt thi (Cột K): ${val} & cập nhật lại mã đề ghế`);
     }
-
     async function changeTargetGradeCol(colVal) {
       appState.targetCol = colVal;
       const existingRule = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[colVal]) || appState.gradingRule || `CaoNhat`;
