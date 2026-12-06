@@ -1326,6 +1326,24 @@
           <button type="button" class="btn btn-secondary" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
         </div>
       </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px,100%), 1fr)); gap:var(--space-sm); align-items:end; margin-top:var(--space-md); padding-top:var(--space-md); border-top:1px dashed var(--outline-variant);">
+        <div class="field-group">
+          <label class="field-label" for="admDurationInput">Thời gian làm bài (phút)</label>
+          <input id="admDurationInput" type="number" min="1" max="180" value="15" class="field-input" style="min-height:40px;">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="admOpenTime">⏰ Hẹn giờ mở thi</label>
+          <input id="admOpenTime" type="datetime-local" class="field-input" style="min-height:40px;">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="admCloseTime">🔒 Hẹn giờ đóng thi</label>
+          <input id="admCloseTime" type="datetime-local" class="field-input" style="min-height:40px;">
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" style="min-height:40px;" onclick="saveExamSchedule()">💾 Lưu hẹn giờ</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="min-height:40px;" onclick="clearExamSchedule()">Xóa giờ hẹn</button>
+        </div>
+      </div>
       <div id="admSyncNotice" class="field-hint" style="margin-top:var(--space-sm);">Kho đề hiện tại: 10 mã đề (12B2_01 → 12B2_10), 160 câu hỏi Chương II Toán 12 đã đồng bộ từ Google Drive Folder 1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5.</div>
     </div>
 
@@ -1711,6 +1729,9 @@
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
           appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
+          appState.durationMin = Number(data.cauHinh.thoiGian) || 15;
+          appState.openTime = data.cauHinh.gioMo || ``;
+          appState.closeTime = data.cauHinh.gioDong || ``;
         }
         if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) {
           appState.seatCodes = data.soDoGhe;
@@ -1742,6 +1763,9 @@
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
           appState.targetCol = data.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
+          appState.durationMin = Number(data.cauHinh.thoiGian) || 15;
+          appState.openTime = data.cauHinh.gioMo || ``;
+          appState.closeTime = data.cauHinh.gioDong || ``;
         }
         if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) {
           appState.seatCodes = data.soDoGhe;
@@ -1761,6 +1785,8 @@
 
     function startLivePolling() {
       stopLivePolling();
+      clearInterval(studentScheduleTimer);
+      studentScheduleTimer = null;
       clearExamShields();
       if (!isCloudSyncEnabled()) return;
       livePollTimer = setInterval(pollLiveFromCloud, 3000);
@@ -2286,6 +2312,9 @@
       availableRounds: [`Kiểm tra chương II`, `Chính thức`, `Gỡ điểm lần 1`, `Gỡ điểm lần 2`],
       examCatalog: {},
       examOpen: true,
+      durationMin: 15,
+      openTime: ``,
+      closeTime: ``,
       gradingRule: `CaoNhat`,
       diemTruong: {},
       quyTacTinhDiem: { TX1_HK1: `CaoNhat`, TX2_HK1: `CaoNhat`, TX3_HK1: `CaoNhat`, TX4_HK1: `CaoNhat`, TX1_HK2: `CaoNhat`, TX2_HK2: `CaoNhat`, TX3_HK2: `CaoNhat`, TX4_HK2: `CaoNhat`, TX5_HK2: `CaoNhat` },
@@ -2466,6 +2495,9 @@
                 appState.examOpen = (res.cauHinh.trangThai !== `DONG`);
                 appState.gradingRule = res.cauHinh.quyTacDiem || appState.gradingRule;
                 appState.targetCol = res.cauHinh.cotDiem || appState.targetCol || `TX1_HK1`;
+                appState.durationMin = Number(res.cauHinh.thoiGian) || 15;
+                appState.openTime = res.cauHinh.gioMo || ``;
+                appState.closeTime = res.cauHinh.gioDong || ``;
               }
               if (res.soDoGhe && Object.keys(res.soDoGhe).length > 0) appState.seatCodes = res.soDoGhe;
               if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
@@ -2592,6 +2624,9 @@
       }
 
       renderStudentScorebook(stu);
+      refreshStudentScheduleUI();
+      clearInterval(studentScheduleTimer);
+      studentScheduleTimer = setInterval(refreshStudentScheduleUI, 1000);
     }
 
 
@@ -3055,7 +3090,13 @@
       try { restored = JSON.parse(localStorage.getItem(examKey) || `null`); } catch (e) {}
 
       const nowMs = Date.now();
-      const totalSec = 15 * 60;
+      const durMin = Math.max(1, Number(appState.durationMin) || 15);
+      let totalSec = durMin * 60;
+      const winCheck = getScheduleWindowState();
+      if (winCheck.closeMs) {
+        const secUntilClose = Math.max(10, Math.floor((winCheck.closeMs - nowMs) / 1000));
+        totalSec = Math.min(totalSec, secUntilClose);
+      }
       let timeLeftSec = totalSec;
       let initViolations = 0;
       let initMcq = {};
@@ -3102,7 +3143,12 @@
       const fsPrompt = document.getElementById(`examFsPrompt`);
       if (fsPrompt) fsPrompt.classList.add(`hidden`);
       if (alertBox) alertBox.classList.add(`hidden`);
-      if (timerEl) { timerEl.textContent = `15:00`; timerEl.classList.remove(`urgent`); }
+      if (timerEl) {
+        const im = String(Math.floor(activeExamRuntime.timeLeftSec / 60)).padStart(2, `0`);
+        const is = String(activeExamRuntime.timeLeftSec % 60).padStart(2, `0`);
+        timerEl.textContent = `${im}:${is}`;
+        timerEl.classList.remove(`urgent`);
+      }
 
       switchView(`examView`);
       applyExamWatermark(stu, selectedSeatPending, examCode);
@@ -3519,6 +3565,12 @@
         rSel.value = appState.round;
       }
       if (colSel) colSel.value = appState.targetCol || `TX1_HK1`;
+      const dInp = document.getElementById(`admDurationInput`);
+      const oInp = document.getElementById(`admOpenTime`);
+      const cInp = document.getElementById(`admCloseTime`);
+      if (dInp && document.activeElement !== dInp) dInp.value = appState.durationMin || 15;
+      if (oInp && document.activeElement !== oInp) oInp.value = appState.openTime || ``;
+      if (cInp && document.activeElement !== cInp) cInp.value = appState.closeTime || ``;
       if (ruleSel) {
         const ruleForCol = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[appState.targetCol]) || appState.gradingRule || `CaoNhat`;
         ruleSel.value = ruleForCol;
@@ -3684,6 +3736,111 @@
       await persistState();
       renderAdminAll();
       showToast(`Đã giải phóng toàn bộ ghế đợt ${appState.round}`);
+    }
+
+
+    let studentScheduleTimer = null;
+
+    function formatScheduleTime(isoStr) {
+      if (!isoStr) return ``;
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return isoStr;
+      const pad = n => String(n).padStart(2, `0`);
+      return `${pad(d.getHours())}:${pad(d.getMinutes())} (${pad(d.getDate())}/${pad(d.getMonth() + 1)})`;
+    }
+
+    function getScheduleWindowState() {
+      const now = Date.now();
+      const openMs = appState.openTime ? new Date(appState.openTime).getTime() : NaN;
+      const closeMs = appState.closeTime ? new Date(appState.closeTime).getTime() : NaN;
+      if (!isNaN(openMs) && now < openMs) {
+        return { state: `BEFORE`, remainSec: Math.ceil((openMs - now) / 1000) };
+      }
+      if (!isNaN(closeMs) && now >= closeMs) {
+        return { state: `AFTER`, remainSec: 0 };
+      }
+      return { state: `OPEN`, closeMs: isNaN(closeMs) ? null : closeMs };
+    }
+
+    function refreshStudentScheduleUI() {
+      const stu = getCurrentStudent();
+      const btnEnter = document.getElementById(`btnEnterExamRoom`);
+      const metaEl = document.getElementById(`stuExamMeta`);
+      if (!stu || !btnEnter) return;
+
+      const mySubmission = appState.bangDiem.find(b => b.taiKhoan === stu.taiKhoan && (b.round === appState.round || b.maKyThi === appState.targetCol));
+      const dur = Number(appState.durationMin) || 15;
+      let schedText = `Thời gian: ${dur} phút • Cấu trúc: Trắc nghiệm & Đúng/Sai • Chống thoát màn hình.`;
+      if (appState.openTime || appState.closeTime) {
+        const parts = [];
+        if (appState.openTime) parts.push(`Mở: ${formatScheduleTime(appState.openTime)}`);
+        if (appState.closeTime) parts.push(`Đóng: ${formatScheduleTime(appState.closeTime)}`);
+        schedText += ` ⏰ Lịch thi: ${parts.join(` → `)}.`;
+      }
+      if (metaEl) metaEl.textContent = schedText;
+
+      if (!appState.examOpen) {
+        btnEnter.disabled = true;
+        btnEnter.textContent = `Phòng thi đang tạm khóa`;
+        return;
+      }
+      if (mySubmission) {
+        btnEnter.disabled = true;
+        btnEnter.textContent = `Đã hoàn thành đợt thi này`;
+        return;
+      }
+
+      const win = getScheduleWindowState();
+      if (win.state === `BEFORE`) {
+        const h = Math.floor(win.remainSec / 3600);
+        const m = String(Math.floor((win.remainSec % 3600) / 60)).padStart(2, `0`);
+        const s = String(win.remainSec % 60).padStart(2, `0`);
+        btnEnter.disabled = true;
+        btnEnter.textContent = h > 0 ? `⏳ Mở thi sau ${h}:${m}:${s}` : `⏳ Mở thi sau ${m}:${s}`;
+      } else if (win.state === `AFTER`) {
+        btnEnter.disabled = true;
+        btnEnter.textContent = `⛔ Đã hết giờ mở phòng thi`;
+      } else {
+        btnEnter.disabled = false;
+        btnEnter.textContent = `🚀 Vào phòng thi`;
+      }
+    }
+
+    async function saveExamSchedule() {
+      const durEl = document.getElementById(`admDurationInput`);
+      const openEl = document.getElementById(`admOpenTime`);
+      const closeEl = document.getElementById(`admCloseTime`);
+      const dur = Math.max(1, Math.min(180, Number(durEl ? durEl.value : 15) || 15));
+      const gioMo = openEl ? openEl.value.trim() : ``;
+      const gioDong = closeEl ? closeEl.value.trim() : ``;
+
+      if (gioMo && gioDong && new Date(gioDong).getTime() <= new Date(gioMo).getTime()) {
+        showToast(`Giờ đóng thi phải sau giờ mở thi!`);
+        return;
+      }
+
+      appState.durationMin = dur;
+      appState.openTime = gioMo;
+      appState.closeTime = gioDong;
+      if (isCloudSyncEnabled()) {
+        await gasPost({ action: `saveConfig`, thoiGian: dur, gioMo: gioMo, gioDong: gioDong }).catch(() => {});
+      }
+      await persistState();
+      showToast(`Đã lưu hẹn giờ: ${dur} phút${gioMo ? ` • Mở ${formatScheduleTime(gioMo)}` : ``}${gioDong ? ` • Đóng ${formatScheduleTime(gioDong)}` : ``}`);
+    }
+
+    async function clearExamSchedule() {
+      appState.openTime = ``;
+      appState.closeTime = ``;
+      const openEl = document.getElementById(`admOpenTime`);
+      const closeEl = document.getElementById(`admCloseTime`);
+      if (openEl) openEl.value = ``;
+      if (closeEl) closeEl.value = ``;
+      if (isCloudSyncEnabled()) {
+        await gasPost({ action: `saveConfig`, gioMo: ``, gioDong: `` }).catch(() => {});
+      }
+      await persistState();
+      showToast(`Đã xóa hẹn giờ — học sinh có thể vào thi ngay khi phòng mở.`);
     }
 
     async function changeAdminRound(val) {
@@ -3915,7 +4072,9 @@
         startLivePolling();
       }
 
-      let tvSeconds = 15 * 60;
+      let tvSeconds = (Math.max(1, Number(appState.durationMin) || 15)) * 60;
+      const tvClock = document.getElementById(`tvCountdown`);
+      if (tvClock) tvClock.textContent = `${String(Math.floor(tvSeconds / 60)).padStart(2, '0')}:00`;
       clearInterval(tvTimerInterval);
       tvTimerInterval = setInterval(() => {
         if (tvSeconds > 0) tvSeconds--;
