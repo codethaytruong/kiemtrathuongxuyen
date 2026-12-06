@@ -1035,7 +1035,7 @@
         <form class="login-form" onsubmit="handleLogin(event)">
           <div class="field-group">
             <label class="field-label" for="inpAccount">Tài khoản đăng nhập</label>
-            <input id="inpAccount" type="text" class="field-input" autocomplete="username" placeholder="Ví dụ: baodtg_11a9 hoặc admin" required>
+            <input id="inpAccount" type="text" class="field-input" autocomplete="username" placeholder="Nhập tài khoản học sinh (VD: baodtg_11a9)" required>
           </div>
 
           <div class="field-group">
@@ -1050,17 +1050,6 @@
           <div id="loginError" class="login-error hidden" role="alert"></div>
 
           <button type="submit" class="btn btn-primary" id="btnLoginSubmit">Đăng nhập</button>
-          <div style="margin-top:8px; text-align:center;">
-            <button type="button" onclick="toggleGasConfigBox()" style="background:none; border:none; color:var(--on-surface-muted); font-size:0.78rem; cursor:pointer; text-decoration:underline;">⚙️ Cấu hình link đồng bộ Google Apps Script</button>
-          </div>
-          <div id="gasConfigBox" class="hidden" style="background:var(--surface-container); padding:10px; border-radius:10px; margin-top:4px;">
-            <label class="field-label" for="inpGasUrl" style="font-size:0.75rem;">Link Web App Apps Script (đuôi /exec)</label>
-            <div style="display:flex; gap:6px; margin-top:4px;">
-              <input id="inpGasUrl" type="url" class="field-input" style="min-height:36px; font-size:0.8rem;" placeholder="https://script.google.com/macros/s/.../exec">
-              <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrlFromInput('inpGasUrl')">Lưu</button>
-            </div>
-            <div id="gasStatusHint" class="field-hint" style="margin-top:4px;"></div>
-          </div>
         </form>
       </div>
     </section>
