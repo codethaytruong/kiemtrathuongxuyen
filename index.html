@@ -2387,6 +2387,19 @@
       }, 3600);
     }
 
+    function formatRichMathText(str) {
+      if (!str) return ``;
+      const parts = String(str).split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
+      return parts.map((part, idx) => {
+        // Odd indices are $...$ or $$...$$ math blocks -> keep untouched for KaTeX
+        if (idx % 2 === 1) return part;
+        let t = part;
+        t = t.replace(/\*\*([^*\n]+?)\*\*/g, `<strong>$1</strong>`);
+        t = t.replace(/\*([^*\n]+?)\*/g, `<em>$1</em>`);
+        return t;
+      }).join(``);
+    }
+
     function renderMathInContainer(container) {
       if (!container || typeof renderMathInElement !== 'function') return;
       try {
@@ -2914,9 +2927,9 @@
       const qs = buildQuestionsForCode(record.examCode);
       list.innerHTML = qs.map(q => `
         <div style="padding:var(--space-md); border:1px solid var(--outline-variant); border-radius:var(--rounded); background:var(--background);">
-          <div style="font-weight:700; margin-bottom:4px;">Câu ${q.id}: ${q.text}</div>
+          <div style="font-weight:700; margin-bottom:4px;">Câu ${q.id}: ${formatRichMathText(q.text)}</div>
           <div style="font-size:0.875rem; color:var(--positive); font-weight:600; margin-bottom:4px;">Đáp án chuẩn: ${q.answer}</div>
-          <div style="font-size:0.85rem; color:var(--on-surface-variant);">Hướng dẫn: ${q.sol}</div>
+          <div style="font-size:0.85rem; color:var(--on-surface-variant);">Hướng dẫn: ${formatRichMathText(q.sol)}</div>
         </div>
       `).join(``);
 
@@ -3183,7 +3196,7 @@
               <span class="badge badge-primary">Phần I • Câu ${q.id}</span>
               <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
             </div>
-            <div class="q-title">${q.text}</div>
+            <div class="q-title">${formatRichMathText(q.text)}</div>
             ${buildImageHtml(q.imgId)}
             <div class="mcq-options">
               ${q.options.map((opt, idx) => {
@@ -3191,7 +3204,7 @@
                 const isSel = chosen === key;
                 return `<button type="button" class="opt-btn ${isSel ? `selected` : ``}" onclick="chooseMcq(${q.id}, '${key}', this)">
                   <span class="opt-key">${key}</span>
-                  <span>${opt}</span>
+                  <span>${formatRichMathText(opt)}</span>
                 </button>`;
               }).join(``)}
             </div>
@@ -3204,13 +3217,13 @@
             <span class="badge badge-emerald">Phần II (Đúng/Sai) • Câu ${q.id}</span>
             <span class="field-hint">Chọn Đúng hoặc Sai cho từng ý</span>
           </div>
-          <div class="q-title">${q.text}</div>
+          <div class="q-title">${formatRichMathText(q.text)}</div>
           ${buildImageHtml(q.imgId)}
           <div class="tf-list">
             ${q.options.map((stmt, idx) => {
               const cur = tfState[idx];
               return `<div class="tf-row">
-                <div class="tf-stmt"><strong>${tfLetters[idx]})</strong> ${stmt}</div>
+                <div class="tf-stmt"><strong>${tfLetters[idx]})</strong> ${formatRichMathText(stmt)}</div>
                 <div class="tf-actions">
                   <button type="button" class="tf-pill ${cur === `Đ` ? `active-true` : ``}" onclick="chooseTf(${q.id}, ${idx}, 'Đ', this)">Đúng</button>
                   <button type="button" class="tf-pill ${cur === `S` ? `active-false` : ``}" onclick="chooseTf(${q.id}, ${idx}, 'S', this)">Sai</button>
@@ -3988,12 +4001,12 @@
             <span class="badge badge-primary">Câu ${q.id} (${q.type === 1 ? `Trắc nghiệm` : `Đúng/Sai`})</span>
             <span class="badge badge-emerald mono">Đáp án: ${q.answer || ``}</span>
           </div>
-          <div style="margin-bottom:8px;">${q.text}</div>
+          <div style="margin-bottom:8px;">${formatRichMathText(q.text)}</div>
           ${buildImageHtml(q.imgId)}
           <ul style="margin:6px 0; padding-left:1.25rem; font-size:0.875rem;">
-            ${(q.options || []).filter(Boolean).map((o, i) => `<li><strong>${q.type === 1 ? [`A`,`B`,`C`,`D`][i] : [`a`,`b`,`c`,`d`][i]}:</strong> ${o}</li>`).join(``)}
+            ${(q.options || []).filter(Boolean).map((o, i) => `<li><strong>${q.type === 1 ? [`A`,`B`,`C`,`D`][i] : [`a`,`b`,`c`,`d`][i]}:</strong> ${formatRichMathText(o)}</li>`).join(``)}
           </ul>
-          ${q.sol ? `<div class="field-hint">Giải thích: ${q.sol}</div>` : ``}
+          ${q.sol ? `<div class="field-hint">Giải thích: ${formatRichMathText(q.sol)}</div>` : ``}
         </div>
       `).join(``);
 
