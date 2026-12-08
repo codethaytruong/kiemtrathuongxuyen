@@ -2566,7 +2566,12 @@
                 appState.openTime = res.cauHinh.gioMo || ``;
                 appState.closeTime = res.cauHinh.gioDong || ``;
               }
-              if (res.classConfigs) appState.classConfigs = res.classConfigs;
+              if (res.classConfigs && Object.keys(res.classConfigs).length > 0) {
+                appState.classConfigs = res.classConfigs;
+              } else if (res.cauHinh && res.cauHinh.nhomDe && (!res.cauHinh.lopApDung || res.cauHinh.lopApDung === `ALL` || res.cauHinh.lopApDung === res.student.lop)) {
+                if (!appState.classConfigs) appState.classConfigs = {};
+                appState.classConfigs[res.student.lop] = Object.assign({ soDoGhe: res.soDoGhe || {} }, res.cauHinh);
+              }
               if (res.soDoGhe && Object.keys(res.soDoGhe).length > 0) appState.seatCodes = res.soDoGhe;
               if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
               if (res.diemTruong) Object.assign(appState.diemTruong, res.diemTruong);
@@ -3037,10 +3042,12 @@
     function openSeatSelector() {
       const stu = getCurrentStudent();
       if (!stu) return;
-      if (appState.activeClass && appState.activeClass !== `ALL` && stu.lop !== appState.activeClass) {
-        showToast(`Phòng thi hiện chỉ mở cho lớp ${appState.activeClass}. Em thuộc lớp ${stu.lop}!`);
+      const myCfg = (appState.classConfigs && stu.lop) ? appState.classConfigs[stu.lop] : null;
+      if (!myCfg || myCfg.trangThai === `DONG`) {
+        showToast(`Hiện tại lớp ${stu.lop} chưa được giáo viên ấn định mở phòng thi!`);
         return;
       }
+      applyClassConfigToWorkspace(stu.lop);
       const panel = document.getElementById(`seatSelectorPanel`);
       if (!panel) return;
       panel.classList.remove(`hidden`);
@@ -3097,7 +3104,7 @@
       const stu = getCurrentStudent();
       if (!stu) return;
       if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
-      const roundLocks = appState.seatLocks[appState.round];
+      const roundLocks = appState.seatLocks[getActiveSeatLockKey()];
 
       // Real-time lock guard
       if (roundLocks[seatId] && roundLocks[seatId].taiKhoan !== stu.taiKhoan) {
@@ -3779,7 +3786,7 @@
     async function simulateLiveClass() {
       const cls12 = appState.students.filter(s => s.lop === `12A5`).slice(0, 28);
       if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
-      const locks = appState.seatLocks[appState.round];
+      const locks = appState.seatLocks[getActiveSeatLockKey()];
       cls12.forEach((stu, i) => {
         const seatId = ALL_SEATS[i];
         if (locks[seatId]) return;
@@ -3843,22 +3850,10 @@
       const metaEl = document.getElementById(`stuExamMeta`);
       if (!stu || !btnEnter) return;
 
-      const mySubmission = appState.bangDiem.find(b => b.taiKhoan === stu.taiKhoan && (b.round === appState.round || b.maKyThi === appState.targetCol));
-      const dur = Number(appState.durationMin) || 15;
-      let schedText = `Thời gian: ${dur} phút • Cấu trúc: Trắc nghiệm & Đúng/Sai • Chống thoát màn hình.`;
-      if (appState.openTime || appState.closeTime) {
-        const parts = [];
-        if (appState.openTime) parts.push(`Mở: ${formatScheduleTime(appState.openTime)}`);
-        if (appState.closeTime) parts.push(`Đóng: ${formatScheduleTime(appState.closeTime)}`);
-        schedText += ` ⏰ Lịch thi: ${parts.join(` → `)}.`;
-      }
-      if (metaEl) metaEl.textContent = schedText;
-
       const myCfg = (appState.classConfigs && stu.lop) ? appState.classConfigs[stu.lop] : null;
       const heroBox = document.getElementById(`stuExamHero`);
       const noExamBox = document.getElementById(`stuNoExamNotice`);
       const noExamTitle = document.getElementById(`stuNoExamTitle`);
-      const hasClassConfigs = appState.classConfigs && Object.keys(appState.classConfigs).length > 0;
 
       if (!myCfg) {
         if (heroBox) heroBox.classList.add(`hidden`);
@@ -3867,21 +3862,37 @@
         const seatP = document.getElementById(`seatSelectorPanel`);
         if (seatP) seatP.classList.add(`hidden`);
         return;
-      } else {
-        applyClassConfigToWorkspace(stu.lop);
-        if (heroBox) heroBox.classList.remove(`hidden`);
-        if (noExamBox) noExamBox.classList.add(`hidden`);
-        const rndBadge = document.getElementById(`stuRoundBadge`);
-        if (rndBadge) rndBadge.textContent = `Đợt thi: ${myCfg.nhomDe} • Cột ${myCfg.cotDiem || 'TX1_HK1'} • Lớp ${stu.lop}`;
-        const exTitle = document.getElementById(`stuExamTitle`);
-        if (exTitle) exTitle.textContent = `Kiểm tra Toán — ${myCfg.nhomDe} (Lớp ${stu.lop})`;
       }
+
+      applyClassConfigToWorkspace(stu.lop);
+      if (heroBox) heroBox.classList.remove(`hidden`);
+      if (noExamBox) noExamBox.classList.add(`hidden`);
+      const rndBadge = document.getElementById(`stuRoundBadge`);
+      if (rndBadge) rndBadge.textContent = `Đợt thi: ${myCfg.nhomDe} • Cột ${myCfg.cotDiem || 'TX1_HK1'} • Lớp ${stu.lop}`;
+      const exTitle = document.getElementById(`stuExamTitle`);
+      if (exTitle) exTitle.textContent = `Kiểm tra Toán — ${myCfg.nhomDe} (Lớp ${stu.lop})`;
+
+      const dur = Number(myCfg.thoiGian) || 15;
+      let schedText = `Thời gian: ${dur} phút • Cấu trúc: Trắc nghiệm & Đúng/Sai • Chống thoát màn hình.`;
+      if (myCfg.gioMo || myCfg.gioDong) {
+        const parts = [];
+        if (myCfg.gioMo) parts.push(`Mở: ${formatScheduleTime(myCfg.gioMo)}`);
+        if (myCfg.gioDong) parts.push(`Đóng: ${formatScheduleTime(myCfg.gioDong)}`);
+        schedText += ` ⏰ Lịch thi: ${parts.join(` → `)}.`;
+      }
+      if (metaEl) metaEl.textContent = schedText;
 
       if (myCfg.trangThai === `DONG`) {
         btnEnter.disabled = true;
         btnEnter.textContent = `Phòng thi lớp ${stu.lop} đang tạm khóa`;
         return;
       }
+
+      // Chỉ khóa khi học sinh ĐÃ NỘP đúng đợt thi Cột K hiện tại (vẫn cho phép thi các đợt gỡ điểm khác cùng cột TX!)
+      const mySubmission = (stu.trangThai === `DaNop`) && appState.bangDiem.find(b =>
+        String(b.taiKhoan || ``).toLowerCase() === stu.taiKhoan.toLowerCase() &&
+        String(b.round || ``).includes(myCfg.nhomDe)
+      );
       if (mySubmission) {
         btnEnter.disabled = true;
         btnEnter.textContent = `Đã hoàn thành đợt thi này`;
@@ -3903,7 +3914,6 @@
         btnEnter.textContent = `🚀 Vào phòng thi`;
       }
     }
-
     async function saveExamSchedule() {
       const durEl = document.getElementById(`admDurationInput`);
       const openEl = document.getElementById(`admOpenTime`);
@@ -3952,6 +3962,9 @@
     function applyClassConfigToWorkspace(lop) {
       const cfg = (appState.classConfigs && lop) ? appState.classConfigs[lop] : null;
       if (!cfg) return;
+      if (currentSession && currentSession.role === `student`) {
+        appState.activeClass = lop;
+      }
       appState.round = cfg.nhomDe || appState.round;
       appState.durationMin = Number(cfg.thoiGian) || 15;
       appState.examOpen = (cfg.trangThai !== `DONG`);
