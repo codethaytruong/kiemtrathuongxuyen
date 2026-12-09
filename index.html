@@ -1100,6 +1100,7 @@
       <h3 id="stuNoExamTitle" style="font-size:1.15rem; margin-bottom:4px;">Hiện lớp em chưa có bài kiểm tra nào đang mở</h3>
       <p class="field-hint" style="margin:0;">Khi giáo viên bấm <strong>Ấn định lớp</strong> cho lớp của em, phần vào phòng thi sẽ tự động xuất hiện tại đây. Trong lúc chờ, em vẫn xem được sổ điểm cá nhân bên dưới.</p>
       <div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="refreshStudentPortalNow()">🔄 Kiểm tra lại ngay</button></div>
+      <div id="stuNoExamDiag" class="field-hint" style="margin-top:10px; font-size:0.8rem; opacity:0.85;"></div>
     </div>
 
     <!-- Active Exam Hero -->
@@ -1330,12 +1331,13 @@
           </select>
         </div>
 
-        <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" onclick="assignCurrentClassExam()">📌 Ấn định cho lớp này</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="unassignCurrentClassExam()">✖ Hủy ấn định</button>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnLoadDrive" onclick="loadQuestionsFromDrive()">Nạp đề Drive</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
-        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm); margin-top:var(--space-md);">
+        <button type="button" class="btn btn-primary" id="btnSaveAndApplySheet" onclick="saveAndApplyToSheet()">💾 Lưu và áp dụng</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="assignCurrentClassExam()">📌 Ấn định cho lớp này</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="unassignCurrentClassExam()">✖ Hủy ấn định</button>
+        <button type="button" class="btn btn-emerald btn-sm" id="btnLoadDrive" onclick="loadQuestionsFromDrive()">Nạp đề Drive</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
       </div>
       <div id="admAssignedClassesBar" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:var(--space-md); padding:10px 12px; background:var(--surface-container); border-radius:var(--rounded);">
         <span style="font-size:0.8rem; font-weight:700; color:var(--on-surface-variant);">📡 Các lớp đang ấn định thi (bấm để chuyển theo dõi):</span>
@@ -1707,10 +1709,11 @@
       }
     }
 
+    let lastCloudPollError = ``;
     async function gasGet(action, paramsObj) {
       if (!isCloudSyncEnabled()) return null;
-      const qs = new URLSearchParams(Object.assign({ action: action }, paramsObj || {}));
-      const resp = await fetch(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow` });
+      const qs = new URLSearchParams(Object.assign({ action: action, _t: String(Date.now()) }, paramsObj || {}));
+      const resp = await fetch(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow`, cache: `no-store` });
       return await resp.json();
     }
 
@@ -1724,6 +1727,61 @@
         redirect: `follow`
       });
       return await resp.json();
+    }
+
+    function normalizeClassKey(lop) {
+      return String(lop || ``).trim().toUpperCase();
+    }
+
+    function findClassConfig(lop) {
+      const cfgs = appState.classConfigs || {};
+      const target = normalizeClassKey(lop);
+      if (!target) return null;
+      if (cfgs[lop]) return cfgs[lop];
+      const keys = Object.keys(cfgs);
+      for (let i = 0; i < keys.length; i++) {
+        if (normalizeClassKey(keys[i]) === target) return cfgs[keys[i]];
+      }
+      if (cfgs[`ALL`]) return cfgs[`ALL`];
+      return null;
+    }
+
+    function mergeCloudConfigs(data, fallbackLop) {
+      if (!data) return;
+      const incoming = (data.classConfigs && typeof data.classConfigs === `object`) ? data.classConfigs : null;
+      const incomingKeys = incoming ? Object.keys(incoming) : [];
+      const nextMap = {};
+
+      incomingKeys.forEach(k => {
+        const cleanKey = String(k || ``).trim();
+        if (cleanKey && incoming[k] && typeof incoming[k] === `object`) {
+          nextMap[cleanKey] = Object.assign({}, incoming[k], { lopApDung: String(incoming[k].lopApDung || cleanKey).trim() });
+        }
+      });
+
+      // Fallback tương thích cả bản Code.gs cũ (chỉ trả cauHinh, chưa có classConfigs hoặc classConfigs rỗng)
+      const ch = data.cauHinh;
+      if (ch && String(ch.nhomDe || ``).trim()) {
+        const rawLop = String(ch.lopApDung || ``).trim();
+        const cfgEntry = Object.assign({ soDoGhe: data.soDoGhe || {} }, ch, {
+          nhomDe: String(ch.nhomDe).trim(),
+          lopApDung: rawLop || String(fallbackLop || `ALL`).trim()
+        });
+        if (rawLop && normalizeClassKey(rawLop) !== `ALL`) {
+          const exists = Object.keys(nextMap).some(k => normalizeClassKey(k) === normalizeClassKey(rawLop));
+          if (!exists) nextMap[rawLop] = cfgEntry;
+        } else if (Object.keys(nextMap).length === 0) {
+          const key = (fallbackLop && normalizeClassKey(fallbackLop) !== `ALL`) ? String(fallbackLop).trim() : `ALL`;
+          nextMap[key] = cfgEntry;
+        }
+      }
+
+      if (Object.keys(nextMap).length > 0) {
+        appState.classConfigs = nextMap;
+      } else if (incoming !== null && (!ch || !String(ch.nhomDe || ``).trim())) {
+        // Server xác nhận rõ ràng không có lớp nào đang ấn định
+        appState.classConfigs = {};
+      }
     }
 
     async function syncAdminFromCloud() {
@@ -1740,15 +1798,14 @@
         if (data.dsChiTietDe) {
           appState.examCatalog = data.dsChiTietDe;
         }
-        if (data.classConfigs) {
-          appState.classConfigs = data.classConfigs;
-          const assignedKeys = Object.keys(data.classConfigs);
-          if (assignedKeys.length > 0 && !data.classConfigs[appState.activeClass]) {
-            appState.activeClass = assignedKeys[0];
-          }
-          applyClassConfigToWorkspace(appState.activeClass);
+        mergeCloudConfigs(data, ``);
+        const assignedKeys = Object.keys(appState.classConfigs || {});
+        if (assignedKeys.length > 0 && !findClassConfig(appState.activeClass)) {
+          appState.activeClass = assignedKeys[0];
         }
-        if (data.cauHinh) {
+        if (findClassConfig(appState.activeClass)) {
+          applyClassConfigToWorkspace(appState.activeClass);
+        } else if (data.cauHinh) {
           appState.round = data.cauHinh.nhomDe || (appState.availableRounds[0] || appState.round);
           appState.examOpen = (data.cauHinh.trangThai !== `DONG`);
           appState.gradingRule = data.cauHinh.quyTacDiem || appState.gradingRule;
@@ -1760,13 +1817,6 @@
         }
         if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) {
           appState.seatCodes = data.soDoGhe;
-        }
-        if (data.classConfigs) {
-          appState.classConfigs = data.classConfigs;
-          if (currentSession.role === `student`) {
-            const myStu = getCurrentStudent();
-            if (myStu) applyClassConfigToWorkspace(myStu.lop);
-          }
         }
         appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
         if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
@@ -1781,22 +1831,25 @@
     async function pollLiveFromCloud() {
       if (!isCloudSyncEnabled() || !currentSession) return;
       try {
+        const myStu = currentSession.role === `student` ? getCurrentStudent() : null;
         const params = currentSession.role === `student`
-          ? { lop: (getCurrentStudent() || {}).lop || `ALL`, taiKhoan: currentSession.taiKhoan }
+          ? { lop: (myStu && myStu.lop) ? String(myStu.lop).trim() : `ALL`, taiKhoan: currentSession.taiKhoan }
           : { lop: (appState.activeClass && appState.activeClass !== `ALL`) ? appState.activeClass : `ALL` };
         const data = await gasGet(`pollPhongThi`, params);
-        if (!data || data.status !== `success`) return;
-
-        if (data.classConfigs) {
-          appState.classConfigs = data.classConfigs;
+        if (!data || data.status !== `success`) {
+          lastCloudPollError = (data && data.message) ? data.message : `Phản hồi không hợp lệ từ Apps Script`;
+          if (currentSession.role === `student`) refreshStudentScheduleUI();
+          return;
         }
+        lastCloudPollError = ``;
+        mergeCloudConfigs(data, myStu ? myStu.lop : ``);
 
         if (currentSession.role === `student`) {
-          const myStu = getCurrentStudent();
           if (myStu) applyClassConfigToWorkspace(myStu.lop);
           if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) appState.seatCodes = data.soDoGhe;
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+          updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
           refreshStudentScheduleUI();
           if (myStu) renderStudentScorebook(myStu);
           if (!document.getElementById(`seatSelectorPanel`).classList.contains(`hidden`)) {
@@ -1815,7 +1868,10 @@
             renderAdminResults();
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        lastCloudPollError = (e && e.message) ? e.message : `Lỗi kết nối mạng tới Apps Script`;
+        if (currentSession && currentSession.role === `student`) refreshStudentScheduleUI();
+      }
     }
 
     async function refreshStudentPortalNow() {
@@ -1836,9 +1892,6 @@
     }
     function startLivePolling() {
       stopLivePolling();
-      clearInterval(studentScheduleTimer);
-      studentScheduleTimer = null;
-      clearExamShields();
       if (!isCloudSyncEnabled()) return;
       livePollTimer = setInterval(pollLiveFromCloud, 3000);
     }
@@ -2566,12 +2619,8 @@
                 appState.openTime = res.cauHinh.gioMo || ``;
                 appState.closeTime = res.cauHinh.gioDong || ``;
               }
-              if (res.classConfigs && Object.keys(res.classConfigs).length > 0) {
-                appState.classConfigs = res.classConfigs;
-              } else if (res.cauHinh && res.cauHinh.nhomDe && (!res.cauHinh.lopApDung || res.cauHinh.lopApDung === `ALL` || res.cauHinh.lopApDung === res.student.lop)) {
-                if (!appState.classConfigs) appState.classConfigs = {};
-                appState.classConfigs[res.student.lop] = Object.assign({ soDoGhe: res.soDoGhe || {} }, res.cauHinh);
-              }
+              if (res.student && res.student.lop) res.student.lop = String(res.student.lop).trim();
+              mergeCloudConfigs(res, res.student ? res.student.lop : ``);
               if (res.soDoGhe && Object.keys(res.soDoGhe).length > 0) appState.seatCodes = res.soDoGhe;
               if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
               if (res.diemTruong) Object.assign(appState.diemTruong, res.diemTruong);
@@ -2635,7 +2684,8 @@
     // =========================================================================
     function getCurrentStudent() {
       if (!currentSession || currentSession.role !== `student`) return null;
-      return appState.students.find(s => s.taiKhoan === currentSession.taiKhoan) || null;
+      const curTk = String(currentSession.taiKhoan || ``).trim().toLowerCase();
+      return appState.students.find(s => String(s.taiKhoan || ``).trim().toLowerCase() === curTk) || null;
     }
 
     function openStudentPortal() {
@@ -3042,7 +3092,7 @@
     function openSeatSelector() {
       const stu = getCurrentStudent();
       if (!stu) return;
-      const myCfg = (appState.classConfigs && stu.lop) ? appState.classConfigs[stu.lop] : null;
+      const myCfg = findClassConfig(stu.lop);
       if (!myCfg || myCfg.trangThai === `DONG`) {
         showToast(`Hiện tại lớp ${stu.lop} chưa được giáo viên ấn định mở phòng thi!`);
         return;
@@ -3850,15 +3900,24 @@
       const metaEl = document.getElementById(`stuExamMeta`);
       if (!stu || !btnEnter) return;
 
-      const myCfg = (appState.classConfigs && stu.lop) ? appState.classConfigs[stu.lop] : null;
+      const myCfg = findClassConfig(stu.lop);
       const heroBox = document.getElementById(`stuExamHero`);
       const noExamBox = document.getElementById(`stuNoExamNotice`);
       const noExamTitle = document.getElementById(`stuNoExamTitle`);
+      const noExamDiag = document.getElementById(`stuNoExamDiag`);
 
       if (!myCfg) {
         if (heroBox) heroBox.classList.add(`hidden`);
         if (noExamBox) noExamBox.classList.remove(`hidden`);
         if (noExamTitle) noExamTitle.textContent = `Hiện lớp ${stu.lop} chưa có bài kiểm tra nào được giáo viên ấn định`;
+        if (noExamDiag) {
+          const cfgs = appState.classConfigs || {};
+          const openedList = Object.keys(cfgs).map(k => `${k} (${(cfgs[k] && cfgs[k].nhomDe) || '?'})`);
+          let diag = `Lớp tài khoản của em: <strong>${stu.lop || '(trống)'}</strong> • Lớp đang ấn định trên Sheet: <strong>${openedList.length ? openedList.join(', ') : 'Chưa có lớp nào'}</strong>`;
+          if (!isCloudSyncEnabled()) diag += ` • <span style="color:var(--error);">Chưa có link Google Sheet</span>`;
+          else if (lastCloudPollError) diag += ` • <span style="color:var(--error);">Lỗi đồng bộ: ${lastCloudPollError}</span>`;
+          noExamDiag.innerHTML = diag;
+        }
         const seatP = document.getElementById(`seatSelectorPanel`);
         if (seatP) seatP.classList.add(`hidden`);
         return;
@@ -3960,7 +4019,7 @@
     }
 
     function applyClassConfigToWorkspace(lop) {
-      const cfg = (appState.classConfigs && lop) ? appState.classConfigs[lop] : null;
+      const cfg = findClassConfig(lop);
       if (!cfg) return;
       if (currentSession && currentSession.role === `student`) {
         appState.activeClass = lop;
@@ -4024,6 +4083,97 @@
         if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
       }
       showToast(`Đang theo dõi phòng thi lớp ${lop} (${appState.round})`);
+    }
+
+    async function saveAndApplyToSheet() {
+      const btn = document.getElementById(`btnSaveAndApplySheet`);
+      const clsSel = document.getElementById(`admClassFilter`);
+      const roundSel = document.getElementById(`admRoundSelect`);
+      const colSel = document.getElementById(`admTargetColSelect`);
+      const ruleSel = document.getElementById(`admRuleSelect`);
+
+      const lop = clsSel ? clsSel.value : appState.activeClass;
+      if (roundSel && roundSel.value) appState.round = roundSel.value;
+      if (colSel && colSel.value) appState.targetCol = colSel.value;
+      if (ruleSel && ruleSel.value) appState.gradingRule = ruleSel.value;
+
+      const dur = Math.max(1, Math.min(180, Number((document.getElementById(`admDurationInput`) || {}).value || 15) || 15));
+      const gioMo = ((document.getElementById(`admOpenTime`) || {}).value || ``).trim();
+      const gioDong = ((document.getElementById(`admCloseTime`) || {}).value || ``).trim();
+      if (gioMo && gioDong && new Date(gioDong).getTime() <= new Date(gioMo).getTime()) {
+        showToast(`Giờ đóng thi phải sau giờ mở thi!`);
+        return;
+      }
+
+      appState.durationMin = dur;
+      appState.openTime = gioMo;
+      appState.closeTime = gioDong;
+
+      if (!appState.classConfigs) appState.classConfigs = {};
+      if (lop && lop !== `ALL`) {
+        appState.activeClass = lop;
+        const existingCfg = findClassConfig(lop);
+        const seatMap = (existingCfg && existingCfg.soDoGhe && Object.keys(existingCfg.soDoGhe).length > 0)
+          ? existingCfg.soDoGhe
+          : createStaggeredSeatMap(0);
+        appState.seatCodes = seatMap;
+        appState.classConfigs[lop] = {
+          nhomDe: appState.round,
+          lopApDung: lop,
+          thoiGian: dur,
+          trangThai: appState.examOpen ? `MO` : `DONG`,
+          soDoGhe: seatMap,
+          quyTacDiem: appState.gradingRule,
+          cotDiem: appState.targetCol || `TX1_HK1`,
+          gioMo: gioMo,
+          gioDong: gioDong
+        };
+      }
+
+      const keysToPush = Object.keys(appState.classConfigs).filter(k => k && k !== `ALL`);
+      if (keysToPush.length === 0) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể (12A5, 11A9, 11A4...) trước khi Lưu và áp dụng!`);
+        return;
+      }
+
+      if (!isCloudSyncEnabled()) {
+        await persistState();
+        renderAdminAll();
+        renderAssignedClassSwitchers();
+        showToast(`⚠ Đã lưu cục bộ, nhưng chưa gắn link Google Apps Script nên chưa đẩy được lên Sheet!`);
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang đẩy lên Sheet...`; }
+      try {
+        let lastRes = null;
+        let okCount = 0;
+        for (let i = 0; i < keysToPush.length; i++) {
+          const k = keysToPush[i];
+          const c = appState.classConfigs[k];
+          if (!c) continue;
+          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, c));
+          if (res && res.status === `success`) {
+            okCount++;
+            lastRes = res;
+          } else {
+            throw new Error((res && res.message) ? res.message : `Lỗi khi lưu lớp ${k}`);
+          }
+        }
+        if (lastRes && lastRes.classConfigs) {
+          mergeCloudConfigs(lastRes, lop);
+        }
+        await persistState();
+        renderAdminAll();
+        renderAssignedClassSwitchers();
+        if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
+        updateSyncBadges(true, `🟢 Đã đẩy lên Sheet (${new Date().toLocaleTimeString('vi-VN')})`);
+        showToast(`✅ Đã lưu và áp dụng lên Google Sheet thành công (${okCount} lớp: ${keysToPush.join(', ')})!`);
+      } catch (err) {
+        showToast(`⚠ Lỗi đẩy dữ liệu lên Sheet: ${(err && err.message) ? err.message : 'Kiểm tra kết nối Apps Script'}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `💾 Lưu và áp dụng`; }
+      }
     }
 
     async function assignCurrentClassExam() {
@@ -4099,7 +4249,7 @@
 
     async function changeAdminClass(clsVal) {
       appState.activeClass = clsVal || `ALL`;
-      if (appState.classConfigs && appState.classConfigs[appState.activeClass]) {
+      if (findClassConfig(appState.activeClass)) {
         applyClassConfigToWorkspace(appState.activeClass);
         syncAdminDropdowns();
       }
