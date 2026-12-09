@@ -1103,16 +1103,75 @@
       color: var(--primary);
       box-shadow: var(--shadow-soft);
     }
-    #seatSelectorPanel .aisles-container {
-      grid-template-columns: 1fr;
-      gap: 10px;
+    .stu-seat-scroll-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      padding-bottom: 8px;
+      margin: 0 -4px;
+      padding-left: 4px;
+      padding-right: 4px;
     }
-    #seatSelectorPanel .aisle-divider { display: none; }
+    #seatSelectorPanel .aisles-container {
+      display: grid;
+      grid-template-columns: minmax(290px, 1fr) 36px minmax(290px, 1fr);
+      min-width: 650px;
+      gap: 8px;
+      align-items: start;
+    }
+    #seatSelectorPanel .aisle-divider {
+      display: flex;
+      writing-mode: vertical-rl;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+    }
     #seatSelectorPanel .seat-grid-4x6 { gap: 6px; }
     #seatSelectorPanel .seat-btn {
-      min-height: 54px;
-      padding: 4px 2px;
+      min-height: 56px;
+      min-width: 66px;
+      padding: 4px 3px;
       border-radius: 10px;
+    }
+    .seat-connecting-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .seat-connecting-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .seat-connecting-rules {
+      text-align: left;
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: #7c2d12;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     #seatSelectorPanel #seatConfirmBox {
       position: sticky;
@@ -1379,20 +1438,38 @@
 
         <div class="board-banner" style="font-size:0.78rem; padding:8px;">BẢNG LỚP &amp; BÀN GIÁO VIÊN (HƯỚNG NHÌN LÊN BẢNG)</div>
 
+        <div class="field-hint" style="text-align:center; font-weight:700; color:var(--primary); margin:8px 0 6px; font-size:0.82rem;">👈 Trượt ngang qua lại để xem cả Dãy Trái &amp; Dãy Phải 👉</div>
+
         <div class="stu-aisle-tabs" role="tablist">
           <button type="button" class="stu-aisle-tab active" id="btnAisleLeft" onclick="switchStudentAisle('left')">⬅ Dãy bên trái</button>
           <button type="button" class="stu-aisle-tab" id="btnAisleRight" onclick="switchStudentAisle('right')">Dãy bên phải ➡</button>
         </div>
 
-        <div class="aisles-container">
-          <div id="stuLeftAisleWrap">
-            <div class="aisle-title" style="font-size:0.75rem;">DÃY BÊN TRÁI (4 CỘT × 6 HÀNG)</div>
-            <div class="seat-grid-4x6" id="stuLeftAisle"></div>
+        <div id="stuSeatScrollWrap" class="stu-seat-scroll-wrap">
+          <div class="aisles-container">
+            <div id="stuLeftAisleWrap">
+              <div class="aisle-title" style="font-size:0.75rem;">DÃY BÊN TRÁI (4 CỘT × 6 HÀNG)</div>
+              <div class="seat-grid-4x6" id="stuLeftAisle"></div>
+            </div>
+            <div class="aisle-divider">LỐI ĐI GIỮA</div>
+            <div id="stuRightAisleWrap">
+              <div class="aisle-title" style="font-size:0.75rem;">DÃY BÊN PHẢI (4 CỘT × 6 HÀNG)</div>
+              <div class="seat-grid-4x6" id="stuRightAisle"></div>
+            </div>
           </div>
-          <div class="aisle-divider">LỐI ĐI GIỮA</div>
-          <div id="stuRightAisleWrap" class="hidden">
-            <div class="aisle-title" style="font-size:0.75rem;">DÃY BÊN PHẢI (4 CỘT × 6 HÀNG)</div>
-            <div class="seat-grid-4x6" id="stuRightAisle"></div>
+        </div>
+
+        <div id="seatConnectingOverlay" class="seat-connecting-overlay hidden" role="alertdialog" aria-modal="true">
+          <div class="seat-connecting-card">
+            <div style="font-size:2.2rem; line-height:1;">⏳</div>
+            <h3 id="seatConnectingTitle" style="font-size:1.08rem; margin:0; color:#1e1b4b;">Đang chờ kết nối ghế &amp; tải đề thi...</h3>
+            <p id="seatConnectingSub" style="font-size:0.85rem; margin:0; color:#475569;">Hệ thống sẽ tự động mở bài thi ngay khi kết nối xong, em giữ nguyên màn hình nhé.</p>
+            <div class="seat-connecting-rules">
+              <div><strong>⚠️ Lưu ý bắt buộc trong khi làm bài:</strong></div>
+              <div>🚫 <strong>Không thoát màn hình</strong> hoặc chuyển sang ứng dụng/tab khác (vi phạm quá 3 lần hệ thống tự động nộp bài).</div>
+              <div>📸 <strong>Không chụp màn hình</strong>, không chia đôi màn hình (mỗi đề có dấu bảo mật định danh cá nhân).</div>
+              <div>✅ <strong>Giữ nguyên màn hình chờ vài giây</strong> để vào bài thi ổn định.</div>
+            </div>
           </div>
         </div>
 
@@ -3472,7 +3549,9 @@
       }
     }
 
+    let isSelectingSeatBusy = false;
     async function selectSeat(seatId) {
+      if (isSelectingSeatBusy) return;
       const stu = getCurrentStudent();
       if (!stu) return;
       if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
@@ -3485,40 +3564,57 @@
         return;
       }
 
-      // Release previous seat if student moved before starting
-      Object.keys(roundLocks).forEach(k => {
-        if (roundLocks[k] && roundLocks[k].taiKhoan === stu.taiKhoan) delete roundLocks[k];
-      });
+      const overlay = document.getElementById(`seatConnectingOverlay`);
+      const ovTitle = document.getElementById(`seatConnectingTitle`);
+      const ovSub = document.getElementById(`seatConnectingSub`);
+      isSelectingSeatBusy = true;
+      if (ovTitle) ovTitle.textContent = `⏳ Chờ kết nối ghế ${seatId}...`;
+      if (ovSub) ovSub.textContent = `Đang khóa vị trí bàn ngồi trên hệ thống, bài thi sẽ tự động mở ngay sau đó.`;
+      if (overlay) overlay.classList.remove(`hidden`);
 
-      if (isCloudSyncEnabled()) {
-        try {
-          const res = await gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: seatId, lop: stu.lop });
-          if (res && res.status === `conflict`) {
-            showToast(res.message || `Ghế ${seatId} vừa có bạn khác chọn!`);
-            await pollLiveFromCloud();
+      try {
+        // Release previous seat if student moved before starting
+        Object.keys(roundLocks).forEach(k => {
+          if (roundLocks[k] && roundLocks[k].taiKhoan === stu.taiKhoan) delete roundLocks[k];
+        });
+
+        if (isCloudSyncEnabled()) {
+          try {
+            const res = await gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: seatId, lop: stu.lop });
+            if (res && res.status === `conflict`) {
+              showToast(res.message || `Ghế ${seatId} vừa có bạn khác chọn!`);
+              await pollLiveFromCloud();
+              return;
+            }
+            if (res && res.status === `success` && res.gheDaChon) {
+              appState.seatLocks[getActiveSeatLockKey()] = res.gheDaChon;
+            }
+          } catch (e) {
+            showToast(`⚠ Lỗi kết nối Google Sheet khi chọn ghế, em chạm chọn lại nhé!`);
             return;
           }
-          if (res && res.status === `success` && res.gheDaChon) {
-            appState.seatLocks[getActiveSeatLockKey()] = res.gheDaChon;
-          }
-        } catch (e) {
-          showToast(`Lỗi đồng bộ ghế lên Sheet, thử lại!`);
-          return;
         }
+        if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
+        appState.seatLocks[getActiveSeatLockKey()][seatId] = {
+          taiKhoan: stu.taiKhoan,
+          hoTen: stu.hoTen,
+          lop: stu.lop,
+          status: `DangThi`,
+          violations: 0,
+          score: null
+        };
+        selectedSeatPending = seatId;
+        await persistState();
+        renderStudentSeats();
+
+        // Tự động tải đề và vào bài thi luôn, không cần bấm thêm nút nào
+        if (ovTitle) ovTitle.textContent = `✅ Đã kết nối ghế ${seatId} — Đang mở đề thi...`;
+        if (ovSub) ovSub.textContent = `Vui lòng giữ nguyên màn hình, bài thi đang được mở tự động.`;
+        await startSelectedExam();
+      } finally {
+        isSelectingSeatBusy = false;
+        if (overlay) overlay.classList.add(`hidden`);
       }
-      if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
-      appState.seatLocks[getActiveSeatLockKey()][seatId] = {
-        taiKhoan: stu.taiKhoan,
-        hoTen: stu.hoTen,
-        lop: stu.lop,
-        status: `DangThi`,
-        violations: 0,
-        score: null
-      };
-      selectedSeatPending = seatId;
-      await persistState();
-      renderStudentSeats();
-      showToast(`Đã khóa ghế ${seatId} và nhận đề ${appState.seatCodes[seatId] || '12B2_01'}`);
     }
 
     // =========================================================================
@@ -3693,12 +3789,12 @@
     }
 
     function switchStudentAisle(side) {
-      const leftWrap = document.getElementById(`stuLeftAisleWrap`);
-      const rightWrap = document.getElementById(`stuRightAisleWrap`);
+      const wrap = document.getElementById(`stuSeatScrollWrap`);
       const btnL = document.getElementById(`btnAisleLeft`);
       const btnR = document.getElementById(`btnAisleRight`);
-      if (leftWrap) leftWrap.classList.toggle(`hidden`, side !== `left`);
-      if (rightWrap) rightWrap.classList.toggle(`hidden`, side !== `right`);
+      if (wrap) {
+        wrap.scrollTo({ left: side === `right` ? wrap.scrollWidth : 0, behavior: `smooth` });
+      }
       if (btnL) btnL.classList.toggle(`active`, side === `left`);
       if (btnR) btnR.classList.toggle(`active`, side === `right`);
     }
