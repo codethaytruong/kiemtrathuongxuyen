@@ -1286,6 +1286,7 @@
         <span id="adminSyncBadge" class="badge badge-warning">🟡 Chưa gắn link Web App (Chạy cục bộ)</span>
         <input id="admGasUrlInput" type="url" class="field-input" style="flex:1 1 280px; min-height:38px; font-size:0.84rem;" placeholder="Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)">
         <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrlFromInput('admGasUrlInput')">Kết nối &amp; Đồng bộ 2 chiều</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="copyStudentShareLink()">📋 Copy link cho HS</button>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px,100%), 1fr)); gap:var(--space-md); align-items:end;">
         <div class="field-group">
@@ -1631,7 +1632,7 @@
     // 1B. ĐỒNG BỘ 2 CHIỀU VỚI GOOGLE APPS SCRIPT (Code-v8.gs) — KHÔNG LỖI CORS
     // =========================================================================
     // Thầy có thể dán sẵn link Web App (.../exec) vào DEFAULT_GAS_URL trước khi đẩy GitHub:
-    const DEFAULT_GAS_URL = ``;
+    const DEFAULT_GAS_URL = `https://script.google.com/macros/s/AKfycbxfNpRgsQa0Gom20O5kk1ouknjfixWnTmoMUtktwHca44KBdlTyaiL8tTLJQU69YtIh/exec`;
     const _urlGasParam = new URLSearchParams(window.location.search).get(`gas`) || ``;
     if (_urlGasParam && _urlGasParam.startsWith(`https://script.google.com/`)) {
       localStorage.setItem(`phongthi_gas_url_v8`, _urlGasParam.trim());
@@ -1666,6 +1667,19 @@
       }
       if (hint) {
         hint.textContent = ok ? `🟢 Đã kết nối Google Sheet thành công.` : (GAS_WEBAPP_URL ? `⚠ Chưa kết nối được link này.` : `Chưa dán link Web App (đang chạy cục bộ).`);
+      }
+    }
+
+    async function copyStudentShareLink() {
+      const base = window.location.origin + window.location.pathname;
+      const shareUrl = isCloudSyncEnabled()
+        ? `${base}?gas=${encodeURIComponent(GAS_WEBAPP_URL)}`
+        : base;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast(`Đã copy link gửi học sinh (kèm sẵn kết nối Google Sheet)!`);
+      } catch (e) {
+        prompt(`Copy link bên dưới gửi cho học sinh:`, shareUrl);
       }
     }
 
