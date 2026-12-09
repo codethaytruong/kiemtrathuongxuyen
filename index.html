@@ -2,7 +2,10 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#3730a3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
   <title>Hệ thống Kiểm tra & Sổ điểm Toán học</title>
@@ -1013,6 +1016,273 @@
         scroll-behavior: auto !important;
       }
     }
+
+    /* ================= 5. MOBILE-FIRST STUDENT APP UI ================= */
+    button, a, select, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+    /* Student Portal behaves like a clean Mobile App (max 520px centered on desktop, full-bleed on phones) */
+    #studentView.app-container {
+      max-width: 520px;
+      padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+      gap: 12px;
+    }
+    #studentView .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      padding: 12px 14px;
+      border-radius: 16px;
+      gap: 10px;
+    }
+    #studentView .avatar-badge {
+      width: 42px;
+      height: 42px;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    #studentView .student-hero {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 18px 16px;
+      border-radius: 18px;
+      gap: 14px;
+    }
+    #studentView .student-hero h2 { font-size: 1.18rem; line-height: 1.3; }
+    #studentView .student-hero p { font-size: 0.88rem; line-height: 1.5; }
+    #studentView .hero-cta {
+      width: 100%;
+      min-height: 50px;
+      font-size: 1rem;
+      border-radius: 14px;
+    }
+    #studentView .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    #studentView .kpi-card {
+      padding: 12px;
+      border-radius: 14px;
+    }
+    #studentView .kpi-value { font-size: 1.45rem; }
+    #studentView .card, #studentView .classroom-wrapper {
+      padding: 14px;
+      border-radius: 16px;
+    }
+    #studentView .table-wrap {
+      -webkit-overflow-scrolling: touch;
+    }
+    #studentView table th, #studentView table td {
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Mobile Aisle Segmented Toggle inside Student Seat Selector */
+    .stu-aisle-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .stu-aisle-tab {
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .stu-aisle-tab.active {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+    #seatSelectorPanel .aisles-container {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    #seatSelectorPanel .aisle-divider { display: none; }
+    #seatSelectorPanel .seat-grid-4x6 { gap: 6px; }
+    #seatSelectorPanel .seat-btn {
+      min-height: 54px;
+      padding: 4px 2px;
+      border-radius: 10px;
+    }
+    #seatSelectorPanel #seatConfirmBox {
+      position: sticky;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      z-index: 30;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+    #seatSelectorPanel #seatConfirmBox .btn { width: 100%; min-height: 48px; font-size: 0.96rem; }
+
+    /* Fixed Bottom Navigation Bar for Student Mobile App */
+    .stu-bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 520px;
+      z-index: 42;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--outline-variant);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+    .stu-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .stu-nav-btn .nav-ico { font-size: 1.2rem; line-height: 1; }
+    .stu-nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    /* Mobile-First Exam Taking View */
+    #examView.exam-shell {
+      max-width: 560px;
+      padding: 0 10px calc(28px + env(safe-area-inset-bottom, 0px));
+      gap: 12px;
+    }
+    #examView .exam-sticky-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--background);
+      padding: 8px 0 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #examView .exam-topbar {
+      padding: 10px 12px;
+      border-radius: 14px;
+      gap: 8px;
+    }
+    #examView .timer-pill {
+      font-size: 1.05rem;
+      padding: 0.32rem 0.7rem;
+      border-radius: 10px;
+    }
+    .exam-quick-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .exam-quick-nav::-webkit-scrollbar { display: none; }
+    .q-nav-pill {
+      flex: 0 0 auto;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-nav-pill.done {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .q-nav-pill.partial {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    #examView .question-card {
+      padding: 14px;
+      border-radius: 16px;
+      gap: 12px;
+    }
+    #examView .q-title {
+      font-size: 0.98rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    #examView .q-img-box { max-width: 100%; }
+    #examView .mcq-options {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    #examView .opt-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      overflow-x: auto;
+    }
+    #examView .tf-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    #examView .tf-stmt { flex: none; font-size: 0.94rem; overflow-x: auto; }
+    #examView .tf-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    #examView .tf-pill {
+      min-height: 44px;
+      font-size: 0.9rem;
+      border-radius: 10px;
+    }
+    .exam-bottom-submit {
+      margin-top: 8px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+    .exam-bottom-submit .btn { width: 100%; min-height: 50px; font-size: 1rem; border-radius: 12px; }
+
+    /* Prevent iOS Safari zoom on input focus */
+    @media (max-width: 640px) {
+      .field-input, .field-select, input[type="text"], input[type="password"], input[type="number"] {
+        font-size: 16px !important;
+      }
+      .login-shell { padding: 14px; align-items: center; }
+      .login-card { border-radius: 20px; }
+      .login-body { padding: 20px 18px; }
+    }
   </style>
 </head>
 <body>
@@ -1055,200 +1325,233 @@
     </section>
   </main>
 
-  <!-- ================= 2. STUDENT PORTAL ================= -->
+  <!-- ================= 2. STUDENT MOBILE APP PORTAL ================= -->
   <section id="studentView" class="app-container hidden">
     <header class="app-header">
-      <div class="user-meta">
+      <div class="user-meta" style="min-width:0; flex:1;">
         <div class="avatar-badge" id="stuAvatar">HS</div>
-        <div>
-          <h2 id="stuName" style="font-size:1.15rem;">Học sinh</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:2px;">
-            <span class="badge badge-primary" id="stuClassBadge">Lớp: ---</span>
-            <span class="badge badge-neutral mono" id="stuAccountBadge">---</span>
-            <span class="badge badge-emerald" id="stuStatusBadge">SanSang</span>
-            <span class="badge badge-warning" id="stuSyncBadge">🟡 Cục bộ</span>
+        <div style="min-width:0;">
+          <h2 id="stuName" style="font-size:1.02rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Học sinh</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;">
+            <span class="badge badge-primary" id="stuClassBadge" style="font-size:0.72rem; padding:2px 7px;">Lớp: ---</span>
+            <span class="badge badge-emerald" id="stuStatusBadge" style="font-size:0.72rem; padding:2px 7px;">Sẵn sàng</span>
+            <span class="badge badge-warning" id="stuSyncBadge" style="font-size:0.72rem; padding:2px 7px;">🟡 Cục bộ</span>
           </div>
         </div>
       </div>
-      <div class="header-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="btnStuRefresh" onclick="refreshStudentPortalNow()">🔄 Làm mới</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleChangePwBox()">Đổi mật khẩu</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="logout()">Đăng xuất</button>
+      <div class="header-actions" style="flex-shrink:0;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnStuRefresh" style="min-height:38px; padding:0 12px;" onclick="refreshStudentPortalNow()">🔄 Làm mới</button>
       </div>
     </header>
 
-    <!-- Inline Change Password Box -->
-    <div id="changePwBox" class="card hidden">
-      <h3 style="font-size:1rem; margin-bottom:var(--space-sm);">Đổi mật khẩu cá nhân</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:var(--space-md); align-items:end;">
-        <div class="field-group" style="flex:1 1 200px;">
-          <label class="field-label" for="inpNewPw">Mật khẩu mới</label>
-          <input id="inpNewPw" type="password" class="field-input" placeholder="Tối thiểu 4 ký tự">
-        </div>
-        <div class="field-group" style="flex:1 1 200px;">
-          <label class="field-label" for="inpConfirmPw">Xác nhận mật khẩu</label>
-          <input id="inpConfirmPw" type="password" class="field-input" placeholder="Nhập lại mật khẩu mới">
-        </div>
-        <button type="button" class="btn btn-primary" onclick="saveNewPassword()">Lưu mật khẩu</button>
+    <!-- TAB 1: PHÒNG THI -->
+    <div id="stuTabExam" style="display:flex; flex-direction:column; gap:12px;">
+      <!-- Notice when student's class has NO assigned exam -->
+      <div id="stuNoExamNotice" class="card hidden" style="text-align:center; padding:24px 16px; border:1.5px dashed var(--outline);">
+        <div style="font-size:2.2rem; margin-bottom:8px;">📋</div>
+        <h3 id="stuNoExamTitle" style="font-size:1.05rem; margin-bottom:6px;">Hiện lớp em chưa có bài kiểm tra nào đang mở</h3>
+        <p class="field-hint" style="margin:0; font-size:0.86rem;">Khi giáo viên bấm <strong>Lưu và áp dụng</strong> cho lớp của em, bài thi sẽ tự động hiện ra tại đây.</p>
+        <div style="margin-top:14px;"><button type="button" class="btn btn-primary" style="width:100%; min-height:46px;" onclick="refreshStudentPortalNow()">🔄 Kiểm tra lại ngay</button></div>
+        <div id="stuNoExamDiag" class="field-hint" style="margin-top:10px; font-size:0.78rem; opacity:0.88;"></div>
       </div>
-      <div id="changePwMsg" class="field-hint" style="margin-top:var(--space-sm);"></div>
-    </div>
 
-    <!-- Notice when student's class has NO assigned exam -->
-    <div id="stuNoExamNotice" class="card hidden" style="text-align:center; padding:var(--space-xl); border:1.5px dashed var(--outline);">
-      <div style="font-size:2rem; margin-bottom:8px;">📋</div>
-      <h3 id="stuNoExamTitle" style="font-size:1.15rem; margin-bottom:4px;">Hiện lớp em chưa có bài kiểm tra nào đang mở</h3>
-      <p class="field-hint" style="margin:0;">Khi giáo viên bấm <strong>Ấn định lớp</strong> cho lớp của em, phần vào phòng thi sẽ tự động xuất hiện tại đây. Trong lúc chờ, em vẫn xem được sổ điểm cá nhân bên dưới.</p>
-      <div style="margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="refreshStudentPortalNow()">🔄 Kiểm tra lại ngay</button></div>
-      <div id="stuNoExamDiag" class="field-hint" style="margin-top:10px; font-size:0.8rem; opacity:0.85;"></div>
-    </div>
-
-    <!-- Active Exam Hero -->
-    <div id="stuExamHero" class="student-hero">
-      <div>
-        <div class="badge" style="background:var(--glass-white); color:var(--on-primary); margin-bottom:var(--space-xs);" id="stuRoundBadge">Đợt thi: 12B2_ChinhThuc</div>
-        <h2 id="stuExamTitle">Kiểm tra Chương II - Toán 12 (12B2)</h2>
-        <p id="stuExamMeta">Thời gian: 15 phút • Cấu trúc: 12 câu Trắc nghiệm + 4 câu Đúng/Sai • Chống thoát màn hình.</p>
-      </div>
-      <div>
-        <button type="button" class="hero-cta" id="btnEnterExamRoom" onclick="openSeatSelector()">🚀 Vào phòng thi</button>
-      </div>
-    </div>
-
-    <!-- Seat Selection Panel (ONLY shown after clicking Vào phòng thi) -->
-    <div id="seatSelectorPanel" class="classroom-wrapper hidden">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+      <!-- Active Exam Hero -->
+      <div id="stuExamHero" class="student-hero">
         <div>
-          <h3 style="font-size:1.15rem;">Chọn vị trí bàn ngồi của em trong phòng thi</h3>
-          <p class="field-hint" style="margin:2px 0 0;">Vị trí sau khi chọn sẽ tự động khóa thời gian thực và cấp đúng mã đề của ghế đó.</p>
+          <div class="badge" style="background:var(--glass-white); color:var(--on-primary); margin-bottom:6px;" id="stuRoundBadge">Đợt thi: 12B2_ChinhThuc</div>
+          <h2 id="stuExamTitle">Kiểm tra Chương II - Toán 12 (12B2)</h2>
+          <p id="stuExamMeta">Thời gian: 15 phút • Cấu trúc: Trắc nghiệm &amp; Đúng/Sai • Chống thoát màn hình.</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeSeatSelector()">Đóng sơ đồ</button>
-      </div>
-
-      <div class="board-banner">BẢNG LỚP &amp; BÀN GIÁO VIÊN (HƯỚNG NHÌN LÊN BẢNG)</div>
-
-      <div class="aisles-container">
         <div>
-          <div class="aisle-title">DÃY BÊN TRÁI (4 CỘT NGANG × 6 HÀNG DỌC)</div>
-          <div class="seat-grid-4x6" id="stuLeftAisle"></div>
-        </div>
-        <div class="aisle-divider">LỐI ĐI GIỮA</div>
-        <div>
-          <div class="aisle-title">DÃY BÊN PHẢI (4 CỘT NGANG × 6 HÀNG DỌC)</div>
-          <div class="seat-grid-4x6" id="stuRightAisle"></div>
+          <button type="button" class="hero-cta" id="btnEnterExamRoom" onclick="openSeatSelector()">🚀 Vào phòng thi</button>
         </div>
       </div>
 
-      <div id="seatConfirmBox" class="card hidden" style="margin-top:var(--space-lg); background:var(--primary-container); border-color:var(--primary);">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-md);">
+      <!-- Seat Selection Panel (Mobile Aisle Switcher) -->
+      <div id="seatSelectorPanel" class="classroom-wrapper hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div>
-            <div style="font-weight:700; color:var(--on-primary-container);" id="seatConfirmTitle">Đã khóa vị trí ghế</div>
-            <div style="font-size:0.875rem; color:var(--on-surface-variant);" id="seatConfirmDesc">Em đã nhận được mã đề riêng của ghế này.</div>
+            <h3 style="font-size:1rem;">Chọn bàn ngồi của em</h3>
+            <p class="field-hint" style="margin:2px 0 0; font-size:0.8rem;">Chạm đúng vị trí bàn ngồi để nhận mã đề riêng.</p>
           </div>
-          <button type="button" class="btn btn-emerald" onclick="startSelectedExam()">Bắt đầu làm bài ngay</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeSeatSelector()">Đóng</button>
+        </div>
+
+        <div class="board-banner" style="font-size:0.78rem; padding:8px;">BẢNG LỚP &amp; BÀN GIÁO VIÊN (HƯỚNG NHÌN LÊN BẢNG)</div>
+
+        <div class="stu-aisle-tabs" role="tablist">
+          <button type="button" class="stu-aisle-tab active" id="btnAisleLeft" onclick="switchStudentAisle('left')">⬅ Dãy bên trái</button>
+          <button type="button" class="stu-aisle-tab" id="btnAisleRight" onclick="switchStudentAisle('right')">Dãy bên phải ➡</button>
+        </div>
+
+        <div class="aisles-container">
+          <div id="stuLeftAisleWrap">
+            <div class="aisle-title" style="font-size:0.75rem;">DÃY BÊN TRÁI (4 CỘT × 6 HÀNG)</div>
+            <div class="seat-grid-4x6" id="stuLeftAisle"></div>
+          </div>
+          <div class="aisle-divider">LỐI ĐI GIỮA</div>
+          <div id="stuRightAisleWrap" class="hidden">
+            <div class="aisle-title" style="font-size:0.75rem;">DÃY BÊN PHẢI (4 CỘT × 6 HÀNG)</div>
+            <div class="seat-grid-4x6" id="stuRightAisle"></div>
+          </div>
+        </div>
+
+        <div id="seatConfirmBox" class="card hidden" style="margin-top:12px; background:var(--primary-container); border-color:var(--primary);">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <div style="font-weight:700; color:var(--on-primary-container); font-size:0.95rem;" id="seatConfirmTitle">Đã khóa vị trí ghế</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);" id="seatConfirmDesc">Em đã nhận được mã đề riêng của ghế này.</div>
+            </div>
+            <button type="button" class="btn btn-emerald" onclick="startSelectedExam()">🚀 Bắt đầu làm bài ngay</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Student KPIs & Scorebook -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Điểm trung bình Toán</div>
-        <div class="kpi-value" id="stuAvgScore">--</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Số bài đã nộp</div>
-        <div class="kpi-value" id="stuCountSubmitted">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Điểm cao nhất</div>
-        <div class="kpi-value" id="stuMaxScore">--</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label" id="stuRuleTitle">Hình thức tính điểm</div>
-        <div class="kpi-value" style="font-size:1.25rem; padding-top:0.35rem;" id="stuRuleLabel">CaoNhat</div>
-      </div>
-    </div>
-
-    <!-- Sổ điểm học kỳ (TX, GK, CK, ĐTB theo Thông tư 22) -->
-    <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
-        <div>
-          <h3 style="font-size:1.1rem;">📊 Bảng điểm tổng hợp Toán học (HK1 &amp; HK2)</h3>
-          <p class="field-hint">Tự động lấy điểm TX từ các kỳ kiểm tra và điểm GK/CK từ tab <strong>DiemTruong</strong> (Thông tư 22: ĐTB = (Tổng TX + 2×GK + 3×CK) / (Số TX + 5)).</p>
+    <!-- TAB 2: SỔ ĐIỂM -->
+    <div id="stuTabGrades" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Điểm TB Toán</div>
+          <div class="kpi-value" id="stuAvgScore">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bài đã nộp</div>
+          <div class="kpi-value" id="stuCountSubmitted">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Điểm cao nhất</div>
+          <div class="kpi-value" id="stuMaxScore">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="stuRuleTitle">Cách tính điểm</div>
+          <div class="kpi-value" style="font-size:1.05rem; padding-top:0.35rem;" id="stuRuleLabel">CaoNhat</div>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Học kỳ</th>
-              <th>TX1</th>
-              <th>TX2</th>
-              <th>TX3</th>
-              <th>TX4</th>
-              <th>GK (×2)</th>
-              <th>CK (×3)</th>
-              <th>ĐTB Môn</th>
-            </tr>
-          </thead>
-          <tbody id="stuTermGradeBody"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <div class="card">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
-        <div>
-          <h3 style="font-size:1.1rem;">Sổ điểm Toán cá nhân (Tab BangDiem)</h3>
-          <p class="field-hint">Tự động cập nhật ngay khi nộp bài hoặc hết giờ.</p>
+      <!-- Sổ điểm học kỳ (TX, GK, CK, ĐTB theo Thông tư 22) -->
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:4px;">📊 Bảng điểm tổng hợp (HK1 &amp; HK2)</h3>
+        <p class="field-hint" style="font-size:0.78rem; margin-bottom:10px;">Vuốt ngang bảng để xem đầy đủ cột TX, GK, CK, ĐTB (Thông tư 22).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Học kỳ</th>
+                <th>TX1</th>
+                <th>TX2</th>
+                <th>TX3</th>
+                <th>TX4</th>
+                <th>GK (×2)</th>
+                <th>CK (×3)</th>
+                <th>ĐTB</th>
+              </tr>
+            </thead>
+            <tbody id="stuTermGradeBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Thời gian nộp</th>
-              <th>Đợt thi / Kỳ thi</th>
-              <th>Mã đề</th>
-              <th>Ghế</th>
-              <th>Số câu đúng</th>
-              <th>Điểm số</th>
-              <th>Thoát màn hình</th>
-              <th>Xem lại</th>
-            </tr>
-          </thead>
-          <tbody id="stuScoreBody"></tbody>
-        </table>
+
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:4px;">📝 Lịch sử bài làm (BangDiem)</h3>
+        <p class="field-hint" style="font-size:0.78rem; margin-bottom:10px;">Vuốt ngang để xem chi tiết và bấm <strong>Xem lại</strong> hướng dẫn giải.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Đợt thi</th>
+                <th>Mã đề</th>
+                <th>Ghế</th>
+                <th>Đúng</th>
+                <th>Điểm</th>
+                <th>Thoát</th>
+                <th>Xem lại</th>
+              </tr>
+            </thead>
+            <tbody id="stuScoreBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Review drawer -->
+      <div id="stuReviewPanel" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="stuReviewTitle" style="font-size:0.98rem;">Chi tiết bài làm &amp; Hướng dẫn giải</h3>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeReviewPanel()">Đóng</button>
+        </div>
+        <div id="stuReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
     </div>
 
-    <!-- Review drawer -->
-    <div id="stuReviewPanel" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-md);">
-        <h3 id="stuReviewTitle" style="font-size:1.05rem;">Chi tiết bài làm &amp; Hướng dẫn giải</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeReviewPanel()">Đóng</button>
+    <!-- TAB 3: TÀI KHOẢN -->
+    <div id="stuTabProfile" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:8px;">👤 Thông tin học sinh</h3>
+        <div style="display:flex; flex-direction:column; gap:6px; font-size:0.9rem;">
+          <div>Tài khoản đăng nhập: <span class="badge badge-neutral mono" id="stuAccountBadge">---</span></div>
+          <div class="field-hint">Trường THPT Phan Chu Trinh — Cư Jút, Lâm Đồng</div>
+        </div>
       </div>
-      <div id="stuReviewList" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+
+      <div id="changePwBox" class="card">
+        <h3 style="font-size:1rem; margin-bottom:10px;">🔑 Đổi mật khẩu cá nhân</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="field-group">
+            <label class="field-label" for="inpNewPw">Mật khẩu mới</label>
+            <input id="inpNewPw" type="password" class="field-input" placeholder="Tối thiểu 4 ký tự">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="inpConfirmPw">Xác nhận mật khẩu</label>
+            <input id="inpConfirmPw" type="password" class="field-input" placeholder="Nhập lại mật khẩu mới">
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%; min-height:46px;" onclick="saveNewPassword()">Lưu mật khẩu mới</button>
+        </div>
+        <div id="changePwMsg" class="field-hint" style="margin-top:8px;"></div>
+      </div>
+
+      <button type="button" class="btn btn-secondary" style="width:100%; min-height:48px; color:var(--error); border-color:var(--error);" onclick="logout()">🚪 Đăng xuất tài khoản</button>
     </div>
+
+    <!-- Mobile Fixed Bottom Navigation -->
+    <nav id="stuBottomNav" class="stu-bottom-nav" aria-label="Điều hướng học sinh">
+      <button type="button" class="stu-nav-btn active" id="navStuExam" onclick="switchStudentMobileTab('exam')">
+        <span class="nav-ico">📝</span>
+        <span>Phòng thi</span>
+      </button>
+      <button type="button" class="stu-nav-btn" id="navStuGrades" onclick="switchStudentMobileTab('grades')">
+        <span class="nav-ico">📊</span>
+        <span>Sổ điểm</span>
+      </button>
+      <button type="button" class="stu-nav-btn" id="navStuProfile" onclick="switchStudentMobileTab('profile')">
+        <span class="nav-ico">👤</span>
+        <span>Tài khoản</span>
+      </button>
+    </nav>
   </section>
 
-  <!-- ================= 3. EXAM TAKING VIEW ================= -->
+  <!-- ================= 3. EXAM TAKING VIEW (MOBILE-FIRST) ================= -->
   <section id="examView" class="exam-shell hidden">
-    <div class="exam-topbar">
-      <div>
-        <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
-          <span class="badge badge-primary mono" id="examHeaderCode">12B2_01</span>
-          <span class="badge badge-neutral mono" id="examHeaderSeat">Ghế: T1-1</span>
-          <span class="badge badge-emerald" id="examHeaderStudent">Học sinh</span>
+    <div class="exam-sticky-wrap">
+      <div class="exam-topbar">
+        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div class="timer-pill" id="examTimer">15:00</div>
+            <span class="badge badge-primary" id="examProgressBadge">0/16 câu</span>
+            <span class="badge badge-warning" id="examViolationBadge">Thoát: 0/3</span>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnSubmitExam" style="min-height:38px; padding:0 14px;" onclick="submitExamInteractive(this)">Nộp bài</button>
         </div>
-        <h2 id="examHeaderTitle" style="font-size:1.1rem; margin-top:4px;">Kiểm tra Chương II - Toán 12 (12B2)</h2>
+        <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px; flex-wrap:wrap;">
+          <h2 id="examHeaderTitle" style="font-size:0.9rem; margin:0; font-weight:700; color:var(--on-surface);">Kiểm tra Toán</h2>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <span class="badge badge-primary mono" id="examHeaderCode" style="font-size:0.72rem; padding:2px 6px;">12B2_01</span>
+            <span class="badge badge-neutral mono" id="examHeaderSeat" style="font-size:0.72rem; padding:2px 6px;">T1-1</span>
+            <span class="badge badge-emerald" id="examHeaderStudent" style="font-size:0.72rem; padding:2px 6px;">HS</span>
+          </div>
+        </div>
       </div>
-      <div style="display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
-        <span class="badge badge-warning" id="examViolationBadge">Rời màn hình: 0/3</span>
-        <div class="timer-pill" id="examTimer">15:00</div>
-        <button type="button" class="btn btn-emerald" id="btnSubmitExam" onclick="submitExamInteractive(this)">Nộp bài</button>
-      </div>
+      <div id="examQuickNav" class="exam-quick-nav" aria-label="Danh sách câu hỏi"></div>
     </div>
 
     <div id="examAntiCheatAlert" class="login-error hidden"></div>
@@ -1257,7 +1560,12 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="reenterFullscreen()">Vào lại toàn màn hình</button>
     </div>
 
-    <div id="examQuestionsWrap" style="display:flex; flex-direction:column; gap:var(--space-md);"></div>
+    <div id="examQuestionsWrap" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+    <div class="exam-bottom-submit">
+      <div id="examBottomSummary" class="field-hint">Kiểm tra lại các câu còn trống trên thanh số câu trước khi nộp bài.</div>
+      <button type="button" class="btn btn-emerald" id="btnSubmitExamBottom" onclick="submitExamInteractive(this)">✅ Nộp bài kiểm tra</button>
+    </div>
   </section>
 
   <!-- ================= 4. ADMIN DASHBOARD ================= -->
@@ -2719,8 +3027,8 @@
       const revBox = document.getElementById(`stuReviewPanel`);
 
       if (seatPanel) seatPanel.classList.add(`hidden`);
-      if (pwBox) pwBox.classList.add(`hidden`);
       if (revBox) revBox.classList.add(`hidden`);
+      switchStudentMobileTab(`exam`);
 
       const parts = stu.hoTen.trim().split(/\s+/);
       const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : stu.hoTen.slice(0, 2).toUpperCase();
@@ -3321,7 +3629,7 @@
       wrap.innerHTML = activeExamRuntime.questions.map(q => {
         if (q.type === 1) {
           const chosen = activeExamRuntime.answersMcq[q.id] || ``;
-          return `<article class="question-card">
+          return `<article class="question-card" id="qcard-${q.id}">
             <div class="q-header">
               <span class="badge badge-primary">Phần I • Câu ${q.id}</span>
               <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
@@ -3342,7 +3650,7 @@
         }
 
         const tfState = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
-        return `<article class="question-card">
+        return `<article class="question-card" id="qcard-${q.id}">
           <div class="q-header">
             <span class="badge badge-emerald">Phần II (Đúng/Sai) • Câu ${q.id}</span>
             <span class="field-hint">Chọn Đúng hoặc Sai cho từng ý</span>
@@ -3365,6 +3673,65 @@
       }).join(``);
 
       renderMathInContainer(wrap);
+      renderExamQuickNav();
+    }
+
+    function switchStudentMobileTab(tab) {
+      const tExam = document.getElementById(`stuTabExam`);
+      const tGrades = document.getElementById(`stuTabGrades`);
+      const tProfile = document.getElementById(`stuTabProfile`);
+      if (tExam) tExam.classList.toggle(`hidden`, tab !== `exam`);
+      if (tGrades) tGrades.classList.toggle(`hidden`, tab !== `grades`);
+      if (tProfile) tProfile.classList.toggle(`hidden`, tab !== `profile`);
+      const nExam = document.getElementById(`navStuExam`);
+      const nGrades = document.getElementById(`navStuGrades`);
+      const nProfile = document.getElementById(`navStuProfile`);
+      if (nExam) nExam.classList.toggle(`active`, tab === `exam`);
+      if (nGrades) nGrades.classList.toggle(`active`, tab === `grades`);
+      if (nProfile) nProfile.classList.toggle(`active`, tab === `profile`);
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function switchStudentAisle(side) {
+      const leftWrap = document.getElementById(`stuLeftAisleWrap`);
+      const rightWrap = document.getElementById(`stuRightAisleWrap`);
+      const btnL = document.getElementById(`btnAisleLeft`);
+      const btnR = document.getElementById(`btnAisleRight`);
+      if (leftWrap) leftWrap.classList.toggle(`hidden`, side !== `left`);
+      if (rightWrap) rightWrap.classList.toggle(`hidden`, side !== `right`);
+      if (btnL) btnL.classList.toggle(`active`, side === `left`);
+      if (btnR) btnR.classList.toggle(`active`, side === `right`);
+    }
+
+    function scrollToQuestionCard(qId) {
+      const el = document.getElementById(`qcard-${qId}`);
+      if (!el) return;
+      const y = el.getBoundingClientRect().top + window.scrollY - 124;
+      window.scrollTo({ top: Math.max(0, y), behavior: `smooth` });
+    }
+
+    function renderExamQuickNav() {
+      const nav = document.getElementById(`examQuickNav`);
+      const prog = document.getElementById(`examProgressBadge`);
+      const bottomSum = document.getElementById(`examBottomSummary`);
+      if (!activeExamRuntime) return;
+      const qs = activeExamRuntime.questions || [];
+      let doneCount = 0;
+      const htmlPills = qs.map(q => {
+        let cls = ``;
+        if (q.type === 1) {
+          if (activeExamRuntime.answersMcq[q.id]) { cls = `done`; doneCount++; }
+        } else {
+          const arr = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
+          const filled = arr.filter(v => v === `Đ` || v === `S`).length;
+          if (filled === 4) { cls = `done`; doneCount++; }
+          else if (filled > 0) { cls = `partial`; }
+        }
+        return `<button type="button" class="q-nav-pill ${cls}" onclick="scrollToQuestionCard(${q.id})">${q.id}</button>`;
+      }).join(``);
+      if (nav) nav.innerHTML = htmlPills;
+      if (prog) prog.textContent = `${doneCount}/${qs.length} câu`;
+      if (bottomSum) bottomSum.textContent = `Đã hoàn thành ${doneCount}/${qs.length} câu. Chạm số câu ở trên để kiểm tra lại trước khi nộp.`;
     }
 
     function chooseMcq(qId, key, btnEl) {
@@ -3378,6 +3745,7 @@
         const hint = card.querySelector(`.field-hint`);
         if (hint) hint.textContent = `Đã chọn: ${key}`;
       }
+      renderExamQuickNav();
     }
 
     function chooseTf(qId, stmtIdx, val, btnEl) {
@@ -3391,6 +3759,7 @@
         if (pills[0]) pills[0].classList.toggle(`active-true`, val === `Đ`);
         if (pills[1]) pills[1].classList.toggle(`active-false`, val === `S`);
       }
+      renderExamQuickNav();
     }
 
     function submitExamInteractive(btn) {
@@ -3644,8 +4013,10 @@
         const h = window.innerHeight;
         const initArea = Math.max(1, activeExamRuntime.initW * activeExamRuntime.initH);
         const curArea = w * h;
+        const activeTag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : ``;
+        const isMobileKeyboard = (activeTag === `INPUT` || activeTag === `TEXTAREA`) && Math.abs(w - activeExamRuntime.initW) < 40;
         const isOrientationSwap = Math.abs(w - activeExamRuntime.initH) < 80 && Math.abs(h - activeExamRuntime.initW) < 80;
-        if (!isOrientationSwap && curArea / initArea < 0.65) {
+        if (!isOrientationSwap && !isMobileKeyboard && curArea / initArea < 0.65) {
           saveExamRuntimeSnapshot();
           recordAntiCheatViolation(`chia đôi màn hình hoặc thu nhỏ cửa sổ`);
         }
