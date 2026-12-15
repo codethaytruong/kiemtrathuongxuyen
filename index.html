@@ -618,10 +618,18 @@
       cursor: not-allowed;
     }
     .seat-btn.seat-mine {
-      background: var(--primary-gradient);
-      border-color: var(--primary);
-      color: var(--on-primary);
-      box-shadow: var(--shadow-hover);
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+      font-weight: 700;
+      box-shadow: var(--shadow-soft);
+    }
+    .seat-btn.seat-draft {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
     }
     .seat-btn.seat-assigned {
       background: var(--primary-container);
@@ -1333,6 +1341,89 @@
     }
     .exam-bottom-submit .btn { width: 100%; min-height: 50px; font-size: 1rem; border-radius: 12px; }
 
+    /* Post-Submit Result & Wrong Answer Review */
+    .review-summary-banner {
+      background: linear-gradient(135deg, #3730a3 0%, #4f46e5 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .review-summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .review-stat-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .review-stat-val { font-size: 1.15rem; font-weight: 800; line-height: 1.2; }
+    .review-stat-lbl { font-size: 0.72rem; opacity: 0.9; margin-top: 2px; }
+    .review-filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-container);
+      padding: 4px;
+      border-radius: 12px;
+      margin: 10px 0;
+    }
+    .review-filter-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .review-filter-btn.active {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      box-shadow: var(--shadow-soft);
+    }
+    .review-q-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--outline-variant);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .review-q-card.is-wrong {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .review-q-card.is-correct {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .review-ans-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .review-tf-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.84rem;
+    }
+    .review-tf-item.tf-wrong { border-color: #f87171; background: #fff1f2; }
+    .review-tf-item.tf-right { border-color: #4ade80; background: #f0fdf4; }
+
     /* Prevent iOS Safari zoom on input focus */
     @media (max-width: 640px) {
       .field-input, .field-select, input[type="text"], input[type="password"], input[type="number"] {
@@ -1341,6 +1432,269 @@
       .login-shell { padding: 14px; align-items: center; }
       .login-card { border-radius: 20px; }
       .login-body { padding: 20px 18px; }
+    }
+
+    /* ================= 6. EXECUTIVE ADMIN DASHBOARD REDESIGN ================= */
+    #adminView.app-container {
+      max-width: 1320px;
+      gap: 18px;
+      padding: 20px 24px 48px;
+    }
+    #adminView .adm-hero-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 58%, #312e81 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    #adminView .adm-hero-header h2 {
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    #adminView .adm-sub-meta {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    #adminView .adm-hero-btn-tv {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+    }
+    #adminView .adm-hero-btn-tv:hover { filter: brightness(1.06); }
+    #adminView .adm-hero-btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    #adminView .adm-hero-btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+    #adminView .adm-control-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #adminView .adm-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    #adminView .adm-section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #adminView .adm-gas-drawer {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #adminView .adm-action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    #adminView .adm-action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    #adminView .adm-live-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    #adminView .adm-schedule-panel {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    /* Executive KPI Cards */
+    #adminView .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      #adminView .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    #adminView .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    #adminView .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+    #adminView .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3.5px;
+      background: #6366f1;
+    }
+    #adminView .kpi-card.kpi-emerald::before { background: #10b981; }
+    #adminView .kpi-card.kpi-amber::before { background: #f59e0b; }
+    #adminView .kpi-card.kpi-rose::before { background: #ef4444; }
+    #adminView .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+    #adminView .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-top: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Modern Segmented Tab Bar */
+    #adminView .tab-strip {
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      gap: 4px;
+      display: flex;
+      flex-wrap: wrap;
+    }
+    #adminView .tab-btn {
+      flex: 1 1 auto;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      transition: all 0.15s ease;
+    }
+    #adminView .tab-btn:hover { color: #0f172a; background: rgba(255, 255, 255, 0.6); }
+    #adminView .tab-btn.active {
+      background: #ffffff;
+      color: #3730a3;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Refined Admin Tables & Content Cards */
+    #adminView .card, #adminView .classroom-wrapper {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    #adminView table thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+    #adminView table tbody tr:hover { background: #f8fafc; }
+
+    /* Question Error Reporting UI */
+    .btn-report-q {
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-report-q.reported {
+      background: #ffedd5;
+      color: #9a3412;
+      border-color: #f97316;
+    }
+    .q-report-drawer {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .q-report-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .q-report-chip {
+      border: 1px solid #fdba74;
+      background: #ffffff;
+      color: #9a3412;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .q-report-chip.active {
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff;
     }
   </style>
 </head>
@@ -1405,6 +1759,38 @@
 
     <!-- TAB 1: PHÒNG THI -->
     <div id="stuTabExam" style="display:flex; flex-direction:column; gap:12px;">
+      <!-- Post-Submit Result & Wrong Answer Review (Auto-shown after submitting) -->
+      <div id="stuPostSubmitPanel" class="card hidden" style="padding:14px;">
+        <div class="review-summary-banner">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div style="font-size:0.78rem; opacity:0.9;" id="postSubRound">Kết quả vừa nộp bài</div>
+              <h3 style="font-size:1.08rem; margin:2px 0 0; color:#fff;" id="postSubHeadline">Đã hoàn thành bài kiểm tra!</h3>
+            </div>
+            <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff; border:none; min-height:32px;" onclick="closePostSubmitPanel()">Đóng</button>
+          </div>
+          <div class="review-summary-stats">
+            <div class="review-stat-pill">
+              <div class="review-stat-val" id="postSubScore">0.00</div>
+              <div class="review-stat-lbl">Điểm số</div>
+            </div>
+            <div class="review-stat-pill">
+              <div class="review-stat-val" id="postSubCorrect">0/16</div>
+              <div class="review-stat-lbl">Đúng trọn vẹn</div>
+            </div>
+            <div class="review-stat-pill">
+              <div class="review-stat-val" id="postSubWrong">0 câu</div>
+              <div class="review-stat-lbl">Câu sai / thiếu</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-filter-bar" role="tablist">
+          <button type="button" class="review-filter-btn active" id="btnPostFilterWrong" onclick="renderPostSubmitReviewList('wrong')">❌ Xem câu sai</button>
+          <button type="button" class="review-filter-btn" id="btnPostFilterAll" onclick="renderPostSubmitReviewList('all')">📋 Xem tất cả</button>
+        </div>
+        <div id="postSubReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
       <!-- Notice when student's class has NO assigned exam -->
       <div id="stuNoExamNotice" class="card hidden" style="text-align:center; padding:24px 16px; border:1.5px dashed var(--outline);">
         <div style="font-size:2.2rem; margin-bottom:8px;">📋</div>
@@ -1430,8 +1816,8 @@
       <div id="seatSelectorPanel" class="classroom-wrapper hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div>
-            <h3 style="font-size:1rem;">Chọn bàn ngồi của em</h3>
-            <p class="field-hint" style="margin:2px 0 0; font-size:0.8rem;">Chạm đúng vị trí bàn ngồi để nhận mã đề riêng.</p>
+            <h3 style="font-size:1rem;">Bước 1: Chọn &amp; lưu bàn ngồi của em</h3>
+            <p class="field-hint" style="margin:2px 0 0; font-size:0.8rem;">Chạm bàn ngồi → bấm <strong>Lưu chỗ ngồi</strong>. Sau khi lưu xong mới bấm <strong>Bước 2: Bắt đầu vào thi</strong>.</p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="closeSeatSelector()">Đóng</button>
         </div>
@@ -1476,10 +1862,13 @@
         <div id="seatConfirmBox" class="card hidden" style="margin-top:12px; background:var(--primary-container); border-color:var(--primary);">
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div>
-              <div style="font-weight:700; color:var(--on-primary-container); font-size:0.95rem;" id="seatConfirmTitle">Đã khóa vị trí ghế</div>
-              <div style="font-size:0.82rem; color:var(--on-surface-variant);" id="seatConfirmDesc">Em đã nhận được mã đề riêng của ghế này.</div>
+              <div style="font-weight:700; color:var(--on-primary-container); font-size:0.95rem;" id="seatConfirmTitle">Bước 1: Chọn ghế ngồi</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);" id="seatConfirmDesc">Kiểm tra đúng bàn của em rồi bấm Lưu chỗ ngồi.</div>
             </div>
-            <button type="button" class="btn btn-emerald" onclick="startSelectedExam()">🚀 Bắt đầu làm bài ngay</button>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="btn btn-primary" id="btnSaveSeatStep1" onclick="confirmAndSaveSeat()">📌 Bước 1: Lưu chỗ ngồi của em</button>
+              <button type="button" class="btn btn-emerald hidden" id="btnStartExamStep2" onclick="startSelectedExam()">🚀 Bước 2: Bắt đầu vào thi</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1504,6 +1893,37 @@
           <div class="kpi-label" id="stuRuleTitle">Cách tính điểm</div>
           <div class="kpi-value" style="font-size:1.05rem; padding-top:0.35rem;" id="stuRuleLabel">CaoNhat</div>
         </div>
+      </div>
+
+      <!-- Form Học sinh nhập điểm Thường xuyên (TX) -->
+      <div class="card" style="border:1.5px solid var(--primary-container);">
+        <h3 style="font-size:1rem; margin-bottom:4px;">✏️ Nhập điểm Thường xuyên (TX)</h3>
+        <p class="field-hint" style="font-size:0.78rem; margin-bottom:10px;">Nhập điểm kiểm tra miệng / trên lớp vào cột TX để hệ thống tự tính ĐTB môn và đồng bộ về bảng điểm.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field-group">
+            <label class="field-label" for="stuManualTxCol">Cột điểm TX</label>
+            <select id="stuManualTxCol" class="field-select" style="min-height:44px;">
+              <option value="TX1_HK1">TX1 - Học kỳ I</option>
+              <option value="TX2_HK1">TX2 - Học kỳ I</option>
+              <option value="TX3_HK1">TX3 - Học kỳ I</option>
+              <option value="TX4_HK1">TX4 - Học kỳ I</option>
+              <option value="TX1_HK2">TX1 - Học kỳ II</option>
+              <option value="TX2_HK2">TX2 - Học kỳ II</option>
+              <option value="TX3_HK2">TX3 - Học kỳ II</option>
+              <option value="TX4_HK2">TX4 - Học kỳ II</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="stuManualTxScore">Điểm số (0 - 10)</label>
+            <input id="stuManualTxScore" type="number" step="0.1" min="0" max="10" inputmode="decimal" class="field-input" style="min-height:44px;" placeholder="VD: 8.5">
+          </div>
+        </div>
+        <div class="field-group" style="margin-top:8px;">
+          <label class="field-label" for="stuManualTxNote">Ghi chú (tùy chọn)</label>
+          <input id="stuManualTxNote" type="text" class="field-input" style="min-height:42px;" placeholder="VD: Kiểm tra miệng, bài tập trên lớp...">
+        </div>
+        <button type="button" class="btn btn-primary" id="btnSaveManualTx" style="width:100%; min-height:46px; margin-top:10px;" onclick="saveStudentManualTx()">💾 Lưu điểm thường xuyên</button>
+        <div id="stuManualTxMsg" class="field-hint" style="margin-top:6px;"></div>
       </div>
 
       <!-- Sổ điểm học kỳ (TX, GK, CK, ĐTB theo Thông tư 22) -->
@@ -1553,9 +1973,13 @@
 
       <!-- Review drawer -->
       <div id="stuReviewPanel" class="card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
           <h3 id="stuReviewTitle" style="font-size:0.98rem;">Chi tiết bài làm &amp; Hướng dẫn giải</h3>
           <button type="button" class="btn btn-secondary btn-sm" onclick="closeReviewPanel()">Đóng</button>
+        </div>
+        <div class="review-filter-bar" id="stuRevFilterBar" role="tablist">
+          <button type="button" class="review-filter-btn active" id="btnRevFilterWrong" onclick="renderDrawerReviewList('wrong')">❌ Chỉ câu sai</button>
+          <button type="button" class="review-filter-btn" id="btnRevFilterAll" onclick="renderDrawerReviewList('all')">📋 Xem tất cả</button>
         </div>
         <div id="stuReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
@@ -1617,7 +2041,7 @@
             <span class="badge badge-primary" id="examProgressBadge">0/16 câu</span>
             <span class="badge badge-warning" id="examViolationBadge">Thoát: 0/3</span>
           </div>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnSubmitExam" style="min-height:38px; padding:0 14px;" onclick="submitExamInteractive(this)">Nộp bài</button>
+          <span class="badge badge-neutral" id="examAutoCollectBadge" style="font-size:0.74rem; padding:5px 8px;">🔒 Hết giờ tự thu bài</span>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px; flex-wrap:wrap;">
           <h2 id="examHeaderTitle" style="font-size:0.9rem; margin:0; font-weight:700; color:var(--on-surface);">Kiểm tra Toán</h2>
@@ -1640,40 +2064,50 @@
     <div id="examQuestionsWrap" style="display:flex; flex-direction:column; gap:12px;"></div>
 
     <div class="exam-bottom-submit">
-      <div id="examBottomSummary" class="field-hint">Kiểm tra lại các câu còn trống trên thanh số câu trước khi nộp bài.</div>
-      <button type="button" class="btn btn-emerald" id="btnSubmitExamBottom" onclick="submitExamInteractive(this)">✅ Nộp bài kiểm tra</button>
+      <div id="examBottomSummary" class="field-hint" style="font-weight:700; color:var(--primary);">🔒 Hệ thống tự lưu đáp án liên tục và tự động thu bài khi hết giờ.</div>
+      <div class="field-hint" style="font-size:0.8rem;">Em không cần bấm nộp bài — hãy giữ nguyên màn hình và rà soát kỹ lại các câu trên thanh số câu cho đến khi hết giờ nhé!</div>
     </div>
   </section>
 
-  <!-- ================= 4. ADMIN DASHBOARD ================= -->
+  <!-- ================= 4. ADMIN DASHBOARD (PRO CONSOLE) ================= -->
   <section id="adminView" class="app-container hidden">
-    <header class="app-header">
-      <div class="user-meta">
-        <div class="avatar-badge" style="background:var(--emerald-gradient);">GV</div>
+    <header class="adm-hero-header">
+      <div class="user-meta" style="gap:14px;">
+        <div class="avatar-badge" style="background:linear-gradient(135deg,#10b981,#059669); width:48px; height:48px; font-size:1.05rem; border-radius:14px; box-shadow:0 4px 12px rgba(16,185,129,0.3);">GV</div>
         <div>
-          <h2 style="font-size:1.2rem;">Bảng điều khiển Quản trị Giáo viên</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:4px;">
-            <span class="badge badge-primary mono">Sheet ID: 1ejjcSmtWBXFkM7PY3TYCInyJhlgddYJkkvO4RODUQTE</span>
-            <span class="badge badge-emerald mono">Drive ID: 1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5</span>
+          <h2>Trung tâm Điều hành Phòng thi Toán</h2>
+          <div class="adm-sub-meta">
+            <span>Trường THPT Phan Chu Trinh — Cư Jút</span>
+            <span>•</span>
+            <span id="adminSyncBadge" class="badge badge-warning" style="font-size:0.74rem;">🟡 Đang kiểm tra kết nối...</span>
           </div>
         </div>
       </div>
-      <div class="header-actions">
-        <button type="button" class="btn btn-primary" onclick="openTvProjector()">📺 Chiếu Tivi / Máy chiếu</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="exportBangDiemCsv()">Xuất CSV Bảng điểm</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="logout()">Đăng xuất</button>
+      <div class="header-actions" style="gap:8px;">
+        <button type="button" class="btn adm-hero-btn-tv" onclick="openTvProjector()">📺 Chiếu Tivi / Máy chiếu</button>
+        <button type="button" class="btn adm-hero-btn-ghost btn-sm" onclick="copyStudentShareLink()">📋 Copy link HS</button>
+        <button type="button" class="btn adm-hero-btn-ghost btn-sm" onclick="exportBangDiemCsv()">📥 Xuất CSV</button>
+        <button type="button" class="btn adm-hero-btn-ghost btn-sm" onclick="toggleAdminGasDrawer()">⚙️ Link Sheet</button>
+        <button type="button" class="btn adm-hero-btn-ghost btn-sm" onclick="logout()">Đăng xuất</button>
       </div>
     </header>
 
-    <!-- Admin Top Controls -->
-    <div class="card">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md); padding-bottom:var(--space-md); border-bottom:1px solid var(--outline-variant);">
-        <span id="adminSyncBadge" class="badge badge-warning">🟡 Chưa gắn link Web App (Chạy cục bộ)</span>
-        <input id="admGasUrlInput" type="url" class="field-input" style="flex:1 1 280px; min-height:38px; font-size:0.84rem;" placeholder="Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)">
+    <!-- Admin Control Deck -->
+    <div class="adm-control-card">
+      <!-- Collapsible GAS URL Configuration Drawer -->
+      <div id="admGasDrawer" class="adm-gas-drawer hidden">
+        <span style="font-size:0.8rem; font-weight:700; color:#334155;">🔗 Apps Script Web App:</span>
+        <input id="admGasUrlInput" type="url" class="field-input" style="flex:1 1 320px; min-height:38px; font-size:0.82rem;" placeholder="https://script.google.com/macros/s/.../exec">
         <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrlFromInput('admGasUrlInput')">Kết nối &amp; Đồng bộ 2 chiều</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="copyStudentShareLink()">📋 Copy link cho HS</button>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px,100%), 1fr)); gap:var(--space-md); align-items:end;">
+
+      <!-- Zone 1: Exam Assignment -->
+      <div class="adm-section-head">
+        <div class="adm-section-title">🎯 1. Thiết lập Đợt thi &amp; Lớp áp dụng</div>
+        <div id="admSyncNotice" class="field-hint" style="margin:0; font-size:0.78rem;">Kho đề: đã đồng bộ với Google Drive &amp; Google Sheet.</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(210px,100%), 1fr)); gap:14px; align-items:end;">
         <div class="field-group">
           <label class="field-label" for="admRoundSelect">Đợt thi / Nhóm đề (Cột K)</label>
           <select id="admRoundSelect" class="field-select" onchange="changeAdminRound(this.value)">
@@ -1716,22 +2150,30 @@
             <option value="TrungBinh05">Trung bình (làm tròn 0.5)</option>
           </select>
         </div>
+      </div>
 
+      <div class="adm-action-bar">
+        <div class="adm-action-group">
+          <button type="button" class="btn btn-primary" id="btnSaveAndApplySheet" onclick="saveAndApplyToSheet()">💾 Lưu và áp dụng</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="assignCurrentClassExam()">📌 Ấn định cho lớp này</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="unassignCurrentClassExam()">✖ Hủy ấn định</button>
+        </div>
+        <div class="adm-action-group">
+          <button type="button" class="btn btn-emerald btn-sm" id="btnLoadDrive" onclick="loadQuestionsFromDrive()">📂 Nạp đề Drive</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
+        </div>
       </div>
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm); margin-top:var(--space-md);">
-        <button type="button" class="btn btn-primary" id="btnSaveAndApplySheet" onclick="saveAndApplyToSheet()">💾 Lưu và áp dụng</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="assignCurrentClassExam()">📌 Ấn định cho lớp này</button>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="unassignCurrentClassExam()">✖ Hủy ấn định</button>
-        <button type="button" class="btn btn-emerald btn-sm" id="btnLoadDrive" onclick="loadQuestionsFromDrive()">Nạp đề Drive</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
-      </div>
-      <div id="admAssignedClassesBar" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:var(--space-md); padding:10px 12px; background:var(--surface-container); border-radius:var(--rounded);">
-        <span style="font-size:0.8rem; font-weight:700; color:var(--on-surface-variant);">📡 Các lớp đang ấn định thi (bấm để chuyển theo dõi):</span>
+
+      <!-- Active Classes Multi-Monitor Strip -->
+      <div id="admAssignedClassesBar" class="adm-live-strip">
+        <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:#475569;">📡 Đang mở song song:</span>
         <div id="admAssignedPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(170px,100%), 1fr)); gap:var(--space-sm); align-items:end; margin-top:var(--space-md); padding-top:var(--space-md); border-top:1px dashed var(--outline-variant);">
+
+      <!-- Zone 2: Schedule & Duration -->
+      <div class="adm-schedule-panel">
         <div class="field-group">
-          <label class="field-label" for="admDurationInput">Thời gian làm bài (phút)</label>
+          <label class="field-label" for="admDurationInput">⏱ Thời gian làm bài (phút)</label>
           <input id="admDurationInput" type="number" min="1" max="180" value="15" class="field-input" style="min-height:40px;">
         </div>
         <div class="field-group">
@@ -1739,44 +2181,44 @@
           <input id="admOpenTime" type="datetime-local" class="field-input" style="min-height:40px;">
         </div>
         <div class="field-group">
-          <label class="field-label" for="admCloseTime">🔒 Hẹn giờ đóng thi</label>
+          <label class="field-label" for="admCloseTime">🔒 Hẹn giờ đóng thi (tự thu bài)</label>
           <input id="admCloseTime" type="datetime-local" class="field-input" style="min-height:40px;">
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary btn-sm" style="min-height:40px;" onclick="saveExamSchedule()">💾 Lưu hẹn giờ</button>
           <button type="button" class="btn btn-secondary btn-sm" style="min-height:40px;" onclick="clearExamSchedule()">Xóa giờ hẹn</button>
         </div>
       </div>
-      <div id="admSyncNotice" class="field-hint" style="margin-top:var(--space-sm);">Kho đề hiện tại: 10 mã đề (12B2_01 → 12B2_10), 160 câu hỏi Chương II Toán 12 đã đồng bộ từ Google Drive Folder 1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5.</div>
     </div>
 
-    <!-- Admin KPI Summary -->
+    <!-- Executive KPI Summary -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">Sĩ số lớp đang xem</div>
+        <div class="kpi-label">👥 Sĩ số lớp đang xem</div>
         <div class="kpi-value" id="admKpiTotal">0</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Đang làm bài / Giữ ghế</div>
-        <div class="kpi-value" style="color:var(--primary);" id="admKpiActive">0</div>
+      <div class="kpi-card kpi-amber">
+        <div class="kpi-label">🪑 Đang làm bài / Giữ ghế</div>
+        <div class="kpi-value" style="color:#4f46e5;" id="admKpiActive">0</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Đã nộp bài (đợt này)</div>
-        <div class="kpi-value" style="color:var(--positive);" id="admKpiSubmitted">0</div>
+      <div class="kpi-card kpi-emerald">
+        <div class="kpi-label">✅ Đã nộp bài (đợt này)</div>
+        <div class="kpi-value" style="color:#059669;" id="admKpiSubmitted">0</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Cảnh báo thoát màn hình</div>
-        <div class="kpi-value" style="color:var(--error);" id="admKpiWarnings">0</div>
+      <div class="kpi-card kpi-rose">
+        <div class="kpi-label">⚠️ Cảnh báo thoát màn hình</div>
+        <div class="kpi-value" style="color:#dc2626;" id="admKpiWarnings">0</div>
       </div>
     </div>
 
-    <!-- Admin Tabs -->
+    <!-- Segmented Admin Navigation Tabs -->
     <div class="tab-strip" role="tablist">
-      <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">1. Ma trận ghế 4×6 &amp; Xếp mã đề</button>
-      <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">2. Bảng điểm &amp; Giám sát (BangDiem)</button>
-      <button type="button" class="tab-btn" id="tabBtnPreview" onclick="switchAdminTab('preview')">3. Xem thử 10 mã đề (12B2_01–10)</button>
-      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">4. Tài khoản học sinh (123 HS)</button>
-      <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">5. Sổ điểm HK1/HK2 (DiemTruong)</button>
+      <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">🪑 1. Sơ đồ ghế &amp; Mã đề</button>
+      <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">📊 2. Bảng điểm &amp; Giám sát</button>
+      <button type="button" class="tab-btn" id="tabBtnPreview" onclick="switchAdminTab('preview')">📄 3. Xem thử &amp; Tạo đề</button>
+      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">👥 4. Tài khoản học sinh</button>
+      <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">📒 5. Sổ điểm HK1/HK2</button>
+      <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề thi <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
     </div>
 
     <!-- Tab 1: 4x6 Seating Matrix (Admin sees codes!) -->
@@ -1921,6 +2363,25 @@
           <tbody id="admGradebookBody"></tbody>
         </table>
       </div>
+    </div>
+
+    <!-- Tab 6: Question Error Reports & Post-Exam Resolution -->
+    <div id="admTabErrors" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+        <div>
+          <h3 style="font-size:1.1rem;">🚩 Quản lý Báo lỗi Câu hỏi từ Học sinh (Tab BaoLoiCauHoi)</h3>
+          <p class="field-hint">Sau khi thi xong, thầy xem lại các câu học sinh báo lỗi rồi chọn <strong>Xác nhận &amp; Cộng điểm</strong> (tự động cộng bù cho cả lớp làm mã đề đó), <strong>Ghi nhận không cộng điểm</strong> hoặc <strong>Từ chối</strong>.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="admErrorFilter" class="field-select" style="min-height:38px; width:auto;" onchange="renderAdminErrors()">
+            <option value="ALL">Tất cả báo lỗi</option>
+            <option value="ChoXuLy">Đang chờ xử lý</option>
+            <option value="DaCongDiem">Đã xác nhận &amp; cộng điểm</option>
+            <option value="DaXuLy">Đã xử lý khác</option>
+          </select>
+        </div>
+      </div>
+      <div id="admErrorsList" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
   </section>
 
@@ -2068,6 +2529,12 @@
       }
     }
 
+    function toggleAdminGasDrawer() {
+      const dr = document.getElementById(`admGasDrawer`);
+      if (dr) dr.classList.toggle(`hidden`);
+      updateSyncBadges(isCloudSyncEnabled());
+    }
+
     function toggleGasConfigBox() {
       const box = document.getElementById(`gasConfigBox`);
       if (box) box.classList.toggle(`hidden`);
@@ -2109,22 +2576,33 @@
     }
 
     let lastCloudPollError = ``;
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const ctrl = (typeof AbortController !== `undefined`) ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 15000) : null;
+      try {
+        const opts = ctrl ? Object.assign({}, options, { signal: ctrl.signal }) : options;
+        return await fetch(url, opts);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function gasGet(action, paramsObj) {
       if (!isCloudSyncEnabled()) return null;
       const qs = new URLSearchParams(Object.assign({ action: action, _t: String(Date.now()) }, paramsObj || {}));
-      const resp = await fetch(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow`, cache: `no-store` });
+      const resp = await fetchWithTimeout(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow`, cache: `no-store` }, 15000);
       return await resp.json();
     }
 
     // Gửi POST dạng text/plain để trình duyệt KHÔNG phát CORS preflight (OPTIONS)
     async function gasPost(payload) {
       if (!isCloudSyncEnabled()) return null;
-      const resp = await fetch(GAS_WEBAPP_URL, {
+      const resp = await fetchWithTimeout(GAS_WEBAPP_URL, {
         method: `POST`,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
         redirect: `follow`
-      });
+      }, 15000);
       return await resp.json();
     }
 
@@ -2219,6 +2697,7 @@
         }
         appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
         if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+        if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
         if (data.diemTruong) appState.diemTruong = data.diemTruong;
         if (data.quyTacTinhDiem) appState.quyTacTinhDiem = data.quyTacTinhDiem;
         updateSyncBadges(true, `🟢 Đã đồng bộ (${new Date().toLocaleTimeString('vi-VN')})`);
@@ -2248,6 +2727,7 @@
           if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) appState.seatCodes = data.soDoGhe;
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+        if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
           refreshStudentScheduleUI();
           if (myStu) renderStudentScorebook(myStu);
@@ -2258,6 +2738,7 @@
           // Admin: KHÔNG ghi đè dropdown đang chọn (tránh nhảy ngược test12 -> Tess11)
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+        if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
           renderAssignedClassSwitchers();
           if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
@@ -2830,6 +3311,7 @@
         '12B2_GoDiem1': {},
         '12B2_GoDiem2': {}
       },
+      errorReports: [],
       bangDiem: [
         {
           timestamp: `03/12/2026 07:45`,
@@ -3415,15 +3897,244 @@
           <td class="tabular">${r.correctCount}</td>
           <td><span class="badge badge-emerald tabular">${Number(r.score).toFixed(2)} đ</span></td>
           <td class="tabular">${r.violations > 0 ? `<span class="badge badge-error">${r.violations} lần</span>` : `<span class="badge badge-neutral">0</span>`}</td>
-          <td><button type="button" class="btn btn-secondary btn-sm" onclick="openStudentReview(${idx})">Xem giải</button></td>
+          <td>${r.examCode === `TU_NHAP` ? `<span class="badge badge-neutral">Tự nhập</span>` : `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentReview(${idx})">Xem giải</button>`}</td>
         </tr>
       `).join(``);
+    }
+
+    let lastSubmittedReview = null;
+    let activeDrawerReview = null;
+
+    function evaluateQuestionResult(q, answersMcq, answersTf) {
+      const mcqMap = answersMcq || {};
+      const tfMap = answersTf || {};
+      if (q.type === 1) {
+        const userAns = String(mcqMap[q.id] || ``).trim().toUpperCase();
+        const correctAns = String(q.answer || ``).trim().toUpperCase();
+        return {
+          isCorrect: Boolean(userAns && userAns === correctAns),
+          userAns: userAns || `Bỏ trống`,
+          correctAns
+        };
+      }
+      const userArr = tfMap[q.id] || [`-`, `-`, `-`, `-`];
+      const stdStr = String(q.answer || `ĐSĐS`);
+      let matches = 0;
+      const stmtStatus = [];
+      for (let i = 0; i < 4; i++) {
+        const u = userArr[i] || `-`;
+        const c = stdStr[i] || `-`;
+        const ok = (u === c);
+        if (ok) matches++;
+        stmtStatus.push({ idx: i, user: u, correct: c, ok });
+      }
+      return {
+        isCorrect: matches === 4,
+        matches,
+        stmtStatus,
+        correctAns: stdStr
+      };
+    }
+
+    function buildReviewCardsHtml(reviewData, mode) {
+      if (!reviewData || !Array.isArray(reviewData.questions)) return `<div class="field-hint">Chưa có dữ liệu chi tiết câu hỏi cho bài làm này.</div>`;
+      const letters = [`A`, `B`, `C`, `D`];
+      const tfLetters = [`a`, `b`, `c`, `d`];
+      const evaluated = reviewData.questions.map(q => ({
+        q,
+        res: evaluateQuestionResult(q, reviewData.answersMcq, reviewData.answersTf)
+      }));
+      const wrongList = evaluated.filter(item => !item.res.isCorrect);
+      const targetList = (mode === `wrong`) ? wrongList : evaluated;
+
+      if (mode === `wrong` && wrongList.length === 0) {
+        return `<div class="review-q-card is-correct" style="text-align:center; padding:18px;">
+          <div style="font-size:1.8rem;">🎉</div>
+          <div style="font-weight:800; color:var(--positive); font-size:0.98rem;">Xuất sắc! Em không làm sai câu nào!</div>
+          <div class="field-hint" style="margin-top:2px;">Bấm <strong>Xem tất cả</strong> ở trên nếu muốn xem lại toàn bộ lời giải.</div>
+        </div>`;
+      }
+
+      return targetList.map(({ q, res }) => {
+        const cardCls = res.isCorrect ? `is-correct` : `is-wrong`;
+        const statusBadge = res.isCorrect
+          ? `<span class="badge badge-emerald">✓ Đúng</span>`
+          : (q.type === 1
+              ? `<span class="badge badge-error">✕ Sai</span>`
+              : `<span class="badge badge-error">✕ Đúng ${res.matches}/4 ý</span>`);
+
+        let bodyDetail = ``;
+        if (q.type === 1) {
+          const userIdx = letters.indexOf(res.userAns);
+          const corrIdx = letters.indexOf(res.correctAns);
+          const userOptText = (userIdx >= 0 && q.options && q.options[userIdx]) ? ` (${formatRichMathText(q.options[userIdx])})` : ``;
+          const corrOptText = (corrIdx >= 0 && q.options && q.options[corrIdx]) ? ` (${formatRichMathText(q.options[corrIdx])})` : ``;
+          bodyDetail = `<div class="review-ans-row">
+            <span class="badge ${res.isCorrect ? `badge-emerald` : `badge-error`}">Em chọn: ${res.userAns}${userOptText}</span>
+            ${res.isCorrect ? `` : `<span class="badge badge-emerald">Đáp án đúng: ${res.correctAns}${corrOptText}</span>`}
+          </div>`;
+        } else {
+          bodyDetail = `<div style="display:flex; flex-direction:column; gap:6px;">
+            ${(q.options || []).map((stmt, i) => {
+              const st = res.stmtStatus[i] || { user: `-`, correct: `-`, ok: false };
+              const uTxt = st.user === `Đ` ? `Đúng` : (st.user === `S` ? `Sai` : `Chưa chọn`);
+              const cTxt = st.correct === `Đ` ? `Đúng` : `Sai`;
+              return `<div class="review-tf-item ${st.ok ? `tf-right` : `tf-wrong`}">
+                <div><strong>${tfLetters[i]})</strong> ${formatRichMathText(stmt)}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:0.78rem; font-weight:700;">
+                  <span style="color:${st.ok ? `var(--positive)` : `var(--error)`};">${st.ok ? `✓` : `✕`} Em chọn: ${uTxt}</span>
+                  ${st.ok ? `` : `<span style="color:var(--positive);">→ Đáp án chuẩn: ${cTxt}</span>`}
+                </div>
+              </div>`;
+            }).join(``)}
+          </div>`;
+        }
+
+        const solHtml = q.sol
+          ? `<div style="font-size:0.84rem; color:var(--on-surface-variant); padding-top:6px; border-top:1px dashed var(--outline-variant);"><strong>💡 Hướng dẫn giải:</strong> ${formatRichMathText(q.sol)}</div>`
+          : ``;
+
+        return `<div class="review-q-card ${cardCls}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:0.9rem;">Câu ${q.id} ${q.type === 2 ? `(Đúng/Sai)` : `(Trắc nghiệm)`}</strong>
+            <div style="display:flex; align-items:center; gap:6px;">
+              ${statusBadge}
+              <button type="button" class="btn-report-q" onclick="reportErrorFromReview(${q.id}, ${q.type || 1}, '${String(reviewData.examCode || '').replace(/'/g, '')}', '${String(reviewData.round || '').replace(/'/g, '')}', this)">🚩 Báo lỗi đáp án</button>
+            </div>
+          </div>
+          <div style="font-size:0.9rem; line-height:1.55; overflow-x:auto;">${formatRichMathText(q.text)}</div>
+          ${buildImageHtml(q.imgId)}
+          ${bodyDetail}
+          ${solHtml}
+        </div>`;
+      }).join(``);
+    }
+
+    function openPostSubmitReview(reviewData) {
+      lastSubmittedReview = reviewData;
+      const panel = document.getElementById(`stuPostSubmitPanel`);
+      if (!panel || !reviewData) return;
+
+      const totalQ = (reviewData.questions || []).length;
+      const wrongCount = (reviewData.questions || []).filter(q => !evaluateQuestionResult(q, reviewData.answersMcq, reviewData.answersTf).isCorrect).length;
+
+      const rEl = document.getElementById(`postSubRound`);
+      const hEl = document.getElementById(`postSubHeadline`);
+      const sEl = document.getElementById(`postSubScore`);
+      const cEl = document.getElementById(`postSubCorrect`);
+      const wEl = document.getElementById(`postSubWrong`);
+      const btnW = document.getElementById(`btnPostFilterWrong`);
+      const btnA = document.getElementById(`btnPostFilterAll`);
+
+      if (rEl) rEl.textContent = `${reviewData.round} • Mã đề ${reviewData.examCode}`;
+      if (hEl) hEl.textContent = reviewData.autoSubmitted ? `Hệ thống đã tự động thu bài` : `Nộp bài thành công!`;
+      if (sEl) sEl.textContent = `${Number(reviewData.score).toFixed(2)} đ`;
+      if (cEl) cEl.textContent = reviewData.correctCount || `${totalQ - wrongCount}/${totalQ}`;
+      if (wEl) wEl.textContent = `${wrongCount} câu`;
+      if (btnW) btnW.textContent = `❌ Xem câu sai (${wrongCount})`;
+      if (btnA) btnA.textContent = `📋 Xem tất cả (${totalQ})`;
+
+      panel.classList.remove(`hidden`);
+      renderPostSubmitReviewList(wrongCount > 0 ? `wrong` : `all`);
+      panel.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function renderPostSubmitReviewList(mode) {
+      const list = document.getElementById(`postSubReviewList`);
+      const btnW = document.getElementById(`btnPostFilterWrong`);
+      const btnA = document.getElementById(`btnPostFilterAll`);
+      if (btnW) btnW.classList.toggle(`active`, mode === `wrong`);
+      if (btnA) btnA.classList.toggle(`active`, mode === `all`);
+      if (!list || !lastSubmittedReview) return;
+      list.innerHTML = buildReviewCardsHtml(lastSubmittedReview, mode);
+      renderMathInContainer(list);
+    }
+
+    function closePostSubmitPanel() {
+      const panel = document.getElementById(`stuPostSubmitPanel`);
+      if (panel) panel.classList.add(`hidden`);
+    }
+
+    async function saveStudentManualTx() {
+      const stu = getCurrentStudent();
+      const colEl = document.getElementById(`stuManualTxCol`);
+      const scEl = document.getElementById(`stuManualTxScore`);
+      const noteEl = document.getElementById(`stuManualTxNote`);
+      const msgEl = document.getElementById(`stuManualTxMsg`);
+      const btn = document.getElementById(`btnSaveManualTx`);
+      if (!stu || !colEl || !scEl) return;
+
+      const rawVal = scEl.value.trim().replace(`,`, `.`);
+      const score = Number(rawVal);
+      if (rawVal === `` || isNaN(score) || score < 0 || score > 10) {
+        if (msgEl) { msgEl.style.color = `var(--error)`; msgEl.textContent = `Vui lòng nhập điểm hợp lệ từ 0 đến 10 (VD: 8.5).`; }
+        showToast(`Điểm phải từ 0 đến 10!`);
+        return;
+      }
+
+      const col = colEl.value || `TX1_HK1`;
+      const note = (noteEl ? noteEl.value.trim() : ``) || `Học sinh tự nhập`;
+      const roundedScore = Math.round(score * 100) / 100;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, `0`);
+      const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const roundLabel = `${col} | ${note}`;
+
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang lưu điểm...`; }
+      if (msgEl) { msgEl.style.color = `var(--on-surface-variant)`; msgEl.textContent = `Đang đồng bộ điểm ${roundedScore} vào cột ${col}...`; }
+
+      try {
+        const entry = {
+          timestamp: ts,
+          round: roundLabel,
+          maKyThi: col,
+          taiKhoan: stu.taiKhoan,
+          hoTen: stu.hoTen,
+          lop: stu.lop,
+          seatId: ``,
+          examCode: `TU_NHAP`,
+          correctCount: `Tự nhập`,
+          score: roundedScore,
+          violations: 0
+        };
+        appState.bangDiem.unshift(entry);
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `submitExam`,
+            round: roundLabel,
+            maKyThi: col,
+            taiKhoan: stu.taiKhoan,
+            hoTen: stu.hoTen,
+            lop: stu.lop,
+            seatId: ``,
+            examCode: `TU_NHAP`,
+            correctCount: `Tự nhập`,
+            score: roundedScore,
+            violations: 0,
+            chiTiet: JSON.stringify({ manualTx: true, col, note })
+          });
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+        }
+
+        await persistState();
+        renderStudentScorebook(stu);
+        scEl.value = ``;
+        if (noteEl) noteEl.value = ``;
+        if (msgEl) { msgEl.style.color = `var(--positive)`; msgEl.textContent = `✅ Đã lưu ${roundedScore} điểm vào cột ${col} và cập nhật ĐTB!`; }
+        showToast(`Đã lưu điểm ${roundedScore} vào ${col}!`);
+      } catch (e) {
+        if (msgEl) { msgEl.style.color = `var(--error)`; msgEl.textContent = `⚠ Chưa gửi được lên Sheet, điểm tạm lưu trên máy.`; }
+        showToast(`Lỗi đồng bộ điểm lên Sheet, em thử lại nhé!`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `💾 Lưu điểm thường xuyên`; }
+      }
     }
 
     function openStudentReview(rowIdx) {
       const stu = getCurrentStudent();
       if (!stu) return;
-      const rows = appState.bangDiem.filter(b => b.taiKhoan === stu.taiKhoan);
+      const rows = appState.bangDiem.filter(b => String(b.taiKhoan || ``).toLowerCase() === stu.taiKhoan.toLowerCase());
       const record = rows[rowIdx];
       if (!record) return;
 
@@ -3432,19 +4143,55 @@
       const list = document.getElementById(`stuReviewList`);
       if (!panel || !title || !list) return;
 
-      title.textContent = `Chi tiết bài làm — Đợt ${record.round} (Mã đề ${record.examCode}, Điểm ${Number(record.score).toFixed(2)})`;
-      const qs = buildQuestionsForCode(record.examCode);
-      list.innerHTML = qs.map(q => `
-        <div style="padding:var(--space-md); border:1px solid var(--outline-variant); border-radius:var(--rounded); background:var(--background);">
-          <div style="font-weight:700; margin-bottom:4px;">Câu ${q.id}: ${formatRichMathText(q.text)}</div>
-          <div style="font-size:0.875rem; color:var(--positive); font-weight:600; margin-bottom:4px;">Đáp án chuẩn: ${q.answer}</div>
-          <div style="font-size:0.85rem; color:var(--on-surface-variant);">Hướng dẫn: ${formatRichMathText(q.sol)}</div>
-        </div>
-      `).join(``);
+      // Tìm lại bộ câu hỏi & đáp án đã làm từ cache cục bộ hoặc trường answers/chiTiet
+      let cached = null;
+      try {
+        cached = JSON.parse(localStorage.getItem(`phongthi_rev_${stu.taiKhoan}_${record.examCode}`) || `null`);
+      } catch (e) {}
 
+      let ansObj = record.answers || null;
+      if (!ansObj && record.chiTiet && typeof record.chiTiet === `string`) {
+        try { ansObj = JSON.parse(record.chiTiet); } catch (e) {}
+      }
+      if (!ansObj && cached) {
+        ansObj = { mcq: cached.answersMcq || {}, tf: cached.answersTf || {} };
+      }
+
+      const qs = (cached && Array.isArray(cached.questions) && cached.questions.length > 0)
+        ? cached.questions
+        : buildQuestionsForCode(record.examCode);
+
+      activeDrawerReview = {
+        round: record.round,
+        examCode: record.examCode,
+        score: record.score,
+        questions: qs,
+        answersMcq: (ansObj && ansObj.mcq) ? ansObj.mcq : {},
+        answersTf: (ansObj && ansObj.tf) ? ansObj.tf : {},
+        hasUserAnswers: Boolean(ansObj && (Object.keys(ansObj.mcq || {}).length > 0 || Object.keys(ansObj.tf || {}).length > 0))
+      };
+
+      const wrongCount = qs.filter(q => !evaluateQuestionResult(q, activeDrawerReview.answersMcq, activeDrawerReview.answersTf).isCorrect).length;
+      const btnW = document.getElementById(`btnRevFilterWrong`);
+      const btnA = document.getElementById(`btnRevFilterAll`);
+      if (btnW) btnW.textContent = `❌ Chỉ câu sai (${wrongCount})`;
+      if (btnA) btnA.textContent = `📋 Xem tất cả (${qs.length})`;
+
+      title.textContent = `Chi tiết bài làm — ${record.round} (Mã đề ${record.examCode}, ${Number(record.score).toFixed(2)} đ)`;
       panel.classList.remove(`hidden`);
-      renderMathInContainer(panel);
+      renderDrawerReviewList(activeDrawerReview.hasUserAnswers && wrongCount > 0 ? `wrong` : `all`);
       panel.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function renderDrawerReviewList(mode) {
+      const list = document.getElementById(`stuReviewList`);
+      const btnW = document.getElementById(`btnRevFilterWrong`);
+      const btnA = document.getElementById(`btnRevFilterAll`);
+      if (btnW) btnW.classList.toggle(`active`, mode === `wrong`);
+      if (btnA) btnA.classList.toggle(`active`, mode === `all`);
+      if (!list || !activeDrawerReview) return;
+      list.innerHTML = buildReviewCardsHtml(activeDrawerReview, mode);
+      renderMathInContainer(list);
     }
 
     function closeReviewPanel() {
@@ -3488,6 +4235,10 @@
       showToast(`Đã đổi mật khẩu cho ${stu.taiKhoan}`);
     }
 
+    let draftSeatId = null;
+    let isSelectingSeatBusy = false;
+    let isStartingExamBusy = false;
+
     function openSeatSelector() {
       const stu = getCurrentStudent();
       if (!stu) return;
@@ -3504,12 +4255,14 @@
       const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
       const myExisting = Object.entries(roundLocks).find(([, v]) => v && v.taiKhoan === stu.taiKhoan);
       selectedSeatPending = myExisting ? myExisting[0] : null;
+      draftSeatId = null;
 
       renderStudentSeats();
       panel.scrollIntoView({ behavior: `smooth`, block: `start` });
     }
 
     function closeSeatSelector() {
+      draftSeatId = null;
       const panel = document.getElementById(`seatSelectorPanel`);
       if (panel) panel.classList.add(`hidden`);
     }
@@ -3518,18 +4271,35 @@
       const stu = getCurrentStudent();
       if (!stu) return;
       const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
+      const myExisting = Object.entries(roundLocks).find(([, v]) => v && v.taiKhoan === stu.taiKhoan);
+      const confirmedSeat = myExisting ? myExisting[0] : selectedSeatPending;
+      if (myExisting) selectedSeatPending = myExisting[0];
+
       const leftEl = document.getElementById(`stuLeftAisle`);
       const rightEl = document.getElementById(`stuRightAisle`);
       const confirmBox = document.getElementById(`seatConfirmBox`);
       const confirmTitle = document.getElementById(`seatConfirmTitle`);
       const confirmDesc = document.getElementById(`seatConfirmDesc`);
+      const btnStep1 = document.getElementById(`btnSaveSeatStep1`);
+      const btnStep2 = document.getElementById(`btnStartExamStep2`);
 
       const makeSeatHtml = (seatId) => {
         const lock = roundLocks[seatId];
         const isMine = lock && lock.taiKhoan === stu.taiKhoan;
         const isTaken = Boolean(lock && !isMine);
-        const cls = isMine ? `seat-btn seat-mine` : (isTaken ? `seat-btn seat-locked` : `seat-btn`);
-        const subText = isMine ? `Ghế của em` : (isTaken ? lock.hoTen.split(` `).slice(-2).join(` `) : `Còn trống`);
+        const isDraft = Boolean(draftSeatId && draftSeatId === seatId && !isTaken);
+        let cls = `seat-btn`;
+        let subText = `Còn trống`;
+        if (isDraft) {
+          cls = `seat-btn seat-draft`;
+          subText = `Đang chọn`;
+        } else if (isMine) {
+          cls = `seat-btn seat-mine`;
+          subText = `Đã lưu`;
+        } else if (isTaken) {
+          cls = `seat-btn seat-locked`;
+          subText = lock.hoTen.split(` `).slice(-2).join(` `);
+        }
         return `<button type="button" class="${cls}" ${isTaken ? `disabled` : ``} onclick="selectSeat('${seatId}')">
           <span class="seat-code">${seatId}</span>
           <span class="seat-sub">${subText}</span>
@@ -3539,94 +4309,157 @@
       if (leftEl) leftEl.innerHTML = ALL_SEATS.slice(0, 24).map(makeSeatHtml).join(``);
       if (rightEl) rightEl.innerHTML = ALL_SEATS.slice(24, 48).map(makeSeatHtml).join(``);
 
-      if (selectedSeatPending && confirmBox && confirmTitle && confirmDesc) {
-        const assignedCode = appState.seatCodes[selectedSeatPending] || `12B2_01`;
+      if (!confirmBox || !confirmTitle || !confirmDesc) return;
+
+      // Trường hợp 1: Học sinh đang chạm thử 1 ghế mới (chưa bấm Lưu chỗ ngồi)
+      if (draftSeatId && draftSeatId !== confirmedSeat) {
         confirmBox.classList.remove(`hidden`);
-        confirmTitle.textContent = `Đã khóa ghế ${selectedSeatPending} — Nhận mã đề ${assignedCode}`;
-        confirmDesc.textContent = `Vị trí ${selectedSeatPending} đã được khóa riêng cho ${stu.hoTen}. Nhấn nút bên cạnh để vào phòng thi toàn màn hình.`;
-      } else if (confirmBox) {
-        confirmBox.classList.add(`hidden`);
+        confirmTitle.textContent = `Bước 1: Em đang chọn ghế ${draftSeatId}`;
+        confirmDesc.textContent = `Kiểm tra đúng bàn em đang ngồi rồi bấm Lưu chỗ ngồi bên dưới (nếu chọn nhầm, chạm sang bàn khác ngay).`;
+        if (btnStep1) {
+          btnStep1.classList.remove(`hidden`);
+          btnStep1.textContent = `📌 Bước 1: Lưu chỗ ngồi ${draftSeatId}`;
+        }
+        if (btnStep2) btnStep2.classList.add(`hidden`);
+        return;
+      }
+
+      // Trường hợp 2: Đã lưu xong chỗ ngồi trên hệ thống -> mở Bước 2: Bắt đầu vào thi
+      if (confirmedSeat) {
+        confirmBox.classList.remove(`hidden`);
+        confirmTitle.textContent = `✅ Đã lưu chỗ ngồi của em: Ghế ${confirmedSeat}`;
+        confirmDesc.textContent = `Vị trí ${confirmedSeat} đã lưu cho ${stu.hoTen}. Nếu ngồi nhầm bàn, em vẫn có thể chạm bàn khác để lưu lại trước khi bấm vào thi.`;
+        if (btnStep1) btnStep1.classList.add(`hidden`);
+        if (btnStep2) {
+          btnStep2.classList.remove(`hidden`);
+          btnStep2.textContent = `🚀 Bước 2: Bắt đầu vào thi`;
+        }
+        return;
+      }
+
+      confirmBox.classList.add(`hidden`);
+    }
+
+    // Bước 1A: Chạm chọn ghế cục bộ (tức thì, không gọi mạng -> không bao giờ bị treo khi bấm nhầm!)
+    function selectSeat(seatId) {
+      if (isSelectingSeatBusy || isStartingExamBusy) return;
+      const stu = getCurrentStudent();
+      if (!stu) return;
+      const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
+      if (roundLocks[seatId] && roundLocks[seatId].taiKhoan !== stu.taiKhoan) {
+        showToast(`Ghế ${seatId} đã có bạn khác lưu! Em chọn ghế trống khác nhé.`);
+        renderStudentSeats();
+        return;
+      }
+      draftSeatId = seatId;
+      renderStudentSeats();
+    }
+
+    // Bước 1B: Bấm "Lưu chỗ ngồi của em" -> khóa ghế an toàn trên Sheet (có timeout chống treo)
+    async function confirmAndSaveSeat() {
+      if (isSelectingSeatBusy) return;
+      const stu = getCurrentStudent();
+      const seatId = draftSeatId;
+      if (!stu || !seatId) return;
+
+      if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
+      const roundLocks = appState.seatLocks[getActiveSeatLockKey()];
+      if (roundLocks[seatId] && roundLocks[seatId].taiKhoan !== stu.taiKhoan) {
+        draftSeatId = null;
+        showToast(`Ghế ${seatId} vừa có bạn khác lưu! Em hãy chọn ghế trống khác.`);
+        renderStudentSeats();
+        return;
+      }
+
+      const btn1 = document.getElementById(`btnSaveSeatStep1`);
+      isSelectingSeatBusy = true;
+      if (btn1) { btn1.disabled = true; btn1.textContent = `⏳ Chờ kết nối... Đang lưu ghế ${seatId}`; }
+      showToast(`⏳ Chờ kết nối... Đang lưu ghế ${seatId}`);
+
+      try {
+        if (isCloudSyncEnabled()) {
+          let res = null;
+          try {
+            res = await gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: seatId, lop: stu.lop });
+          } catch (e) {
+            showToast(`⚠ Mạng chậm hoặc nhiều bạn bấm cùng lúc — em bấm Lưu chỗ ngồi lại nhé!`);
+            return;
+          }
+          if (res && res.status === `conflict`) {
+            draftSeatId = null;
+            showToast(res.message || `⚠ Ghế ${seatId} vừa có bạn khác lưu trước! Em hãy chọn ghế trống khác.`);
+            await pollLiveFromCloud().catch(() => {});
+            renderStudentSeats();
+            return;
+          }
+          if (res && res.status === `success` && res.gheDaChon) {
+            appState.seatLocks[getActiveSeatLockKey()] = res.gheDaChon;
+          }
+        }
+
+        // Cập nhật trạng thái ghế của em (giải phóng ghế cũ nếu em vừa đổi bàn)
+        const curLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
+        Object.keys(curLocks).forEach(k => {
+          if (k !== seatId && curLocks[k] && curLocks[k].taiKhoan === stu.taiKhoan) delete curLocks[k];
+        });
+        curLocks[seatId] = {
+          taiKhoan: stu.taiKhoan,
+          hoTen: stu.hoTen,
+          lop: stu.lop,
+          status: `SanSang`,
+          violations: 0,
+          score: null
+        };
+        appState.seatLocks[getActiveSeatLockKey()] = curLocks;
+        selectedSeatPending = seatId;
+        draftSeatId = null;
+        await persistState();
+        renderStudentSeats();
+        showToast(`✅ Đã lưu ghế ${seatId}! Khi sẵn sàng em bấm "Bước 2: Bắt đầu vào thi".`);
+      } finally {
+        isSelectingSeatBusy = false;
+        if (btn1) { btn1.disabled = false; }
       }
     }
 
-    let isSelectingSeatBusy = false;
-    async function selectSeat(seatId) {
-      if (isSelectingSeatBusy) return;
+    // =========================================================================
+    // 6. EXAM ROOM & ANTI-CHEAT RUNTIME (BƯỚC 2: VÀO THI)
+    // =========================================================================
+    async function startSelectedExam() {
+      if (isStartingExamBusy || isSelectingSeatBusy) return;
       const stu = getCurrentStudent();
-      if (!stu) return;
-      if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
-      const roundLocks = appState.seatLocks[getActiveSeatLockKey()];
-
-      // Real-time lock guard
-      if (roundLocks[seatId] && roundLocks[seatId].taiKhoan !== stu.taiKhoan) {
-        showToast(`Ghế ${seatId} vừa có bạn khác chọn! Vui lòng chọn ghế khác.`);
-        renderStudentSeats();
+      if (!stu || !selectedSeatPending) {
+        showToast(`Em hãy chọn và lưu chỗ ngồi ở Bước 1 trước khi vào thi!`);
         return;
       }
 
       const overlay = document.getElementById(`seatConnectingOverlay`);
       const ovTitle = document.getElementById(`seatConnectingTitle`);
       const ovSub = document.getElementById(`seatConnectingSub`);
-      isSelectingSeatBusy = true;
-      if (ovTitle) ovTitle.textContent = `⏳ Chờ kết nối ghế ${seatId}...`;
-      if (ovSub) ovSub.textContent = `Đang khóa vị trí bàn ngồi trên hệ thống, bài thi sẽ tự động mở ngay sau đó.`;
+      const btn2 = document.getElementById(`btnStartExamStep2`);
+      isStartingExamBusy = true;
+      if (btn2) { btn2.disabled = true; btn2.textContent = `⏳ Đang tải đề thi...`; }
+      if (ovTitle) ovTitle.textContent = `⏳ Chờ kết nối tải đề thi (Ghế ${selectedSeatPending})...`;
+      if (ovSub) ovSub.textContent = `Bài thi đang được mở tự động, em giữ nguyên màn hình nhé.`;
       if (overlay) overlay.classList.remove(`hidden`);
 
-      try {
-        // Release previous seat if student moved before starting
-        Object.keys(roundLocks).forEach(k => {
-          if (roundLocks[k] && roundLocks[k].taiKhoan === stu.taiKhoan) delete roundLocks[k];
-        });
-
-        if (isCloudSyncEnabled()) {
-          try {
-            const res = await gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: seatId, lop: stu.lop });
-            if (res && res.status === `conflict`) {
-              showToast(res.message || `Ghế ${seatId} vừa có bạn khác chọn!`);
-              await pollLiveFromCloud();
-              return;
-            }
-            if (res && res.status === `success` && res.gheDaChon) {
-              appState.seatLocks[getActiveSeatLockKey()] = res.gheDaChon;
-            }
-          } catch (e) {
-            showToast(`⚠ Lỗi kết nối Google Sheet khi chọn ghế, em chạm chọn lại nhé!`);
-            return;
-          }
-        }
-        if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
-        appState.seatLocks[getActiveSeatLockKey()][seatId] = {
-          taiKhoan: stu.taiKhoan,
-          hoTen: stu.hoTen,
-          lop: stu.lop,
-          status: `DangThi`,
-          violations: 0,
-          score: null
-        };
-        selectedSeatPending = seatId;
-        await persistState();
-        renderStudentSeats();
-
-        // Tự động tải đề và vào bài thi luôn, không cần bấm thêm nút nào
-        if (ovTitle) ovTitle.textContent = `✅ Đã kết nối ghế ${seatId} — Đang mở đề thi...`;
-        if (ovSub) ovSub.textContent = `Vui lòng giữ nguyên màn hình, bài thi đang được mở tự động.`;
-        await startSelectedExam();
-      } finally {
-        isSelectingSeatBusy = false;
-        if (overlay) overlay.classList.add(`hidden`);
-      }
-    }
-
-    // =========================================================================
-    // 6. EXAM ROOM & ANTI-CHEAT RUNTIME
-    // =========================================================================
-    async function startSelectedExam() {
-      const stu = getCurrentStudent();
-      if (!stu || !selectedSeatPending) return;
+      let questions = null;
       const examCode = appState.seatCodes[selectedSeatPending] || getActiveExamCodes()[0] || `12B2_01`;
-      showToast(`Đang tải đề ${examCode} (${appState.round})...`);
-      const fetched = await fetchQuestionsByColAK(examCode, appState.round, false);
-      const questions = fetched.questions;
+      try {
+        const fetched = await fetchQuestionsByColAK(examCode, appState.round, false);
+        questions = fetched.questions;
+      } catch (e) {
+        showToast(`⚠ Lỗi tải đề do mạng chậm, em bấm "Bước 2: Bắt đầu vào thi" lại nhé!`);
+        return;
+      } finally {
+        isStartingExamBusy = false;
+        if (overlay) overlay.classList.add(`hidden`);
+        if (btn2) { btn2.disabled = false; btn2.textContent = `🚀 Bước 2: Bắt đầu vào thi`; }
+      }
+      if (!questions || !questions.length) {
+        showToast(`Không tìm thấy câu hỏi cho mã đề ${examCode}, em báo giáo viên nhé!`);
+        return;
+      }
 
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -3728,7 +4561,23 @@
           return `<article class="question-card" id="qcard-${q.id}">
             <div class="q-header">
               <span class="badge badge-primary">Phần I • Câu ${q.id}</span>
-              <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
+                <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 1)">🚩 Báo lỗi</button>
+              </div>
+            </div>
+            <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
+              <div style="font-size:0.8rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} cho giáo viên xử lý sau khi thi:</div>
+              <div class="q-report-chips">
+                <button type="button" class="q-report-chip active" onclick="pickReportReason(${q.id}, 'Đề sai / thiếu dữ kiện', this)">Đề sai / thiếu dữ kiện</button>
+                <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Không có đáp án đúng', this)">Không có đáp án đúng</button>
+                <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Lỗi ảnh / công thức', this)">Lỗi ảnh / công thức</button>
+              </div>
+              <input id="repNoteQ_${q.id}" type="text" class="field-input" style="min-height:38px; font-size:0.85rem;" placeholder="Ghi chú thêm (không bắt buộc)...">
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="submitQuestionErrorReport(${q.id}, 1)">Gửi báo lỗi</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleQuestionReportBox(${q.id}, 1)">Đóng</button>
+              </div>
             </div>
             <div class="q-title">${formatRichMathText(q.text)}</div>
             ${buildImageHtml(q.imgId)}
@@ -3749,7 +4598,20 @@
         return `<article class="question-card" id="qcard-${q.id}">
           <div class="q-header">
             <span class="badge badge-emerald">Phần II (Đúng/Sai) • Câu ${q.id}</span>
-            <span class="field-hint">Chọn Đúng hoặc Sai cho từng ý</span>
+            <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 2)">🚩 Báo lỗi</button>
+          </div>
+          <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
+            <div style="font-size:0.8rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} (Đúng/Sai) cho giáo viên xử lý sau khi thi:</div>
+            <div class="q-report-chips">
+              <button type="button" class="q-report-chip active" onclick="pickReportReason(${q.id}, 'Đề sai / thiếu dữ kiện', this)">Đề sai / thiếu dữ kiện</button>
+              <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Mệnh đề bị nhầm', this)">Mệnh đề bị nhầm</button>
+              <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Lỗi ảnh / công thức', this)">Lỗi ảnh / công thức</button>
+            </div>
+            <input id="repNoteQ_${q.id}" type="text" class="field-input" style="min-height:38px; font-size:0.85rem;" placeholder="Ghi chú ý a/b/c/d bị lỗi (không bắt buộc)...">
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="submitQuestionErrorReport(${q.id}, 2)">Gửi báo lỗi</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleQuestionReportBox(${q.id}, 2)">Đóng</button>
+            </div>
           </div>
           <div class="q-title">${formatRichMathText(q.text)}</div>
           ${buildImageHtml(q.imgId)}
@@ -3827,7 +4689,7 @@
       }).join(``);
       if (nav) nav.innerHTML = htmlPills;
       if (prog) prog.textContent = `${doneCount}/${qs.length} câu`;
-      if (bottomSum) bottomSum.textContent = `Đã hoàn thành ${doneCount}/${qs.length} câu. Chạm số câu ở trên để kiểm tra lại trước khi nộp.`;
+      if (bottomSum) bottomSum.textContent = `Đã lưu ${doneCount}/${qs.length} câu • Hệ thống tự động thu bài khi hết giờ.`;
     }
 
     function chooseMcq(qId, key, btnEl) {
@@ -3960,7 +4822,24 @@
         document.exitFullscreen().catch(() => {});
       }
 
+      const submittedReviewPayload = {
+        round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
+        examCode: rt.examCode,
+        seatId: rt.seatId,
+        score: Number(totalScore.toFixed(2)),
+        correctCount: `${correctItems}/${rt.questions.length}`,
+        violations: rt.violations,
+        autoSubmitted: Boolean(autoSubmitted),
+        questions: rt.questions,
+        answersMcq: rt.answersMcq || {},
+        answersTf: rt.answersTf || {}
+      };
+      try {
+        localStorage.setItem(`phongthi_rev_${stu.taiKhoan}_${rt.examCode}`, JSON.stringify(submittedReviewPayload));
+      } catch (e) {}
+
       openStudentPortal();
+      openPostSubmitReview(submittedReviewPayload);
       showToast(autoSubmitted
         ? `Hệ thống đã tự động thu bài. Điểm: ${totalScore.toFixed(2)} đ`
         : `Nộp bài thành công! Điểm của em: ${totalScore.toFixed(2)} đ`
@@ -4210,7 +5089,8 @@
         results: [`tabBtnResults`, `admTabResults`],
         preview: [`tabBtnPreview`, `admTabPreview`],
         students: [`tabBtnStudents`, `admTabStudents`],
-        gradebook: [`tabBtnGradebook`, `admTabGradebook`]
+        gradebook: [`tabBtnGradebook`, `admTabGradebook`],
+        errors: [`tabBtnErrors`, `admTabErrors`]
       };
       Object.entries(map).forEach(([k, [btnId, panelId]]) => {
         const b = document.getElementById(btnId);
@@ -4219,6 +5099,7 @@
         if (p) p.classList.toggle(`hidden`, k !== tab);
       });
       if (tab === `preview`) renderAdminPreview();
+      if (tab === `errors`) renderAdminErrors();
     }
 
     function renderAdminAll() {
@@ -4259,6 +5140,218 @@
       renderAdminStudents();
       renderAdminGradebook();
       renderAssignedClassSwitchers();
+      renderAdminErrors();
+    }
+
+    // =========================================================================
+    // 7B. BÁO LỖI CÂU HỎI (HỌC SINH) & XỬ LÝ CỘNG ĐIỂM (GIÁO VIÊN)
+    // =========================================================================
+    const selectedReportReasons = {};
+
+    function toggleQuestionReportBox(qId) {
+      const box = document.getElementById(`repBoxQ_${qId}`);
+      if (box) box.classList.toggle(`hidden`);
+    }
+
+    function pickReportReason(qId, reason, btnEl) {
+      selectedReportReasons[qId] = reason;
+      const box = document.getElementById(`repBoxQ_${qId}`);
+      if (box) {
+        box.querySelectorAll(`.q-report-chip`).forEach(c => c.classList.remove(`active`));
+      }
+      if (btnEl) btnEl.classList.add(`active`);
+    }
+
+    async function submitQuestionErrorReport(qId, qType) {
+      const stu = getCurrentStudent();
+      if (!stu || !activeExamRuntime) return;
+      const qObj = (activeExamRuntime.questions || []).find(x => Number(x.id) === Number(qId));
+      const reason = selectedReportReasons[qId] || `Đề sai / thiếu dữ kiện`;
+      const noteEl = document.getElementById(`repNoteQ_${qId}`);
+      const note = noteEl ? noteEl.value.trim() : ``;
+      const fullReason = note ? `${reason} — ${note}` : reason;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, `0`);
+      const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      const rep = {
+        id: `ERR_${Date.now()}_${qId}`,
+        timestamp: ts,
+        round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
+        nhomDe: appState.round,
+        examCode: activeExamRuntime.examCode,
+        qId: Number(qId),
+        qType: Number(qType) || 1,
+        qText: qObj ? String(qObj.text || ``).slice(0, 260) : `Câu ${qId}`,
+        reason: fullReason,
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        status: `ChoXuLy`,
+        awardedPoints: 0
+      };
+
+      if (!Array.isArray(appState.errorReports)) appState.errorReports = [];
+      appState.errorReports.unshift(rep);
+      await persistState();
+
+      const btn = document.getElementById(`btnRepQ_${qId}`);
+      const box = document.getElementById(`repBoxQ_${qId}`);
+      if (btn) { btn.textContent = `🚩 Đã báo lỗi`; btn.classList.add(`reported`); }
+      if (box) box.classList.add(`hidden`);
+      showToast(`Đã gửi báo lỗi Câu ${qId} cho giáo viên! Em tiếp tục làm bài nhé.`);
+
+      if (isCloudSyncEnabled()) {
+        gasPost(Object.assign({ action: `reportQuestionError` }, rep)).catch(() => {});
+      }
+    }
+
+    async function reportErrorFromReview(qId, qType, examCode, roundLabel, btnEl) {
+      const stu = getCurrentStudent();
+      if (!stu) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, `0`);
+      const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const rep = {
+        id: `ERR_${Date.now()}_${qId}`,
+        timestamp: ts,
+        round: roundLabel || appState.round,
+        nhomDe: appState.round,
+        examCode: examCode || ``,
+        qId: Number(qId),
+        qType: Number(qType) || 1,
+        qText: `Báo lỗi từ màn hình xem lại — Câu ${qId}`,
+        reason: `Báo lỗi đáp án / nội dung sau khi nộp bài`,
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        status: `ChoXuLy`,
+        awardedPoints: 0
+      };
+      if (!Array.isArray(appState.errorReports)) appState.errorReports = [];
+      appState.errorReports.unshift(rep);
+      await persistState();
+      if (btnEl) { btnEl.textContent = `🚩 Đã gửi báo lỗi`; btnEl.disabled = true; btnEl.classList.add(`reported`); }
+      showToast(`Đã gửi báo lỗi Câu ${qId} để giáo viên kiểm tra!`);
+      if (isCloudSyncEnabled()) {
+        gasPost(Object.assign({ action: `reportQuestionError` }, rep)).catch(() => {});
+      }
+    }
+
+    function renderAdminErrors() {
+      const listEl = document.getElementById(`admErrorsList`);
+      const badgeEl = document.getElementById(`admErrorBadge`);
+      const filterEl = document.getElementById(`admErrorFilter`);
+      const all = Array.isArray(appState.errorReports) ? appState.errorReports : [];
+      const pendingCount = all.filter(r => r.status === `ChoXuLy`).length;
+
+      if (badgeEl) {
+        badgeEl.textContent = String(pendingCount);
+        badgeEl.classList.toggle(`hidden`, pendingCount === 0);
+      }
+      if (!listEl) return;
+
+      const filterVal = filterEl ? filterEl.value : `ALL`;
+      const filtered = all.filter(r => {
+        if (filterVal === `ChoXuLy`) return r.status === `ChoXuLy`;
+        if (filterVal === `DaCongDiem`) return r.status === `DaCongDiem`;
+        if (filterVal === `DaXuLy`) return r.status !== `ChoXuLy` && r.status !== `DaCongDiem`;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="field-hint" style="text-align:center; padding:24px; border:1px dashed var(--outline-variant); border-radius:12px;">Chưa có báo lỗi câu hỏi nào trong mục này. Khi học sinh bấm <strong>🚩 Báo lỗi</strong> trong lúc thi hoặc lúc xem lại bài, danh sách sẽ tự hiện tại đây.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        const bonus = (Number(r.qType) === 2) ? 1.0 : 0.5;
+        let statusBadge = `<span class="badge badge-warning">⏳ Chờ thầy xử lý</span>`;
+        if (r.status === `DaCongDiem`) statusBadge = `<span class="badge badge-emerald">✅ Đã xác nhận &amp; cộng +${bonus}đ</span>`;
+        else if (r.status === `GhiNhanKhongCong`) statusBadge = `<span class="badge badge-primary">✔ Đã ghi nhận lỗi (Không cộng điểm)</span>`;
+        else if (r.status === `TuChoi`) statusBadge = `<span class="badge badge-neutral">✖ Đã từ chối (Đề đúng)</span>`;
+
+        const actionBtns = (r.status === `ChoXuLy`)
+          ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+              <button type="button" class="btn btn-emerald btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'award')">✅ Xác nhận lỗi &amp; Cộng +${bonus}đ cho mã đề ${r.examCode}</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'keep')">✔ Xác nhận lỗi (Không cộng điểm)</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'reject')">✖ Từ chối (Đề đúng)</button>
+            </div>`
+          : ``;
+
+        return `<div style="padding:14px 16px; border:1.5px solid ${r.status === 'ChoXuLy' ? '#fdba74' : '#e2e8f0'}; background:${r.status === 'ChoXuLy' ? '#fffbeb' : '#ffffff'}; border-radius:14px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span class="badge badge-primary mono">${r.examCode || 'Chưa rõ đề'}</span>
+              <span class="badge badge-error">Câu ${r.qId} (${Number(r.qType) === 2 ? 'Đúng/Sai' : 'Trắc nghiệm'})</span>
+              <span class="badge badge-neutral">${r.lop || ''} • ${r.hoTen || r.taiKhoan}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="field-hint" style="font-size:0.76rem;">${r.timestamp || ''}</span>
+              ${statusBadge}
+            </div>
+          </div>
+          <div style="font-size:0.88rem; color:#9a3412; font-weight:700; margin-bottom:4px;">Lý do HS báo: ${r.reason || ''}</div>
+          <div style="font-size:0.86rem; color:var(--on-surface-variant);">Nội dung câu hỏi: ${formatRichMathText(r.qText || '')}</div>
+          ${actionBtns}
+        </div>`;
+      }).join(``);
+      renderMathInContainer(listEl);
+    }
+
+    async function resolveQuestionErrorReport(reportId, decision) {
+      const rep = (appState.errorReports || []).find(r => r.id === reportId);
+      if (!rep) return;
+      const bonus = (Number(rep.qType) === 2) ? 1.0 : 0.5;
+      let affectedCount = 0;
+
+      if (decision === `award`) {
+        rep.status = `DaCongDiem`;
+        rep.awardedPoints = bonus;
+        (appState.bangDiem || []).forEach(b => {
+          if (String(b.examCode || ``).trim() === String(rep.examCode || ``).trim() && b.examCode !== `TU_NHAP`) {
+            if (!Array.isArray(b.awardedErrors)) b.awardedErrors = [];
+            if (!b.awardedErrors.includes(reportId)) {
+              const oldSc = Number(b.score || 0);
+              b.score = Math.min(10, Math.round((oldSc + bonus) * 100) / 100);
+              b.awardedErrors.push(reportId);
+              affectedCount++;
+            }
+          }
+        });
+      } else if (decision === `keep`) {
+        rep.status = `GhiNhanKhongCong`;
+        rep.awardedPoints = 0;
+      } else {
+        rep.status = `TuChoi`;
+        rep.awardedPoints = 0;
+      }
+
+      if (isCloudSyncEnabled()) {
+        try {
+          const res = await gasPost({
+            action: `resolveQuestionError`,
+            id: reportId,
+            decision: decision,
+            examCode: rep.examCode,
+            round: rep.round,
+            qId: rep.qId,
+            bonus: decision === `award` ? bonus : 0
+          });
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+          if (res && Array.isArray(res.errorReports)) appState.errorReports = res.errorReports;
+        } catch (e) {}
+      }
+
+      await persistState();
+      renderAdminAll();
+      if (decision === `award`) {
+        showToast(`✅ Đã xác nhận lỗi Câu ${rep.qId} (${rep.examCode}) và cộng +${bonus}đ cho ${affectedCount} bài thi!`);
+      } else if (decision === `keep`) {
+        showToast(`✔ Đã ghi nhận lỗi Câu ${rep.qId} (giữ nguyên điểm cũ).`);
+      } else {
+        showToast(`✖ Đã từ chối báo lỗi Câu ${rep.qId}.`);
+      }
     }
 
     function renderAdminMatrix() {
