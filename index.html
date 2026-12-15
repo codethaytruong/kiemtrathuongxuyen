@@ -1943,6 +1943,42 @@
           </div>
         </div>
       </div>
+
+      <!-- Lịch sử bài làm & Xem lại chi tiết (chuyển sang Tab Phòng thi) -->
+      <div class="card">
+        <h3 style="font-size:1rem; margin-bottom:4px;">📝 Lịch sử bài làm (BangDiem)</h3>
+        <p class="field-hint" style="font-size:0.78rem; margin-bottom:10px;">Vuốt ngang để xem chi tiết và bấm <strong>Xem lại</strong> hướng dẫn giải.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Đợt thi</th>
+                <th>Mã đề</th>
+                <th>Ghế</th>
+                <th>Đúng</th>
+                <th>Điểm</th>
+                <th>Thoát</th>
+                <th>Xem lại</th>
+              </tr>
+            </thead>
+            <tbody id="stuScoreBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Review drawer -->
+      <div id="stuReviewPanel" class="card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+          <h3 id="stuReviewTitle" style="font-size:0.98rem;">Chi tiết bài làm &amp; Hướng dẫn giải</h3>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeReviewPanel()">Đóng</button>
+        </div>
+        <div class="review-filter-bar" id="stuRevFilterBar" role="tablist">
+          <button type="button" class="review-filter-btn active" id="btnRevFilterWrong" onclick="renderDrawerReviewList('wrong')">❌ Chỉ câu sai</button>
+          <button type="button" class="review-filter-btn" id="btnRevFilterAll" onclick="renderDrawerReviewList('all')">📋 Xem tất cả</button>
+        </div>
+        <div id="stuReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
     </div>
 
     <!-- TAB 2: SỔ ĐIỂM -->
@@ -2015,39 +2051,42 @@
         </div>
       </div>
 
-      <div class="card">
-        <h3 style="font-size:1rem; margin-bottom:4px;">📝 Lịch sử bài làm (BangDiem)</h3>
-        <p class="field-hint" style="font-size:0.78rem; margin-bottom:10px;">Vuốt ngang để xem chi tiết và bấm <strong>Xem lại</strong> hướng dẫn giải.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Thời gian</th>
-                <th>Đợt thi</th>
-                <th>Mã đề</th>
-                <th>Ghế</th>
-                <th>Đúng</th>
-                <th>Điểm</th>
-                <th>Thoát</th>
-                <th>Xem lại</th>
-              </tr>
-            </thead>
-            <tbody id="stuScoreBody"></tbody>
-          </table>
-        </div>
-      </div>
+      <!-- GÓC TÂM SỰ & GỬI ẢNH MINH CHỨNG CHO THẦY (Lưu thẳng vào Google Drive & Sheet của thầy) -->
+      <div class="card" style="border:1.5px solid #fbcfe8; background:linear-gradient(180deg, #fff1f2 0%, #ffffff 35%);">
+        <h3 style="font-size:1.02rem; margin-bottom:4px; color:#9d174d;">💌 Tâm sự &amp; Gửi minh chứng cho thầy</h3>
+        <p class="field-hint" style="font-size:0.8rem; margin-bottom:10px;">Em muốn xin nâng điểm, thi gỡ, thắc mắc bài học hay gửi ảnh vở ghi / phiếu bài tập làm minh chứng? Viết và đính kèm ảnh tại đây — tin sẽ gửi thẳng về kho của thầy.</p>
 
-      <!-- Review drawer -->
-      <div id="stuReviewPanel" class="card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
-          <h3 id="stuReviewTitle" style="font-size:0.98rem;">Chi tiết bài làm &amp; Hướng dẫn giải</h3>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="closeReviewPanel()">Đóng</button>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="stuConfideChips">
+          <button type="button" class="q-report-chip active" onclick="pickConfideTopic('📈 Xin nâng / gỡ điểm', this)">📈 Xin nâng / gỡ điểm</button>
+          <button type="button" class="q-report-chip" onclick="pickConfideTopic('📸 Gửi minh chứng bài làm', this)">📸 Gửi minh chứng bài làm</button>
+          <button type="button" class="q-report-chip" onclick="pickConfideTopic('❓ Thắc mắc điểm / bài học', this)">❓ Thắc mắc điểm / bài học</button>
+          <button type="button" class="q-report-chip" onclick="pickConfideTopic('💬 Tâm sự riêng với thầy', this)">💬 Tâm sự riêng với thầy</button>
         </div>
-        <div class="review-filter-bar" id="stuRevFilterBar" role="tablist">
-          <button type="button" class="review-filter-btn active" id="btnRevFilterWrong" onclick="renderDrawerReviewList('wrong')">❌ Chỉ câu sai</button>
-          <button type="button" class="review-filter-btn" id="btnRevFilterAll" onclick="renderDrawerReviewList('all')">📋 Xem tất cả</button>
+
+        <div class="field-group" style="margin-bottom:10px;">
+          <label class="field-label" for="stuConfideText">Lời nhắn gửi thầy</label>
+          <textarea id="stuConfideText" rows="3" class="field-input" style="min-height:84px; padding:10px; font-size:16px; line-height:1.45; resize:vertical;" placeholder="VD: Thầy ơi em muốn xin làm thêm bài để nâng điểm TX1, em gửi kèm ảnh bài tập em đã tự giải ở nhà làm minh chứng ạ..."></textarea>
         </div>
-        <div id="stuReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label" style="display:block; margin-bottom:6px;">📸 Ảnh minh chứng (tùy chọn — ảnh vở ghi, bài làm...)</label>
+          <label for="stuConfideFile" class="btn btn-secondary btn-sm" style="width:100%; min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; border-style:dashed;">
+            <span>📷 Chọn ảnh hoặc chụp ảnh minh chứng</span>
+          </label>
+          <input id="stuConfideFile" type="file" accept="image/*" style="display:none;" onchange="handleConfideImageSelect(this)">
+          <div id="stuConfideImgPreviewWrap" class="hidden" style="margin-top:8px; position:relative; display:inline-block; max-width:100%;">
+            <img id="stuConfideImgPreview" src="" alt="Ảnh minh chứng" style="max-width:100%; max-height:220px; border-radius:10px; border:1.5px solid #cbd5e1; display:block;">
+            <button type="button" class="btn btn-danger btn-sm" style="margin-top:6px; min-height:32px; font-size:0.78rem;" onclick="clearConfideImage()">✕ Bỏ ảnh này</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btnSendConfide" style="width:100%; min-height:46px; background:linear-gradient(135deg, #db2777 0%, #9333ea 100%); border:none;" onclick="submitStudentConfession()">📤 Gửi tâm sự &amp; minh chứng cho thầy</button>
+        <div id="stuConfideMsg" class="field-hint" style="margin-top:6px;"></div>
+
+        <div id="stuConfideHistoryWrap" style="margin-top:14px; padding-top:12px; border-top:1px dashed #fbcfe8;">
+          <div style="font-size:0.8rem; font-weight:700; color:#831843; margin-bottom:8px;">📬 Các lời nhắn em đã gửi thầy</div>
+          <div id="stuConfideHistory" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
       </div>
     </div>
 
@@ -2285,6 +2324,7 @@
       <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">👥 4. Tài khoản học sinh</button>
       <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">📒 5. Sổ điểm HK1/HK2</button>
       <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề thi <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
+      <button type="button" class="tab-btn" id="tabBtnConfide" onclick="switchAdminTab('confide')">💌 7. Tâm sự &amp; Minh chứng <span id="admConfideBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
     </div>
 
     <!-- Tab 1: 4x6 Seating Matrix + Per-Class Seat Viewer Before Dealing Exams -->
@@ -2467,6 +2507,25 @@
         </div>
       </div>
       <div id="admErrorsList" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+
+    <!-- Tab 7: Student Confessions & Proof Images (TamSu_MinhChung + Drive) -->
+    <div id="admTabConfide" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+        <div>
+          <h3 style="font-size:1.1rem;">💌 Hộp thư Tâm sự &amp; Ảnh Minh chứng Học sinh (Drive + Sheet)</h3>
+          <p class="field-hint">Mọi lời nhắn xin nâng điểm và ảnh minh chứng học sinh gửi được tự động lưu vào thư mục <strong>MinhChung_TamSu_HS</strong> trong Google Drive của thầy và tab <code>TamSu_MinhChung</code>.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="admConfideFilter" class="field-select" style="min-height:38px; width:auto;" onchange="renderAdminConfessions()">
+            <option value="ALL">Tất cả lời nhắn</option>
+            <option value="Moi">Chưa xem</option>
+            <option value="DaXem">Đã xem / Đã phản hồi</option>
+          </select>
+          <a href="https://drive.google.com/drive/folders/1zFOfUgf0a2zCVJU6kWht-77q8hnRI2M5" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">📁 Mở kho Drive</a>
+        </div>
+      </div>
+      <div id="admConfideList" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
   </section>
 
@@ -2786,6 +2845,7 @@
         appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
         if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
         if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
+        if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
         if (data.diemTruong) appState.diemTruong = data.diemTruong;
         if (data.quyTacTinhDiem) appState.quyTacTinhDiem = data.quyTacTinhDiem;
         updateSyncBadges(true, `🟢 Đã đồng bộ (${new Date().toLocaleTimeString('vi-VN')})`);
@@ -2837,9 +2897,10 @@
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
           if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
+          if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
           updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
           refreshStudentScheduleUI();
-          if (myStu) renderStudentScorebook(myStu);
+          if (myStu) { renderStudentScorebook(myStu); renderStudentConfessions(); }
           if (!document.getElementById(`seatSelectorPanel`).classList.contains(`hidden`)) {
             renderStudentSeats();
           }
@@ -2848,6 +2909,7 @@
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
           if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
+          if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
           renderAssignedClassSwitchers();
           if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
@@ -2855,6 +2917,7 @@
           } else {
             renderAdminMatrix();
             renderAdminResults();
+            renderAdminConfessions();
           }
         }
       } catch (e) {
@@ -3722,6 +3785,7 @@
       renderStudentSavedSeatCard();
 
       renderStudentScorebook(stu);
+      renderStudentConfessions();
       refreshStudentScheduleUI();
       clearInterval(studentScheduleTimer);
       studentScheduleTimer = setInterval(refreshStudentScheduleUI, 1000);
@@ -5287,7 +5351,8 @@
         preview: [`tabBtnPreview`, `admTabPreview`],
         students: [`tabBtnStudents`, `admTabStudents`],
         gradebook: [`tabBtnGradebook`, `admTabGradebook`],
-        errors: [`tabBtnErrors`, `admTabErrors`]
+        errors: [`tabBtnErrors`, `admTabErrors`],
+        confide: [`tabBtnConfide`, `admTabConfide`]
       };
       Object.entries(map).forEach(([k, [btnId, panelId]]) => {
         const b = document.getElementById(btnId);
@@ -5338,6 +5403,7 @@
       renderAdminGradebook();
       renderAssignedClassSwitchers();
       renderAdminErrors();
+      renderAdminConfessions();
       const phBadge = document.getElementById(`admSeatPhaseBadge`);
       if (phBadge) {
         const curPhase = getSeatPhaseForClass(appState.activeClass);
@@ -5497,6 +5563,245 @@
       if (isCloudSyncEnabled()) {
         gasPost(Object.assign({ action: `reportQuestionError` }, rep)).catch(() => {});
       }
+    }
+
+    // =========================================================================
+    // 7C. GÓC TÂM SỰ & GỬI ẢNH MINH CHỨNG (HỌC SINH -> GOOGLE DRIVE & ADMIN)
+    // =========================================================================
+    let selectedConfideTopic = `📈 Xin nâng / gỡ điểm`;
+    let pendingConfideImageBase64 = ``;
+
+    function pickConfideTopic(topic, btnEl) {
+      selectedConfideTopic = topic;
+      const box = document.getElementById(`stuConfideChips`);
+      if (box) box.querySelectorAll(`.q-report-chip`).forEach(c => c.classList.remove(`active`));
+      if (btnEl) btnEl.classList.add(`active`);
+    }
+
+    function handleConfideImageSelect(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const msgEl = document.getElementById(`stuConfideMsg`);
+      if (msgEl) { msgEl.textContent = `⏳ Đang nén ảnh để gửi nhanh...`; msgEl.style.color = `var(--primary)`; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement(`canvas`);
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext(`2d`);
+          ctx.drawImage(img, 0, 0, w, h);
+          pendingConfideImageBase64 = canvas.toDataURL(`image/jpeg`, 0.78);
+          const prevWrap = document.getElementById(`stuConfideImgPreviewWrap`);
+          const prevImg = document.getElementById(`stuConfideImgPreview`);
+          if (prevImg) prevImg.src = pendingConfideImageBase64;
+          if (prevWrap) prevWrap.classList.remove(`hidden`);
+          if (msgEl) { msgEl.textContent = `✅ Đã chọn ảnh minh chứng sẵn sàng gửi cho thầy.`; msgEl.style.color = `var(--positive)`; }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearConfideImage() {
+      pendingConfideImageBase64 = ``;
+      const inp = document.getElementById(`stuConfideFile`);
+      const wrap = document.getElementById(`stuConfideImgPreviewWrap`);
+      const img = document.getElementById(`stuConfideImgPreview`);
+      if (inp) inp.value = ``;
+      if (img) img.src = ``;
+      if (wrap) wrap.classList.add(`hidden`);
+    }
+
+    async function submitStudentConfession() {
+      const stu = getCurrentStudent();
+      if (!stu) return;
+      const txtEl = document.getElementById(`stuConfideText`);
+      const msgEl = document.getElementById(`stuConfideMsg`);
+      const btnEl = document.getElementById(`btnSendConfide`);
+      const content = txtEl ? txtEl.value.trim() : ``;
+
+      if (!content && !pendingConfideImageBase64) {
+        if (msgEl) { msgEl.textContent = `Em hãy viết lời nhắn hoặc chọn ít nhất 1 ảnh minh chứng trước khi gửi nhé!`; msgEl.style.color = `var(--error)`; }
+        return;
+      }
+
+      const now = new Date();
+      const pad = n => String(n).padStart(2, `0`);
+      const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const newItem = {
+        id: `TS_${Date.now()}`,
+        timestamp: ts,
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        topic: selectedConfideTopic,
+        content: content || `(Gửi kèm ảnh minh chứng)`,
+        driveUrl: ``,
+        thumbUrl: pendingConfideImageBase64 || ``,
+        status: `Moi`,
+        reply: ``
+      };
+
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang gửi lên kho của thầy...`; }
+      if (msgEl) { msgEl.textContent = `⏳ Đang tải lời nhắn & ảnh minh chứng vào Google Drive của thầy...`; msgEl.style.color = `var(--primary)`; }
+
+      try {
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `sendStudentConfession`,
+            id: newItem.id,
+            taiKhoan: stu.taiKhoan,
+            hoTen: stu.hoTen,
+            lop: stu.lop,
+            topic: newItem.topic,
+            content: newItem.content,
+            imageBase64: pendingConfideImageBase64 || ``
+          });
+          if (res && res.status === `success`) {
+            if (res.driveUrl) newItem.driveUrl = res.driveUrl;
+            if (res.thumbUrl) newItem.thumbUrl = res.thumbUrl;
+            if (Array.isArray(res.confessions)) appState.confessions = res.confessions;
+            else {
+              if (!Array.isArray(appState.confessions)) appState.confessions = [];
+              appState.confessions.unshift(newItem);
+            }
+          } else {
+            if (!Array.isArray(appState.confessions)) appState.confessions = [];
+            appState.confessions.unshift(newItem);
+          }
+        } else {
+          if (!Array.isArray(appState.confessions)) appState.confessions = [];
+          appState.confessions.unshift(newItem);
+        }
+
+        await persistState();
+        if (txtEl) txtEl.value = ``;
+        clearConfideImage();
+        renderStudentConfessions();
+        if (msgEl) { msgEl.textContent = `✅ Đã gửi tâm sự & minh chứng thành công vào kho của thầy!`; msgEl.style.color = `var(--positive)`; }
+        showToast(`💌 Đã gửi tâm sự & minh chứng cho thầy!`);
+      } catch (e) {
+        if (msgEl) { msgEl.textContent = `⚠ Mạng chậm khi tải ảnh, em thử bấm gửi lại nhé!`; msgEl.style.color = `var(--error)`; }
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = `📤 Gửi tâm sự & minh chứng cho thầy`; }
+      }
+    }
+
+    function renderStudentConfessions() {
+      const stu = getCurrentStudent();
+      const box = document.getElementById(`stuConfideHistory`);
+      if (!stu || !box) return;
+      const myTk = String(stu.taiKhoan || ``).toLowerCase();
+      const mine = (appState.confessions || []).filter(c => String(c.taiKhoan || ``).toLowerCase() === myTk);
+      if (!mine.length) {
+        box.innerHTML = `<div class="field-hint" style="font-size:0.8rem;">Em chưa gửi lời nhắn nào. Mọi tâm sự &amp; minh chứng gửi đi chỉ có thầy xem được.</div>`;
+        return;
+      }
+      box.innerHTML = mine.slice(0, 10).map(c => {
+        const badge = c.status === `DaXem`
+          ? `<span class="badge badge-emerald" style="font-size:0.7rem;">✅ Thầy đã xem</span>`
+          : `<span class="badge badge-warning" style="font-size:0.7rem;">⏳ Đã gửi thầy</span>`;
+        const imgHtml = c.thumbUrl
+          ? `<div style="margin-top:6px;"><a href="${c.driveUrl || c.thumbUrl}" target="_blank" rel="noopener"><img src="${c.thumbUrl}" alt="Minh chứng" style="max-width:100%; max-height:140px; border-radius:8px; border:1px solid #e2e8f0;"></a></div>`
+          : (c.driveUrl ? `<div style="margin-top:6px;"><a href="${c.driveUrl}" target="_blank" rel="noopener" class="badge badge-primary">📎 Xem ảnh minh chứng đã gửi</a></div>` : ``);
+        const replyHtml = c.reply
+          ? `<div style="margin-top:6px; padding:7px 9px; background:#eff6ff; border-left:3px solid #3b82f6; border-radius:6px; font-size:0.82rem; color:#1e3a8a;"><strong>👨‍🏫 Phản hồi của thầy:</strong> ${c.reply}</div>`
+          : ``;
+        return `<div style="padding:10px 12px; background:#ffffff; border:1px solid #f3e8ff; border-radius:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+            <span style="font-size:0.76rem; font-weight:700; color:#9d174d;">${c.topic || 'Tâm sự'}</span>
+            <div style="display:flex; align-items:center; gap:6px;"><span class="field-hint" style="font-size:0.72rem;">${c.timestamp || ''}</span>${badge}</div>
+          </div>
+          <div style="font-size:0.86rem; color:#1e293b; white-space:pre-wrap;">${c.content || ''}</div>
+          ${imgHtml}
+          ${replyHtml}
+        </div>`;
+      }).join(``);
+    }
+
+    function renderAdminConfessions() {
+      const listEl = document.getElementById(`admConfideList`);
+      const badgeEl = document.getElementById(`admConfideBadge`);
+      const filterEl = document.getElementById(`admConfideFilter`);
+      const all = Array.isArray(appState.confessions) ? appState.confessions : [];
+      const unreadCount = all.filter(c => c.status !== `DaXem`).length;
+
+      if (badgeEl) {
+        badgeEl.textContent = String(unreadCount);
+        badgeEl.classList.toggle(`hidden`, unreadCount === 0);
+      }
+      if (!listEl) return;
+
+      const fVal = filterEl ? filterEl.value : `ALL`;
+      const filtered = all.filter(c => {
+        if (fVal === `Moi`) return c.status !== `DaXem`;
+        if (fVal === `DaXem`) return c.status === `DaXem`;
+        return true;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="field-hint" style="text-align:center; padding:24px; border:1px dashed var(--outline-variant); border-radius:12px;">Chưa có tâm sự hay ảnh minh chứng nào từ học sinh trong mục này.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const isNew = c.status !== `DaXem`;
+        const statusBadge = isNew
+          ? `<span class="badge badge-warning">🆕 Chưa xem</span>`
+          : `<span class="badge badge-emerald">✅ Đã xem</span>`;
+        const imgBlock = (c.thumbUrl || c.driveUrl)
+          ? `<div style="margin-top:8px; display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              ${c.thumbUrl ? `<a href="${c.driveUrl || c.thumbUrl}" target="_blank" rel="noopener"><img src="${c.thumbUrl}" alt="Ảnh minh chứng" style="max-width:260px; max-height:200px; border-radius:10px; border:1.5px solid #cbd5e1; display:block;"></a>` : ``}
+              ${c.driveUrl ? `<a href="${c.driveUrl}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">🔍 Mở ảnh gốc trong Google Drive</a>` : ``}
+            </div>`
+          : ``;
+        return `<div style="padding:14px 16px; border:1.5px solid ${isNew ? '#f9a8d4' : '#e2e8f0'}; background:${isNew ? '#fdf2f8' : '#ffffff'}; border-radius:14px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span class="badge badge-primary">${c.lop || '---'} • ${c.hoTen || c.taiKhoan}</span>
+              <span class="badge badge-neutral">${c.topic || 'Tâm sự'}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="field-hint" style="font-size:0.76rem;">${c.timestamp || ''}</span>
+              ${statusBadge}
+            </div>
+          </div>
+          <div style="font-size:0.92rem; color:#0f172a; line-height:1.5; white-space:pre-wrap; background:#ffffff; padding:10px 12px; border-radius:10px; border:1px solid #e2e8f0;">${c.content || ''}</div>
+          ${imgBlock}
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center;">
+            <input id="admReplyInp_${c.id}" type="text" class="field-input" style="flex:1; min-width:200px; min-height:38px;" placeholder="Nhập lời phản hồi ngắn gửi lại học sinh (tùy chọn)..." value="${(c.reply || '').replace(/"/g, '&quot;')}">
+            <button type="button" class="btn btn-emerald btn-sm" onclick="replyStudentConfession('${c.id}')">✅ Đánh dấu đã xem &amp; Gửi phản hồi</button>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    async function replyStudentConfession(confId) {
+      const item = (appState.confessions || []).find(c => c.id === confId);
+      if (!item) return;
+      const inp = document.getElementById(`admReplyInp_${confId}`);
+      const replyText = inp ? inp.value.trim() : ``;
+      item.status = `DaXem`;
+      item.reply = replyText;
+
+      if (isCloudSyncEnabled()) {
+        try {
+          const res = await gasPost({ action: `replyConfession`, id: confId, status: `DaXem`, reply: replyText });
+          if (res && Array.isArray(res.confessions)) appState.confessions = res.confessions;
+        } catch (e) {}
+      }
+      await persistState();
+      renderAdminConfessions();
+      showToast(`✅ Đã lưu trạng thái đã xem & phản hồi cho ${item.hoTen}!`);
     }
 
     const adminErrorFetchInFlight = new Set();
