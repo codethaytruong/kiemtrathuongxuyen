@@ -5443,7 +5443,7 @@
         examCode: activeExamRuntime.examCode,
         qId: Number(qId),
         qType: Number(qType) || 1,
-        qText: qObj ? String(qObj.text || ``).slice(0, 260) : `Câu ${qId}`,
+        qText: qObj ? String(qObj.text || ``) : `Câu ${qId}`,
         reason: fullReason,
         taiKhoan: stu.taiKhoan,
         hoTen: stu.hoTen,
@@ -5499,6 +5499,108 @@
       }
     }
 
+    const adminErrorFetchInFlight = new Set();
+
+    function lookupQuestionForAdminError(examCode, qId, roundHint) {
+      const codeNorm = String(examCode || ``).trim();
+      if (!codeNorm) return null;
+      // Tìm trong cloudExamCache với mọi key khớp mã đề
+      const cacheKeys = Object.keys(cloudExamCache || {});
+      for (let i = 0; i < cacheKeys.length; i++) {
+        const k = cacheKeys[i];
+        if (k.endsWith(`::${codeNorm}`) && Array.isArray(cloudExamCache[k])) {
+          const hit = cloudExamCache[k].find(q => Number(q.id) === Number(qId));
+          if (hit) return hit;
+        }
+      }
+      return null;
+    }
+
+    function ensureAdminErrorQuestionsLoaded(reports) {
+      const missingCodes = new Set();
+      (reports || []).forEach(r => {
+        const code = String(r.examCode || ``).trim();
+        if (!code) return;
+        const found = lookupQuestionForAdminError(code, r.qId, r.round);
+        if (!found && !adminErrorFetchInFlight.has(code)) {
+          missingCodes.add(code);
+        }
+      });
+      if (!missingCodes.size) return;
+      missingCodes.forEach(code => {
+        adminErrorFetchInFlight.add(code);
+        fetchQuestionsByColAK(code, ``, false).then(() => {
+          const tabEl = document.getElementById(`admTabErrors`);
+          if (tabEl && !tabEl.classList.contains(`hidden`)) renderAdminErrors();
+        }).catch(() => {});
+      });
+    }
+
+    function renderFullQuestionInspectionHtml(qObj, fallbackText) {
+      if (!qObj) {
+        return `<div style="margin-top:8px; padding:12px 14px; background:#ffffff; border:1px solid #cbd5e1; border-radius:10px;">
+          <div style="font-size:0.78rem; font-weight:700; color:#64748b; margin-bottom:4px;">📄 NỘI DUNG CÂU HỎI (Đang tải đầy đủ phương án &amp; đáp án từ Sheet...)</div>
+          <div style="font-size:0.9rem; color:#0f172a; line-height:1.5;">${formatRichMathText(fallbackText || ``)}</div>
+        </div>`;
+      }
+
+      const imgHtml = qObj.image
+        ? `<div style="margin:8px 0;"><img src="${qObj.image}" alt="Hình câu ${qObj.id}" style="max-width:100%; max-height:240px; border-radius:8px; border:1px solid #cbd5e1;"></div>`
+        : ``;
+
+      let choicesHtml = ``;
+      let ansSummary = ``;
+      if (Number(qObj.type) === 2) {
+        const tfLetters = [`a`, `b`, `c`, `d`];
+        const ansArr = Array.isArray(qObj.answer) ? qObj.answer : String(qObj.answer || ``).split(``);
+        choicesHtml = `<div style="display:flex; flex-direction:column; gap:6px; margin-top:8px;">
+          ${(qObj.options || []).map((opt, idx) => {
+            const val = ansArr[idx] || `?`;
+            const isTrue = (val === `Đ` || val === `D` || val === `T`);
+            const pillBg = isTrue ? `#dcfce7` : `#fee2e2`;
+            const pillColor = isTrue ? `#166534` : `#991b1b`;
+            return `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:7px 10px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; font-size:0.86rem;">
+              <div><strong>${tfLetters[idx]})</strong> ${formatRichMathText(opt || ``)}</div>
+              <span style="flex-shrink:0; padding:2px 8px; border-radius:999px; font-weight:800; font-size:0.76rem; background:${pillBg}; color:${pillColor};">Đáp án: ${val}</span>
+            </div>`;
+          }).join(``)}
+        </div>`;
+        ansSummary = tfLetters.map((l, i) => `${l}) ${ansArr[i] || '?'}`).join(` • `);
+      } else {
+        const letters = [`A`, `B`, `C`, `D`];
+        const ansLetter = String(qObj.answer || ``).trim().toUpperCase();
+        choicesHtml = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:6px; margin-top:8px;">
+          ${(qObj.options || []).map((opt, idx) => {
+            const isCorrect = letters[idx] === ansLetter;
+            const boxStyle = isCorrect
+              ? `background:#dcfce7; border:1.5px solid #16a34a; color:#14532d; font-weight:700;`
+              : `background:#f8fafc; border:1px solid #e2e8f0; color:#1e293b;`;
+            return `<div style="padding:7px 10px; border-radius:8px; font-size:0.86rem; ${boxStyle}">
+              <strong>${letters[idx]}.</strong> ${formatRichMathText(opt || ``)} ${isCorrect ? `<span style="margin-left:4px; color:#15803d;">(✓ Đáp án đề)</span>` : ``}
+            </div>`;
+          }).join(``)}
+        </div>`;
+        ansSummary = `Phương án ${ansLetter || '?'}`;
+      }
+
+      const expHtml = qObj.explanation
+        ? `<div style="margin-top:8px; padding:8px 10px; background:#eff6ff; border-left:3px solid #3b82f6; border-radius:6px; font-size:0.84rem; color:#1e3a8a;">
+            <strong>💡 Hướng dẫn giải trên đề:</strong> ${formatRichMathText(qObj.explanation)}
+          </div>`
+        : ``;
+
+      return `<div style="margin-top:8px; padding:12px 14px; background:#ffffff; border:1.5px solid #cbd5e1; border-radius:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <span style="font-size:0.76rem; font-weight:800; color:#4f46e5; text-transform:uppercase;">📄 ĐỀ BÀI ĐẦY ĐỦ — CÂU ${qObj.id}</span>
+          <span class="badge badge-emerald" style="font-size:0.74rem;">Đáp án hiện tại: ${ansSummary}</span>
+        </div>
+        <div style="font-size:0.92rem; color:#0f172a; line-height:1.55; font-weight:500;">${formatRichMathText(qObj.text || fallbackText || ``)}</div>
+        ${imgHtml}
+        ${choicesHtml}
+        ${expHtml}
+      </div>`;
+    }
+
     function renderAdminErrors() {
       const listEl = document.getElementById(`admErrorsList`);
       const badgeEl = document.getElementById(`admErrorBadge`);
@@ -5525,16 +5627,25 @@
         return;
       }
 
+      // Tự động tải đầy đủ nội dung + phương án + đáp án từ DeBenNgoai cho các mã đề bị báo lỗi
+      ensureAdminErrorQuestionsLoaded(filtered);
+
       listEl.innerHTML = filtered.map(r => {
         const bonus = (Number(r.qType) === 2) ? 1.0 : 0.5;
+        const codeNorm = String(r.examCode || ``).trim().toUpperCase();
+        const matchingPapers = (appState.bangDiem || []).filter(b =>
+          String(b.examCode || ``).trim().toUpperCase() === codeNorm && b.examCode !== `TU_NHAP`
+        );
+        const qObj = lookupQuestionForAdminError(r.examCode, r.qId, r.round);
+
         let statusBadge = `<span class="badge badge-warning">⏳ Chờ thầy xử lý</span>`;
-        if (r.status === `DaCongDiem`) statusBadge = `<span class="badge badge-emerald">✅ Đã xác nhận &amp; cộng +${bonus}đ</span>`;
+        if (r.status === `DaCongDiem`) statusBadge = `<span class="badge badge-emerald">✅ Đã xác nhận &amp; cộng +${bonus}đ cho mã đề ${r.examCode}</span>`;
         else if (r.status === `GhiNhanKhongCong`) statusBadge = `<span class="badge badge-primary">✔ Đã ghi nhận lỗi (Không cộng điểm)</span>`;
         else if (r.status === `TuChoi`) statusBadge = `<span class="badge badge-neutral">✖ Đã từ chối (Đề đúng)</span>`;
 
         const actionBtns = (r.status === `ChoXuLy`)
-          ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
-              <button type="button" class="btn btn-emerald btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'award')">✅ Xác nhận lỗi &amp; Cộng +${bonus}đ cho mã đề ${r.examCode}</button>
+          ? `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+              <button type="button" class="btn btn-emerald btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'award')">✅ Xác nhận lỗi &amp; Cộng +${bonus}đ cho TẤT CẢ ${matchingPapers.length} HS mã đề ${r.examCode}</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'keep')">✔ Xác nhận lỗi (Không cộng điểm)</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="resolveQuestionErrorReport('${r.id}', 'reject')">✖ Từ chối (Đề đúng)</button>
             </div>`
@@ -5545,15 +5656,16 @@
             <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
               <span class="badge badge-primary mono">${r.examCode || 'Chưa rõ đề'}</span>
               <span class="badge badge-error">Câu ${r.qId} (${Number(r.qType) === 2 ? 'Đúng/Sai' : 'Trắc nghiệm'})</span>
-              <span class="badge badge-neutral">${r.lop || ''} • ${r.hoTen || r.taiKhoan}</span>
+              <span class="badge badge-neutral">HS báo: ${r.lop || ''} • ${r.hoTen || r.taiKhoan}</span>
+              <span class="badge badge-primary">👥 ${matchingPapers.length} bài thi có mã đề này</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="field-hint" style="font-size:0.76rem;">${r.timestamp || ''}</span>
               ${statusBadge}
             </div>
           </div>
-          <div style="font-size:0.88rem; color:#9a3412; font-weight:700; margin-bottom:4px;">Lý do HS báo: ${r.reason || ''}</div>
-          <div style="font-size:0.86rem; color:var(--on-surface-variant);">Nội dung câu hỏi: ${formatRichMathText(r.qText || '')}</div>
+          <div style="font-size:0.88rem; color:#9a3412; font-weight:700; margin-bottom:4px;">🚩 Lý do HS báo: ${r.reason || ''}</div>
+          ${renderFullQuestionInspectionHtml(qObj, r.qText)}
           ${actionBtns}
         </div>`;
       }).join(``);
@@ -5564,28 +5676,33 @@
       const rep = (appState.errorReports || []).find(r => r.id === reportId);
       if (!rep) return;
       const bonus = (Number(rep.qType) === 2) ? 1.0 : 0.5;
+      const codeNorm = String(rep.examCode || ``).trim().toUpperCase();
+      const dedupTag = `ERR_${codeNorm}_Q${rep.qId}`;
       let affectedCount = 0;
 
+      // Đồng bộ trạng thái cho cả các báo lỗi khác cùng (mã đề + câu số) đang chờ xử lý
+      const nextStatus = (decision === `award`) ? `DaCongDiem` : ((decision === `keep`) ? `GhiNhanKhongCong` : `TuChoi`);
+      (appState.errorReports || []).forEach(r => {
+        const sameId = (r.id === reportId);
+        const sameQuestionPending = (codeNorm && Number(r.qId) === Number(rep.qId) && String(r.examCode || ``).trim().toUpperCase() === codeNorm && r.status === `ChoXuLy`);
+        if (sameId || sameQuestionPending) {
+          r.status = nextStatus;
+          r.awardedPoints = (decision === `award`) ? bonus : 0;
+        }
+      });
+
       if (decision === `award`) {
-        rep.status = `DaCongDiem`;
-        rep.awardedPoints = bonus;
         (appState.bangDiem || []).forEach(b => {
-          if (String(b.examCode || ``).trim() === String(rep.examCode || ``).trim() && b.examCode !== `TU_NHAP`) {
+          if (String(b.examCode || ``).trim().toUpperCase() === codeNorm && b.examCode !== `TU_NHAP`) {
             if (!Array.isArray(b.awardedErrors)) b.awardedErrors = [];
-            if (!b.awardedErrors.includes(reportId)) {
+            if (!b.awardedErrors.includes(dedupTag) && !b.awardedErrors.includes(reportId)) {
               const oldSc = Number(b.score || 0);
               b.score = Math.min(10, Math.round((oldSc + bonus) * 100) / 100);
-              b.awardedErrors.push(reportId);
+              b.awardedErrors.push(dedupTag);
               affectedCount++;
             }
           }
         });
-      } else if (decision === `keep`) {
-        rep.status = `GhiNhanKhongCong`;
-        rep.awardedPoints = 0;
-      } else {
-        rep.status = `TuChoi`;
-        rep.awardedPoints = 0;
       }
 
       if (isCloudSyncEnabled()) {
@@ -5599,6 +5716,7 @@
             qId: rep.qId,
             bonus: decision === `award` ? bonus : 0
           });
+          if (res && typeof res.affectedCount === `number`) affectedCount = res.affectedCount;
           if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
           if (res && Array.isArray(res.errorReports)) appState.errorReports = res.errorReports;
         } catch (e) {}
@@ -5607,7 +5725,7 @@
       await persistState();
       renderAdminAll();
       if (decision === `award`) {
-        showToast(`✅ Đã xác nhận lỗi Câu ${rep.qId} (${rep.examCode}) và cộng +${bonus}đ cho ${affectedCount} bài thi!`);
+        showToast(`✅ Đã xác nhận lỗi Câu ${rep.qId} (${rep.examCode}) và cập nhật cộng +${bonus}đ cho tất cả ${affectedCount} học sinh có mã đề này!`);
       } else if (decision === `keep`) {
         showToast(`✔ Đã ghi nhận lỗi Câu ${rep.qId} (giữ nguyên điểm cũ).`);
       } else {
