@@ -2694,6 +2694,9 @@
         if (Array.isArray(data.dsHocSinh) && data.dsHocSinh.length > 0) {
           appState.students = data.dsHocSinh;
         }
+        if (data.gheTheoLop && typeof data.gheTheoLop === `object`) {
+          appState.seatsByClass = data.gheTheoLop;
+        }
         if (Array.isArray(data.dsNhomDe) && data.dsNhomDe.length > 0) {
           appState.availableRounds = data.dsNhomDe;
         }
@@ -2747,12 +2750,33 @@
         lastCloudPollError = ``;
         mergeCloudConfigs(data, myStu ? myStu.lop : ``);
 
+        if (data.gheTheoLop && typeof data.gheTheoLop === `object`) {
+          appState.seatsByClass = data.gheTheoLop;
+          // Đồng bộ lại viTriNgoi & trangThai trực tiếp vào appState.students theo thời gian thực
+          const seatByTk = {};
+          Object.values(data.gheTheoLop).forEach(clsMap => {
+            Object.entries(clsMap || {}).forEach(([seatId, info]) => {
+              if (info && info.taiKhoan) seatByTk[String(info.taiKhoan).toLowerCase()] = { seatId, status: info.status, violations: info.violations };
+            });
+          });
+          (appState.students || []).forEach(s => {
+            const k = String(s.taiKhoan || ``).toLowerCase();
+            if (seatByTk[k]) {
+              s.viTriNgoi = seatByTk[k].seatId;
+              if (seatByTk[k].status) s.trangThai = seatByTk[k].status;
+              s.soLanThoat = Number(seatByTk[k].violations || 0);
+            } else {
+              s.viTriNgoi = ``;
+            }
+          });
+        }
+
         if (currentSession.role === `student`) {
           if (myStu) applyClassConfigToWorkspace(myStu.lop);
           if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) appState.seatCodes = data.soDoGhe;
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
-        if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
+          if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
           refreshStudentScheduleUI();
           if (myStu) renderStudentScorebook(myStu);
@@ -2763,7 +2787,7 @@
           // Admin: KHÔNG ghi đè dropdown đang chọn (tránh nhảy ngược test12 -> Tess11)
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
-        if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
+          if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
           renderAssignedClassSwitchers();
           if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
@@ -4480,6 +4504,14 @@
           score: null
         };
         appState.seatLocks[getActiveSeatLockKey()] = curLocks;
+        if (!appState.seatsByClass) appState.seatsByClass = {};
+        if (!appState.seatsByClass[stu.lop]) appState.seatsByClass[stu.lop] = {};
+        Object.keys(appState.seatsByClass[stu.lop]).forEach(k => {
+          if (k !== seatId && appState.seatsByClass[stu.lop][k] && String(appState.seatsByClass[stu.lop][k].taiKhoan || ``).toLowerCase() === String(stu.taiKhoan || ``).toLowerCase()) {
+            delete appState.seatsByClass[stu.lop][k];
+          }
+        });
+        appState.seatsByClass[stu.lop][seatId] = curLocks[seatId];
         stu.viTriNgoi = seatId;
         if (stu.trangThai !== `DangThi`) stu.trangThai = `SanSang`;
         selectedSeatPending = seatId;
@@ -5539,7 +5571,17 @@
     function getClassSavedSeatMap(lop) {
       const map = {};
       const norm = normalizeClassKey(lop);
-      // 1. Lấy từ danh sách học sinh (cột ViTriNgoi lưu bền vững trên HocSinh)
+      // 1. Ưu tiên đọc từ appState.seatsByClass (đồng bộ trực tiếp từ Sheet cho TỪNG lớp mỗi 3 giây, kể cả khi chưa có đề)
+      if (appState.seatsByClass && typeof appState.seatsByClass === `object` && norm && norm !== `ALL`) {
+        const matchKey = Object.keys(appState.seatsByClass).find(k => normalizeClassKey(k) === norm);
+        if (matchKey && appState.seatsByClass[matchKey]) {
+          Object.entries(appState.seatsByClass[matchKey]).forEach(([seatId, info]) => {
+            if (info) map[seatId] = Object.assign({}, info);
+          });
+          return map;
+        }
+      }
+      // 2. Fallback từ danh sách học sinh (cột ViTriNgoi lưu bền vững trên HocSinh)
       (appState.students || []).forEach(s => {
         if (norm && norm !== `ALL` && normalizeClassKey(s.lop) !== norm) return;
         const vt = String(s.viTriNgoi || ``).trim();
@@ -5554,7 +5596,7 @@
           };
         }
       });
-      // 2. Bổ sung / cập nhật từ seatLocks trực tiếp (nếu cùng lớp)
+      // 3. Bổ sung từ seatLocks trực tiếp (nếu cùng lớp)
       const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
       Object.entries(roundLocks).forEach(([seatId, lk]) => {
         if (!lk) return;
