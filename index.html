@@ -1791,49 +1791,27 @@
         <div id="postSubReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
 
-      <!-- Notice when student's class has NO assigned exam -->
-      <div id="stuNoExamNotice" class="card hidden" style="text-align:center; padding:24px 16px; border:1.5px dashed var(--outline);">
-        <div style="font-size:2.2rem; margin-bottom:8px;">📋</div>
-        <h3 id="stuNoExamTitle" style="font-size:1.05rem; margin-bottom:6px;">Hiện lớp em chưa có bài kiểm tra nào đang mở</h3>
-        <p class="field-hint" style="margin:0; font-size:0.86rem;">Khi giáo viên bấm <strong>Lưu và áp dụng</strong> cho lớp của em, bài thi sẽ tự động hiện ra tại đây.</p>
-        <div style="margin-top:14px;"><button type="button" class="btn btn-primary" style="width:100%; min-height:46px;" onclick="refreshStudentPortalNow()">🔄 Kiểm tra lại ngay</button></div>
-        <div id="stuNoExamDiag" class="field-hint" style="margin-top:10px; font-size:0.78rem; opacity:0.88;"></div>
-      </div>
-
-      <!-- Active Exam Hero -->
-      <div id="stuExamHero" class="student-hero">
-        <div>
-          <div class="badge" style="background:var(--glass-white); color:var(--on-primary); margin-bottom:6px;" id="stuRoundBadge">Đợt thi: 12B2_ChinhThuc</div>
-          <h2 id="stuExamTitle">Kiểm tra Chương II - Toán 12 (12B2)</h2>
-          <p id="stuExamMeta">Thời gian: 15 phút • Cấu trúc: Trắc nghiệm &amp; Đúng/Sai • Chống thoát màn hình.</p>
-        </div>
-        <div>
-          <button type="button" class="hero-cta" id="btnEnterExamRoom" onclick="openSeatSelector()">🪑 Xem sơ đồ &amp; Chỗ ngồi</button>
-        </div>
-      </div>
-
-      <!-- Thẻ hiển thị ghế đã lưu của học sinh + trạng thái rải đề của giáo viên -->
-      <div id="stuSavedSeatCard" class="card hidden" style="border:1.5px solid #cbd5e1; background:#f8fafc;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <!-- ================= BƯỚC 1 (ĐỘC LẬP): CHỌN, LƯU & CẬP NHẬT CHỖ NGỒI ================= -->
+      <div id="stuSavedSeatCard" class="card" style="border:1.5px solid #c7d2fe; background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
           <div>
-            <div style="font-size:0.78rem; font-weight:700; color:#475569; text-transform:uppercase;">🪑 Vị trí bàn ngồi đã lưu của em</div>
-            <div id="stuSavedSeatText" style="font-size:1.05rem; font-weight:800; color:#1e1b4b; margin-top:2px;">Chưa lưu vị trí bàn ngồi</div>
+            <div style="font-size:0.74rem; font-weight:800; color:#4f46e5; text-transform:uppercase; letter-spacing:0.04em;">🪑 BƯỚC 1 (ĐỘC LẬP) • VỊ TRÍ CHỖ NGỒI</div>
+            <div id="stuSavedSeatText" style="font-size:1.08rem; font-weight:800; color:#1e1b4b; margin-top:3px;">Chưa lưu vị trí bàn ngồi</div>
           </div>
-          <span id="stuSeatPhaseBadge" class="badge badge-warning">Đang chọn chỗ</span>
+          <span id="stuSeatPhaseBadge" class="badge badge-warning">Đang mở chọn chỗ</span>
         </div>
-        <div id="stuSavedSeatSub" class="field-hint" style="margin-top:6px; font-size:0.82rem;">Em hãy mở sơ đồ chọn đúng bàn ngồi rồi bấm Lưu chỗ ngồi.</div>
+        <div id="stuSavedSeatSub" class="field-hint" style="margin-top:6px; font-size:0.82rem;">Em chủ động chọn, đổi và lưu chỗ ngồi trước. Khi giáo viên xác nhận &amp; rải đề xong mới bấm vào phòng thi ở Bước 2 bên dưới.</div>
         <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-sm" id="btnViewSavedSeat" style="flex:1; min-height:42px;" onclick="openSeatSelector()">🗺 Xem / Đổi vị trí ghế</button>
-          <button type="button" class="btn btn-emerald btn-sm hidden" id="btnQuickStartFromCard" style="flex:1; min-height:42px;" onclick="startSelectedExam()">🚀 Bắt đầu vào thi</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnViewSavedSeat" style="flex:1; min-height:44px;" onclick="toggleSeatSelector()">🗺 Chọn / Đổi &amp; Cập nhật chỗ ngồi</button>
         </div>
       </div>
 
-      <!-- Seat Selection Panel (Mobile Aisle Switcher) -->
+      <!-- Sơ đồ chọn / cập nhật chỗ ngồi (Bước 1 độc lập, không gộp nút vào thi) -->
       <div id="seatSelectorPanel" class="classroom-wrapper hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <div>
-            <h3 style="font-size:1rem;">Bước 1: Chọn &amp; lưu bàn ngồi của em</h3>
-            <p class="field-hint" style="margin:2px 0 0; font-size:0.8rem;">Chạm bàn ngồi → bấm <strong>Lưu chỗ ngồi</strong>. Sau khi lưu xong mới bấm <strong>Bước 2: Bắt đầu vào thi</strong>.</p>
+            <h3 style="font-size:1rem;">🗺 Sơ đồ lớp — Chọn / Cập nhật bàn ngồi</h3>
+            <p class="field-hint" style="margin:2px 0 0; font-size:0.8rem;">Chạm đúng bàn em đang ngồi rồi bấm <strong>Lưu / Cập nhật chỗ ngồi</strong>. Có thể đổi lại trước khi giáo viên chốt rải đề.</p>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="closeSeatSelector()">Đóng</button>
         </div>
@@ -1861,30 +1839,53 @@
           </div>
         </div>
 
-        <div id="seatConnectingOverlay" class="seat-connecting-overlay hidden" role="alertdialog" aria-modal="true">
-          <div class="seat-connecting-card">
-            <div style="font-size:2.2rem; line-height:1;">⏳</div>
-            <h3 id="seatConnectingTitle" style="font-size:1.08rem; margin:0; color:#1e1b4b;">Đang chờ kết nối ghế &amp; tải đề thi...</h3>
-            <p id="seatConnectingSub" style="font-size:0.85rem; margin:0; color:#475569;">Hệ thống sẽ tự động mở bài thi ngay khi kết nối xong, em giữ nguyên màn hình nhé.</p>
-            <div class="seat-connecting-rules">
-              <div><strong>⚠️ Lưu ý bắt buộc trong khi làm bài:</strong></div>
-              <div>🚫 <strong>Không thoát màn hình</strong> hoặc chuyển sang ứng dụng/tab khác (vi phạm quá 3 lần hệ thống tự động nộp bài).</div>
-              <div>📸 <strong>Không chụp màn hình</strong>, không chia đôi màn hình (mỗi đề có dấu bảo mật định danh cá nhân).</div>
-              <div>✅ <strong>Giữ nguyên màn hình chờ vài giây</strong> để vào bài thi ổn định.</div>
-            </div>
-          </div>
-        </div>
-
         <div id="seatConfirmBox" class="card hidden" style="margin-top:12px; background:var(--primary-container); border-color:var(--primary);">
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div>
-              <div style="font-weight:700; color:var(--on-primary-container); font-size:0.95rem;" id="seatConfirmTitle">Bước 1: Chọn ghế ngồi</div>
-              <div style="font-size:0.82rem; color:var(--on-surface-variant);" id="seatConfirmDesc">Kiểm tra đúng bàn của em rồi bấm Lưu chỗ ngồi.</div>
+              <div style="font-weight:700; color:var(--on-primary-container); font-size:0.95rem;" id="seatConfirmTitle">Chọn ghế ngồi của em</div>
+              <div style="font-size:0.82rem; color:var(--on-surface-variant);" id="seatConfirmDesc">Kiểm tra đúng bàn của em rồi bấm Lưu / Cập nhật chỗ ngồi.</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
-              <button type="button" class="btn btn-primary" id="btnSaveSeatStep1" onclick="confirmAndSaveSeat()">📌 Bước 1: Lưu chỗ ngồi của em</button>
-              <button type="button" class="btn btn-emerald hidden" id="btnStartExamStep2" onclick="startSelectedExam()">🚀 Bước 2: Bắt đầu vào thi</button>
+              <button type="button" class="btn btn-primary" id="btnSaveSeatStep1" onclick="confirmAndSaveSeat()">💾 Lưu / Cập nhật chỗ ngồi</button>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= BƯỚC 2 (RIÊNG BIỆT): VÀO PHÒNG THI ================= -->
+      <!-- Notice when student's class has NO assigned exam -->
+      <div id="stuNoExamNotice" class="card hidden" style="text-align:center; padding:22px 16px; border:1.5px dashed var(--outline);">
+        <div style="font-size:0.74rem; font-weight:800; color:#64748b; text-transform:uppercase; margin-bottom:6px;">📝 BƯỚC 2 • PHÒNG THI</div>
+        <div style="font-size:2rem; margin-bottom:6px;">📋</div>
+        <h3 id="stuNoExamTitle" style="font-size:1.02rem; margin-bottom:6px;">Hiện lớp em chưa có bài kiểm tra nào đang mở</h3>
+        <p class="field-hint" style="margin:0; font-size:0.85rem;">Em vẫn có thể chọn &amp; lưu sẵn chỗ ngồi ở <strong>Bước 1</strong> phía trên. Khi giáo viên bấm <strong>Lưu và áp dụng</strong>, bài thi sẽ tự hiện tại đây.</p>
+        <div style="margin-top:14px;"><button type="button" class="btn btn-primary" style="width:100%; min-height:46px;" onclick="refreshStudentPortalNow()">🔄 Kiểm tra lại ngay</button></div>
+        <div id="stuNoExamDiag" class="field-hint" style="margin-top:10px; font-size:0.78rem; opacity:0.88;"></div>
+      </div>
+
+      <!-- Active Exam Hero (Step 2) -->
+      <div id="stuExamHero" class="student-hero">
+        <div>
+          <div class="badge" style="background:var(--glass-white); color:var(--on-primary); margin-bottom:6px;" id="stuRoundBadge">BƯỚC 2 • PHÒNG THI</div>
+          <h2 id="stuExamTitle">Kiểm tra Chương II - Toán 12 (12B2)</h2>
+          <p id="stuExamMeta">Thời gian: 15 phút • Cấu trúc: Trắc nghiệm &amp; Đúng/Sai • Chống thoát màn hình.</p>
+        </div>
+        <div>
+          <button type="button" class="hero-cta" id="btnEnterExamRoom" onclick="enterExamRoomStep2()">🚀 Bước 2: Vào phòng thi</button>
+        </div>
+      </div>
+
+      <!-- Fullscreen Connecting Overlay (Luôn hiển thị được khi bấm Vào phòng thi ở Bước 2) -->
+      <div id="seatConnectingOverlay" class="seat-connecting-overlay hidden" role="alertdialog" aria-modal="true">
+        <div class="seat-connecting-card">
+          <div style="font-size:2.2rem; line-height:1;">⏳</div>
+          <h3 id="seatConnectingTitle" style="font-size:1.08rem; margin:0; color:#1e1b4b;">Đang chờ kết nối ghế &amp; tải đề thi...</h3>
+          <p id="seatConnectingSub" style="font-size:0.85rem; margin:0; color:#475569;">Hệ thống sẽ tự động mở bài thi ngay khi kết nối xong, em giữ nguyên màn hình nhé.</p>
+          <div class="seat-connecting-rules">
+            <div><strong>⚠️ Lưu ý bắt buộc trong khi làm bài:</strong></div>
+            <div>🚫 <strong>Không thoát màn hình</strong> hoặc chuyển sang ứng dụng/tab khác (vi phạm quá 3 lần hệ thống tự động thu bài).</div>
+            <div>📸 <strong>Không chụp màn hình</strong>, không chia đôi màn hình (mỗi đề có dấu bảo mật định danh cá nhân).</div>
+            <div>✅ <strong>Giữ nguyên màn hình chờ vài giây</strong> để vào bài thi ổn định.</div>
           </div>
         </div>
       </div>
@@ -3609,35 +3610,20 @@
       if (accEl) accEl.textContent = stu.taiKhoan;
       if (rndEl) rndEl.textContent = `Đợt thi: ${appState.round} • Cột ${appState.targetCol || 'TX1_HK1'}` + (appState.activeClass && appState.activeClass !== `ALL` ? ` • Lớp ${appState.activeClass}` : ``);
 
-      const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
-      const mySubmission = appState.bangDiem.find(b => b.taiKhoan === stu.taiKhoan && b.round === appState.round);
-      const mySeatEntry = Object.entries(roundLocks).find(([, v]) => v && v.taiKhoan === stu.taiKhoan);
+      const savedSeatInit = getSavedSeatForStudent(stu);
+      if (savedSeatInit) selectedSeatPending = savedSeatInit;
 
       if (stEl) {
-        if (mySubmission) {
-          stEl.textContent = `Đã nộp (${appState.round})`;
-          stEl.className = `badge badge-emerald`;
-        } else if (mySeatEntry) {
-          stEl.textContent = `Đang giữ ghế ${mySeatEntry[0]}`;
+        if (stu.trangThai === `DangThi`) {
+          stEl.textContent = `Đang thi`;
           stEl.className = `badge badge-warning`;
         } else {
-          stEl.textContent = `Sẵn sàng`;
-          stEl.className = `badge badge-primary`;
+          stEl.textContent = savedSeatInit ? `Sẵn sàng • Ghế ${savedSeatInit}` : `Sẵn sàng`;
+          stEl.className = `badge badge-emerald`;
         }
       }
 
-      if (btnEnter) {
-        if (!appState.examOpen) {
-          btnEnter.disabled = true;
-          btnEnter.textContent = `Phòng thi đang tạm khóa`;
-        } else if (mySubmission) {
-          btnEnter.disabled = true;
-          btnEnter.textContent = `Đã hoàn thành đợt thi này`;
-        } else {
-          btnEnter.disabled = false;
-          btnEnter.textContent = `🚀 Vào phòng thi`;
-        }
-      }
+      renderStudentSavedSeatCard();
 
       renderStudentScorebook(stu);
       refreshStudentScheduleUI();
@@ -4236,22 +4222,34 @@
     let isSelectingSeatBusy = false;
     let isStartingExamBusy = false;
 
+    function getSavedSeatForStudent(stu) {
+      if (!stu) return ``;
+      const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
+      const myExisting = Object.entries(roundLocks).find(([, v]) => v && String(v.taiKhoan || ``).toLowerCase() === String(stu.taiKhoan || ``).toLowerCase());
+      if (myExisting) return myExisting[0];
+      if (stu.viTriNgoi && String(stu.viTriNgoi).trim()) return String(stu.viTriNgoi).trim();
+      return selectedSeatPending || ``;
+    }
+
+    function toggleSeatSelector() {
+      const panel = document.getElementById(`seatSelectorPanel`);
+      if (panel && !panel.classList.contains(`hidden`)) {
+        closeSeatSelector();
+      } else {
+        openSeatSelector();
+      }
+    }
+
     function openSeatSelector() {
       const stu = getCurrentStudent();
       if (!stu) return;
       const myCfg = findClassConfig(stu.lop);
-      if (!myCfg || myCfg.trangThai === `DONG`) {
-        showToast(`Hiện tại lớp ${stu.lop} chưa được giáo viên ấn định mở phòng thi!`);
-        return;
-      }
-      applyClassConfigToWorkspace(stu.lop);
+      if (myCfg) applyClassConfigToWorkspace(stu.lop);
       const panel = document.getElementById(`seatSelectorPanel`);
       if (!panel) return;
       panel.classList.remove(`hidden`);
 
-      const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
-      const myExisting = Object.entries(roundLocks).find(([, v]) => v && v.taiKhoan === stu.taiKhoan);
-      selectedSeatPending = myExisting ? myExisting[0] : null;
+      selectedSeatPending = getSavedSeatForStudent(stu) || null;
       draftSeatId = null;
 
       renderStudentSeats();
@@ -4264,13 +4262,25 @@
       if (panel) panel.classList.add(`hidden`);
     }
 
+    function enterExamRoomStep2() {
+      const stu = getCurrentStudent();
+      if (!stu) return;
+      const savedSeat = getSavedSeatForStudent(stu);
+      if (!savedSeat) {
+        showToast(`⚠️ Em cần chọn và lưu chỗ ngồi ở Bước 1 phía trên trước khi vào thi!`);
+        openSeatSelector();
+        return;
+      }
+      selectedSeatPending = savedSeat;
+      startSelectedExam();
+    }
+
     function renderStudentSeats() {
       const stu = getCurrentStudent();
       if (!stu) return;
       const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
-      const myExisting = Object.entries(roundLocks).find(([, v]) => v && v.taiKhoan === stu.taiKhoan);
-      const confirmedSeat = myExisting ? myExisting[0] : selectedSeatPending;
-      if (myExisting) selectedSeatPending = myExisting[0];
+      const confirmedSeat = getSavedSeatForStudent(stu);
+      if (confirmedSeat) selectedSeatPending = confirmedSeat;
 
       const leftEl = document.getElementById(`stuLeftAisle`);
       const rightEl = document.getElementById(`stuRightAisle`);
@@ -4278,11 +4288,10 @@
       const confirmTitle = document.getElementById(`seatConfirmTitle`);
       const confirmDesc = document.getElementById(`seatConfirmDesc`);
       const btnStep1 = document.getElementById(`btnSaveSeatStep1`);
-      const btnStep2 = document.getElementById(`btnStartExamStep2`);
 
       const makeSeatHtml = (seatId) => {
         const lock = roundLocks[seatId];
-        const isMine = lock && lock.taiKhoan === stu.taiKhoan;
+        const isMine = (lock && String(lock.taiKhoan || ``).toLowerCase() === String(stu.taiKhoan || ``).toLowerCase()) || (!lock && confirmedSeat === seatId);
         const isTaken = Boolean(lock && !isMine);
         const isDraft = Boolean(draftSeatId && draftSeatId === seatId && !isTaken);
         let cls = `seat-btn`;
@@ -4311,36 +4320,31 @@
       const phase = getSeatPhaseForClass(stu.lop);
       const isDealt = (phase === `DA_RAI_DE`);
 
-      // Trường hợp 1: Học sinh đang chạm thử 1 ghế mới (chỉ cho đổi khi GV chưa chốt rải đề)
+      // Trường hợp 1: Học sinh đang chạm chọn 1 ghế mới (chỉ cho lưu/đổi khi GV chưa chốt rải đề)
       if (!isDealt && draftSeatId && draftSeatId !== confirmedSeat) {
         confirmBox.classList.remove(`hidden`);
-        confirmTitle.textContent = `Bước 1: Em đang chọn ghế ${draftSeatId}`;
-        confirmDesc.textContent = `Kiểm tra đúng bàn em đang ngồi rồi bấm Lưu chỗ ngồi bên dưới (nếu chọn nhầm, chạm sang bàn khác ngay).`;
+        confirmTitle.textContent = confirmedSeat
+          ? `Đổi từ ghế ${confirmedSeat} sang ghế ${draftSeatId}`
+          : `Em đang chọn ghế ${draftSeatId}`;
+        confirmDesc.textContent = `Kiểm tra đúng bàn em đang ngồi rồi bấm nút bên dưới để lưu lên hệ thống.`;
         if (btnStep1) {
           btnStep1.classList.remove(`hidden`);
-          btnStep1.textContent = `📌 Bước 1: Lưu chỗ ngồi ${draftSeatId}`;
+          btnStep1.textContent = confirmedSeat ? `💾 Cập nhật sang ghế ${draftSeatId}` : `💾 Lưu chỗ ngồi ${draftSeatId}`;
         }
-        if (btnStep2) btnStep2.classList.add(`hidden`);
         return;
       }
 
-      // Trường hợp 2: Đã lưu xong chỗ ngồi -> kiểm tra GV đã xác nhận & rải đề chưa
+      // Trường hợp 2: Đã lưu xong chỗ ngồi
       if (confirmedSeat) {
         confirmBox.classList.remove(`hidden`);
         if (isDealt) {
-          confirmTitle.textContent = `✅ Đã xác nhận vị trí & rải đề cho ghế ${confirmedSeat}`;
-          confirmDesc.textContent = `Giáo viên đã chốt chỗ ngồi và rải đề riêng cho ${stu.hoTen}. Em bấm nút bên dưới để bắt đầu làm bài!`;
-          if (btnStep1) btnStep1.classList.add(`hidden`);
-          if (btnStep2) {
-            btnStep2.classList.remove(`hidden`);
-            btnStep2.textContent = `🚀 Bước 2: Bắt đầu vào thi`;
-          }
+          confirmTitle.textContent = `🔒 Vị trí đã chốt & rải đề: Ghế ${confirmedSeat}`;
+          confirmDesc.textContent = `Giáo viên đã xác nhận vị trí và rải đề xong. Em đóng sơ đồ và bấm "Bước 2: Vào phòng thi" ở khung màu xanh bên dưới.`;
         } else {
-          confirmTitle.textContent = `🪑 Đã lưu chỗ ngồi của em: Ghế ${confirmedSeat}`;
-          confirmDesc.textContent = `Chỗ ngồi đã được lưu! Nếu ngồi nhầm, em vẫn có thể chạm bàn khác để cập nhật lại trước khi giáo viên bấm Xác nhận vị trí & Rải đề.`;
-          if (btnStep1) btnStep1.classList.add(`hidden`);
-          if (btnStep2) btnStep2.classList.add(`hidden`);
+          confirmTitle.textContent = `✅ Đã lưu chỗ ngồi của em: Ghế ${confirmedSeat}`;
+          confirmDesc.textContent = `Nếu ngồi nhầm bàn, em cứ chạm sang bàn khác để cập nhật lại bất cứ lúc nào trước khi giáo viên chốt rải đề.`;
         }
+        if (btnStep1) btnStep1.classList.add(`hidden`);
         return;
       }
 
@@ -4357,13 +4361,10 @@
       const stu = getCurrentStudent();
       const card = document.getElementById(`stuSavedSeatCard`);
       if (!stu || !card) return;
-      const myCfg = findClassConfig(stu.lop);
-      if (!myCfg) { card.classList.add(`hidden`); return; }
 
+      // Bước 1 độc lập: LUÔN hiển thị trên cùng trong Tab Phòng thi
       card.classList.remove(`hidden`);
-      const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
-      const myExisting = Object.entries(roundLocks).find(([, v]) => v && v.taiKhoan === stu.taiKhoan);
-      const savedSeat = myExisting ? myExisting[0] : (selectedSeatPending || ``);
+      const savedSeat = getSavedSeatForStudent(stu);
       const phase = getSeatPhaseForClass(stu.lop);
       const isDealt = (phase === `DA_RAI_DE`);
 
@@ -4371,28 +4372,24 @@
       const subEl = document.getElementById(`stuSavedSeatSub`);
       const badgeEl = document.getElementById(`stuSeatPhaseBadge`);
       const btnView = document.getElementById(`btnViewSavedSeat`);
-      const btnQuick = document.getElementById(`btnQuickStartFromCard`);
 
       if (savedSeat) {
         const aisleName = savedSeat.startsWith(`T`) ? `Dãy trái` : `Dãy phải`;
         if (txtEl) txtEl.textContent = `Ghế ${savedSeat} (${aisleName})`;
         if (isDealt) {
-          if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `✅ Đã rải đề`; }
-          if (subEl) subEl.textContent = `Giáo viên đã xác nhận vị trí và rải đề xong. Em có thể bấm Bắt đầu vào thi ngay!`;
-          if (btnView) btnView.textContent = `🗺 Xem vị trí đã lưu`;
-          if (btnQuick) btnQuick.classList.remove(`hidden`);
+          if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `🔒 Đã chốt & rải đề`; }
+          if (subEl) subEl.textContent = `Giáo viên đã xác nhận vị trí và rải đề cho lớp. Em bấm "Bước 2: Vào phòng thi" ở bên dưới để bắt đầu làm bài.`;
+          if (btnView) { btnView.className = `btn btn-secondary btn-sm`; btnView.textContent = `🗺 Xem sơ đồ chỗ đã lưu`; }
         } else {
-          if (badgeEl) { badgeEl.className = `badge badge-warning`; badgeEl.textContent = `⏳ Chờ GV rải đề`; }
-          if (subEl) subEl.textContent = `Vị trí đã lưu thành công. Trong lúc chờ giáo viên bấm Xác nhận & Rải đề, em vẫn có thể bấm cập nhật lại nếu ngồi nhầm bàn.`;
-          if (btnView) btnView.textContent = `✏️ Xem / Cập nhật lại vị trí`;
-          if (btnQuick) btnQuick.classList.add(`hidden`);
+          if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `✅ Đã lưu chỗ`; }
+          if (subEl) subEl.textContent = `Vị trí đã lưu thành công. Em có thể đổi & cập nhật lại chỗ bất cứ lúc nào trước khi giáo viên bấm Xác nhận vị trí & Rải đề.`;
+          if (btnView) { btnView.className = `btn btn-secondary btn-sm`; btnView.textContent = `✏️ Đổi / Cập nhật lại chỗ ngồi`; }
         }
       } else {
         if (txtEl) txtEl.textContent = `Chưa lưu vị trí bàn ngồi`;
-        if (badgeEl) { badgeEl.className = `badge badge-primary`; badgeEl.textContent = `Bước 1: Chọn chỗ`; }
-        if (subEl) subEl.textContent = `Em hãy mở sơ đồ lớp, chạm đúng bàn mình đang ngồi rồi bấm Lưu chỗ ngồi.`;
-        if (btnView) btnView.textContent = `🪑 Mở sơ đồ chọn chỗ`;
-        if (btnQuick) btnQuick.classList.add(`hidden`);
+        if (badgeEl) { badgeEl.className = `badge badge-warning`; badgeEl.textContent = `Chưa chọn chỗ`; }
+        if (subEl) subEl.textContent = `Em mở sơ đồ lớp, chạm đúng bàn đang ngồi rồi bấm Lưu chỗ ngồi trước khi vào thi ở Bước 2.`;
+        if (btnView) { btnView.className = `btn btn-primary btn-sm`; btnView.textContent = `🪑 Mở sơ đồ chọn & lưu chỗ ngồi`; }
       }
     }
 
@@ -4440,7 +4437,7 @@
         if (isCloudSyncEnabled()) {
           let res = null;
           try {
-            res = await gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: seatId, lop: stu.lop });
+            res = await gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: seatId, lop: stu.lop, trangThai: `SanSang` });
           } catch (e) {
             showToast(`⚠ Mạng chậm hoặc nhiều bạn bấm cùng lúc — em bấm Lưu chỗ ngồi lại nhé!`);
             return;
@@ -4471,11 +4468,17 @@
           score: null
         };
         appState.seatLocks[getActiveSeatLockKey()] = curLocks;
+        stu.viTriNgoi = seatId;
+        if (stu.trangThai !== `DangThi`) stu.trangThai = `SanSang`;
         selectedSeatPending = seatId;
         draftSeatId = null;
         await persistState();
         renderStudentSeats();
-        showToast(`✅ Đã lưu ghế ${seatId}! Khi sẵn sàng em bấm "Bước 2: Bắt đầu vào thi".`);
+        renderStudentSavedSeatCard();
+        refreshStudentScheduleUI();
+        const stBadge = document.getElementById(`stuStatusBadge`);
+        if (stBadge) { stBadge.textContent = `Sẵn sàng • Ghế ${seatId}`; stBadge.className = `badge badge-emerald`; }
+        showToast(`✅ Đã lưu ghế ${seatId}! Khi giáo viên rải đề xong em bấm Vào phòng thi ở Bước 2 bên dưới.`);
       } finally {
         isSelectingSeatBusy = false;
         if (btn1) { btn1.disabled = false; }
@@ -4572,6 +4575,21 @@
         timerId: null
       };
       saveExamRuntimeSnapshot();
+
+      // Đánh dấu đang thi trong phiên làm bài (sẽ tự trả về SanSang khi hết phiên / thu bài tự động)
+      stu.trangThai = `DangThi`;
+      if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
+      appState.seatLocks[getActiveSeatLockKey()][selectedSeatPending] = {
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        status: `DangThi`,
+        violations: initViolations,
+        score: null
+      };
+      if (isCloudSyncEnabled()) {
+        gasPost({ action: `updateViTriNgoi`, taiKhoan: stu.taiKhoan, viTriNgoi: selectedSeatPending, lop: stu.lop, trangThai: `DangThi` }).catch(() => {});
+      }
 
       const hCode = document.getElementById(`examHeaderCode`);
       const hSeat = document.getElementById(`examHeaderSeat`);
@@ -4851,14 +4869,16 @@
         answers: { mcq: rt.answersMcq, tf: rt.answersTf }
       });
 
-      stu.trangThai = `DaNop`;
+      // Hết phiên thi (thu bài tự động) -> tự động trả trạng thái học sinh về bình thường ("SanSang" như cũ), giữ nguyên ghế đã lưu
+      stu.trangThai = `SanSang`;
+      stu.soLanThoat = 0;
       if (!appState.seatLocks[getActiveSeatLockKey()]) appState.seatLocks[getActiveSeatLockKey()] = {};
       appState.seatLocks[getActiveSeatLockKey()][rt.seatId] = {
         taiKhoan: stu.taiKhoan,
         hoTen: stu.hoTen,
         lop: stu.lop,
-        status: `DaNop`,
-        violations: rt.violations,
+        status: `SanSang`,
+        violations: 0,
         score: Number(totalScore.toFixed(2))
       };
 
@@ -5608,6 +5628,9 @@
       const noExamTitle = document.getElementById(`stuNoExamTitle`);
       const noExamDiag = document.getElementById(`stuNoExamDiag`);
 
+      // Bước 1 (Chỗ ngồi) luôn hiển thị độc lập dù lớp đã mở đề hay chưa
+      renderStudentSavedSeatCard();
+
       if (!myCfg) {
         if (heroBox) heroBox.classList.add(`hidden`);
         if (noExamBox) noExamBox.classList.remove(`hidden`);
@@ -5620,8 +5643,6 @@
           else if (lastCloudPollError) diag += ` • <span style="color:var(--error);">Lỗi đồng bộ: ${lastCloudPollError}</span>`;
           noExamDiag.innerHTML = diag;
         }
-        const seatP = document.getElementById(`seatSelectorPanel`);
-        if (seatP) seatP.classList.add(`hidden`);
         return;
       }
 
@@ -5629,12 +5650,12 @@
       if (heroBox) heroBox.classList.remove(`hidden`);
       if (noExamBox) noExamBox.classList.add(`hidden`);
       const rndBadge = document.getElementById(`stuRoundBadge`);
-      if (rndBadge) rndBadge.textContent = `Đợt thi: ${myCfg.nhomDe} • Cột ${myCfg.cotDiem || 'TX1_HK1'} • Lớp ${stu.lop}`;
+      if (rndBadge) rndBadge.textContent = `BƯỚC 2 • PHÒNG THI • ${myCfg.nhomDe} (${myCfg.cotDiem || 'TX1_HK1'})`;
       const exTitle = document.getElementById(`stuExamTitle`);
       if (exTitle) exTitle.textContent = `Kiểm tra Toán — ${myCfg.nhomDe} (Lớp ${stu.lop})`;
 
       const dur = Number(myCfg.thoiGian) || 15;
-      let schedText = `Thời gian: ${dur} phút • Cấu trúc: Trắc nghiệm & Đúng/Sai • Chống thoát màn hình.`;
+      let schedText = `Thời gian: ${dur} phút • Cấu trúc: Trắc nghiệm & Đúng/Sai • Tự động thu bài khi hết giờ.`;
       if (myCfg.gioMo || myCfg.gioDong) {
         const parts = [];
         if (myCfg.gioMo) parts.push(`Mở: ${formatScheduleTime(myCfg.gioMo)}`);
@@ -5643,20 +5664,12 @@
       }
       if (metaEl) metaEl.textContent = schedText;
 
+      const savedSeat = getSavedSeatForStudent(stu);
+      const ph = getSeatPhaseForClass(stu.lop);
+
       if (myCfg.trangThai === `DONG`) {
         btnEnter.disabled = true;
-        btnEnter.textContent = `Phòng thi lớp ${stu.lop} đang tạm khóa`;
-        return;
-      }
-
-      // Chỉ khóa khi học sinh ĐÃ NỘP đúng đợt thi Cột K hiện tại (vẫn cho phép thi các đợt gỡ điểm khác cùng cột TX!)
-      const mySubmission = (stu.trangThai === `DaNop`) && appState.bangDiem.find(b =>
-        String(b.taiKhoan || ``).toLowerCase() === stu.taiKhoan.toLowerCase() &&
-        String(b.round || ``).includes(myCfg.nhomDe)
-      );
-      if (mySubmission) {
-        btnEnter.disabled = true;
-        btnEnter.textContent = `Đã hoàn thành đợt thi này`;
+        btnEnter.textContent = `🔒 Phòng thi lớp ${stu.lop} đang tạm khóa`;
         return;
       }
 
@@ -5670,12 +5683,16 @@
       } else if (win.state === `AFTER`) {
         btnEnter.disabled = true;
         btnEnter.textContent = `⛔ Đã hết giờ mở phòng thi`;
+      } else if (!savedSeat) {
+        btnEnter.disabled = false;
+        btnEnter.textContent = `🪑 Lưu chỗ ngồi ở Bước 1 trước`;
+      } else if (ph !== `DA_RAI_DE`) {
+        btnEnter.disabled = true;
+        btnEnter.textContent = `⏳ Chờ GV xác nhận vị trí & rải đề`;
       } else {
         btnEnter.disabled = false;
-        const ph = getSeatPhaseForClass(stu.lop);
-        btnEnter.textContent = (ph === `DA_RAI_DE`) ? `🚀 Vào phòng thi` : `🪑 Bước 1: Chọn & Lưu chỗ ngồi`;
+        btnEnter.textContent = `🚀 Bước 2: Vào phòng thi (Ghế ${savedSeat})`;
       }
-      renderStudentSavedSeatCard();
     }
     async function saveExamSchedule() {
       const durEl = document.getElementById(`admDurationInput`);
