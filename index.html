@@ -2233,22 +2233,34 @@
       <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề thi <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
     </div>
 
-    <!-- Tab 1: 4x6 Seating Matrix (Admin sees codes!) -->
+    <!-- Tab 1: 4x6 Seating Matrix + Per-Class Seat Viewer Before Dealing Exams -->
     <div id="admTabMatrix" class="classroom-wrapper">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:12px;">
         <div>
-          <h3 style="font-size:1.1rem;">Ma trận xếp mã đề phòng học (4 cột × 6 hàng × 2 dãy)</h3>
-          <p class="field-hint">Giáo viên thấy rõ mã đề tại từng ghế. Bấm vào bất kỳ ghế nào để xoay mã đề (12B2_01 → 12B2_10) hoặc dùng nút Rải so le tự động.</p>
+          <h3 style="font-size:1.1rem;">Sơ đồ chỗ ngồi từng lớp &amp; Ma trận rải đề (4 cột × 6 hàng × 2 dãy)</h3>
+          <p class="field-hint">Chọn lớp bên dưới để kiểm tra vị trí ghế học sinh đã lưu trước khi rải đề. Khi đã rải đề, bấm vào bất kỳ ghế nào để xoay mã đề.</p>
         </div>
         <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap; align-items:center;">
           <span id="admSeatPhaseBadge" class="badge badge-warning">📝 Đang cho HS chọn / cập nhật vị trí</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminSeatsFromCloud()">🔄 Tải lại ghế</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="allowStudentsUpdateSeats()">🔓 Cho cập nhật lại vị trí</button>
           <button type="button" class="btn btn-emerald btn-sm" id="btnConfirmDealExams" onclick="confirmSeatsAndDealExams()">✅ Xác nhận vị trí &amp; Rải đề thi</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnResetSeats" onclick="resetAllSeatsInteractive(this)">Giải phóng tất cả ghế</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnReleaseSession" onclick="unassignCurrentClassExam()" title="Nhả ấn định phòng thi về ban đầu nhưng vẫn giữ nguyên ghế đã lưu của học sinh">⏹ Nhả ấn định</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnResetSeats" onclick="resetAllSeatsInteractive(this)">Xóa toàn bộ ghế</button>
         </div>
       </div>
 
-      <div class="board-banner">BẢNG LỚP &amp; BÀN GIÁO VIÊN (CHẾ ĐỘ QUẢN TRỊ — HIỂN THỊ ĐẦY ĐỦ MÃ ĐỀ)</div>
+      <!-- Bộ chọn nhanh xem ghế của từng lớp trước khi rải đề -->
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div style="font-size:0.8rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em;">👀 Xem ghế đã lưu theo từng lớp (trước &amp; sau khi rải đề)</div>
+          <div id="admSeatSummaryBar" style="font-size:0.82rem; font-weight:700; color:#4f46e5;"></div>
+        </div>
+        <div id="admMatrixClassPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <div id="admMissingSeatsWrap" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:0.8rem; color:#9a3412;"></div>
+      </div>
+
+      <div class="board-banner" id="admBoardBanner">BẢNG LỚP &amp; BÀN GIÁO VIÊN (CHẾ ĐỘ QUẢN TRỊ — XEM GHẾ &amp; MÃ ĐỀ)</div>
 
       <div class="aisles-container">
         <div>
@@ -4899,7 +4911,16 @@
             chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf })
           });
           if (resSub && Array.isArray(resSub.bangDiem)) appState.bangDiem = resSub.bangDiem;
+          if (resSub && resSub.classConfigs) {
+            appState.classConfigs = resSub.classConfigs;
+          } else if (resSub && resSub.sessionReleased) {
+            const cKey = Object.keys(appState.classConfigs || {}).find(k => normalizeClassKey(k) === normalizeClassKey(stu.lop));
+            if (cKey) delete appState.classConfigs[cKey];
+          }
         } catch (e) {}
+      } else {
+        const cKey = Object.keys(appState.classConfigs || {}).find(k => normalizeClassKey(k) === normalizeClassKey(stu.lop));
+        if (cKey) delete appState.classConfigs[cKey];
       }
       await persistState();
       if (document.fullscreenElement && document.exitFullscreen) {
@@ -5502,30 +5523,162 @@
       }
     }
 
-    function renderAdminMatrix() {
+    function getAllDistinctClasses() {
+      const set = new Set();
+      (appState.students || []).forEach(s => {
+        const l = String(s.lop || ``).trim();
+        if (l) set.add(l);
+      });
+      Object.keys(appState.classConfigs || {}).forEach(k => {
+        const l = String(k || ``).trim();
+        if (l && l !== `ALL`) set.add(l);
+      });
+      return Array.from(set).sort();
+    }
+
+    function getClassSavedSeatMap(lop) {
+      const map = {};
+      const norm = normalizeClassKey(lop);
+      // 1. Lấy từ danh sách học sinh (cột ViTriNgoi lưu bền vững trên HocSinh)
+      (appState.students || []).forEach(s => {
+        if (norm && norm !== `ALL` && normalizeClassKey(s.lop) !== norm) return;
+        const vt = String(s.viTriNgoi || ``).trim();
+        if (vt) {
+          map[vt] = {
+            taiKhoan: s.taiKhoan,
+            hoTen: s.hoTen,
+            lop: s.lop,
+            status: s.trangThai || `SanSang`,
+            violations: Number(s.soLanThoat || 0),
+            score: s.diemGanNhat !== undefined ? s.diemGanNhat : null
+          };
+        }
+      });
+      // 2. Bổ sung / cập nhật từ seatLocks trực tiếp (nếu cùng lớp)
       const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
+      Object.entries(roundLocks).forEach(([seatId, lk]) => {
+        if (!lk) return;
+        if (norm && norm !== `ALL` && lk.lop && normalizeClassKey(lk.lop) !== norm) return;
+        map[seatId] = Object.assign({}, map[seatId] || {}, lk);
+      });
+      return map;
+    }
+
+    async function selectAdminMatrixClass(lop) {
+      const clsSel = document.getElementById(`admClassFilter`);
+      if (clsSel && Array.from(clsSel.options).some(o => o.value === lop)) {
+        clsSel.value = lop;
+      }
+      await changeAdminClass(lop);
+      renderAdminAll();
+    }
+
+    async function refreshAdminSeatsFromCloud() {
+      if (!isCloudSyncEnabled()) {
+        renderAdminMatrix();
+        showToast(`Đã làm mới sơ đồ ghế cục bộ.`);
+        return;
+      }
+      showToast(`⏳ Đang tải danh sách ghế mới nhất từ Google Sheet...`);
+      await pollLiveFromCloud().catch(() => {});
+      renderAdminAll();
+      showToast(`✅ Đã cập nhật sơ đồ ghế mới nhất!`);
+    }
+
+    function renderAdminMatrix() {
+      const allClasses = getAllDistinctClasses();
+      let viewClass = (appState.activeClass && appState.activeClass !== `ALL`)
+        ? appState.activeClass
+        : (allClasses[0] || `ALL`);
+
+      // Render thanh nút chọn nhanh từng lớp (kèm sĩ số đã lưu ghế / tổng lớp)
+      const pillsEl = document.getElementById(`admMatrixClassPills`);
+      if (pillsEl) {
+        pillsEl.innerHTML = allClasses.map(cls => {
+          const clsStudents = (appState.students || []).filter(s => normalizeClassKey(s.lop) === normalizeClassKey(cls));
+          const seatMapCls = getClassSavedSeatMap(cls);
+          const seatedCount = Object.keys(seatMapCls).length;
+          const cfgCls = findClassConfig(cls);
+          const isDealtCls = cfgCls && cfgCls.soDoGhe && cfgCls.soDoGhe._seatPhase === `DA_RAI_DE`;
+          const isActive = normalizeClassKey(cls) === normalizeClassKey(viewClass);
+          const icon = isDealtCls ? `🔒` : (cfgCls ? `📝` : `🪑`);
+          const bg = isActive ? `background:#4f46e5; color:#fff; border-color:#4f46e5;` : `background:#fff; color:#1e293b; border-color:#cbd5e1;`;
+          return `<button type="button" class="btn btn-sm" style="min-height:34px; padding:4px 10px; font-size:0.8rem; border:1.5px solid; ${bg}" onclick="selectAdminMatrixClass('${cls}')">${icon} ${cls} (${seatedCount}/${clsStudents.length})</button>`;
+        }).join(``);
+      }
+
+      const seatMap = getClassSavedSeatMap(viewClass);
+      const clsStudents = (viewClass && viewClass !== `ALL`)
+        ? (appState.students || []).filter(s => normalizeClassKey(s.lop) === normalizeClassKey(viewClass))
+        : (appState.students || []);
+      const seatedTks = new Set(Object.values(seatMap).map(v => String(v.taiKhoan || ``).toLowerCase()));
+      const missingStudents = clsStudents.filter(s => !seatedTks.has(String(s.taiKhoan || ``).toLowerCase()));
+
+      const cfgView = findClassConfig(viewClass);
+      const phaseView = getSeatPhaseForClass(viewClass);
+      const isDealt = Boolean(cfgView && phaseView === `DA_RAI_DE`);
+      const seatCodesSource = (cfgView && cfgView.soDoGhe) ? cfgView.soDoGhe : (appState.seatCodes || {});
+
+      const sumBar = document.getElementById(`admSeatSummaryBar`);
+      if (sumBar) {
+        const stLabel = isDealt
+          ? `✅ Đã chốt & rải đề (${cfgView.nhomDe})`
+          : (cfgView ? `⏳ Đã ấn định (${cfgView.nhomDe}) — Chờ rải đề` : `📋 Chưa ấn định đề (xem trước ghế đã lưu)`);
+        sumBar.textContent = `Lớp ${viewClass}: Đã lưu ${Object.keys(seatMap).length}/${clsStudents.length} HS • ${stLabel}`;
+      }
+      const missWrap = document.getElementById(`admMissingSeatsWrap`);
+      if (missWrap) {
+        if (viewClass && viewClass !== `ALL` && missingStudents.length > 0) {
+          missWrap.classList.remove(`hidden`);
+          const previewNames = missingStudents.slice(0, 12).map(s => s.hoTen).join(`, `);
+          const extra = missingStudents.length > 12 ? ` và ${missingStudents.length - 12} HS khác` : ``;
+          missWrap.innerHTML = `<strong>⚠️ Chưa lưu chỗ (${missingStudents.length} HS):</strong> ${previewNames}${extra}`;
+        } else if (viewClass && viewClass !== `ALL` && clsStudents.length > 0) {
+          missWrap.classList.remove(`hidden`);
+          missWrap.innerHTML = `<span style="color:#059669; font-weight:700;">✅ 100% học sinh lớp ${viewClass} (${clsStudents.length}/${clsStudents.length}) đã lưu vị trí chỗ ngồi!</span>`;
+        } else {
+          missWrap.classList.add(`hidden`);
+        }
+      }
+
+      const banner = document.getElementById(`admBoardBanner`);
+      if (banner) {
+        banner.textContent = isDealt
+          ? `BẢNG LỚP ${viewClass} — ĐÃ RẢI ĐỀ (HIỂN THỊ ĐẦY ĐỦ GHẾ & MÃ ĐỀ)`
+          : `BẢNG LỚP ${viewClass} — XEM TRƯỚC VỊ TRÍ GHẾ HỌC SINH ĐÃ LƯU (CHƯA RẢI ĐỀ)`;
+      }
+
+      const btnRel = document.getElementById(`btnReleaseSession`);
+      if (btnRel) btnRel.classList.toggle(`hidden`, !cfgView);
+
       const leftEl = document.getElementById(`admLeftAisle`);
       const rightEl = document.getElementById(`admRightAisle`);
 
       const makeAdmSeat = (seatId) => {
-        const code = appState.seatCodes[seatId] || `12B2_01`;
-        const lock = roundLocks[seatId];
-        let cls = `seat-btn seat-assigned`;
+        const code = seatCodesSource[seatId] || `12B2_01`;
+        const lock = seatMap[seatId];
+        let cls = `seat-btn`;
+        let line1 = isDealt ? `${seatId} • ${code}` : `${seatId}`;
         let line2 = `Trống`;
         if (lock) {
-          const shortName = lock.hoTen.split(` `).slice(-2).join(` `);
-          if (lock.violations > 0 && lock.status !== `DaNop`) {
+          const shortName = String(lock.hoTen || ``).trim().split(` `).slice(-2).join(` `);
+          if (lock.violations > 0 && lock.status === `DangThi`) {
             cls = `seat-btn`;
             line2 = `⚠ ${shortName}`;
-          } else if (lock.status === `DaNop`) {
-            cls = `seat-btn seat-mine`;
-            line2 = `${shortName} (${lock.score}đ)`;
+          } else if (lock.status === `DangThi`) {
+            cls = `seat-btn seat-assigned`;
+            line2 = `${shortName} (Đang thi)`;
           } else {
-            line2 = `${shortName} (Thi)`;
+            cls = `seat-btn seat-mine`;
+            line2 = isDealt ? `${shortName} (Sẵn sàng)` : `${shortName} (Đã lưu)`;
           }
+        } else if (isDealt) {
+          cls = `seat-btn seat-assigned`;
         }
-        return `<button type="button" class="${cls}" onclick="cycleAdminSeatCode('${seatId}')" title="Bấm để đổi mã đề tại ghế ${seatId}">
-          <span class="seat-code">${seatId} • ${code}</span>
+        const safeName = lock ? String(lock.hoTen || ``).replace(/'/g, ``) : ``;
+        const safeLop = lock ? String(lock.lop || ``).replace(/'/g, ``) : ``;
+        return `<button type="button" class="${cls}" onclick="${isDealt ? `cycleAdminSeatCode('${seatId}')` : `showToast('Ghế ${seatId}: ${lock ? safeName + ' (' + safeLop + ')' : 'Còn trống'} — Bấm Xác nhận vị trí & Rải đề khi sẵn sàng!')`}" title="${isDealt ? `Bấm để đổi mã đề tại ghế ${seatId}` : `Vị trí ghế ${seatId}`}">
+          <span class="seat-code">${line1}</span>
           <span class="seat-sub">${line2}</span>
         </button>`;
       };
@@ -5681,6 +5834,17 @@
         btnEnter.disabled = true;
         btnEnter.textContent = h > 0 ? `⏳ Mở thi sau ${h}:${m}:${s}` : `⏳ Mở thi sau ${m}:${s}`;
       } else if (win.state === `AFTER`) {
+        // Hết giờ đóng phiên thi -> tự động nhả ấn định lớp về ban đầu (vẫn giữ ghế đã lưu để HS có thể sửa cho lần sau)
+        const expKey = Object.keys(appState.classConfigs || {}).find(k => normalizeClassKey(k) === normalizeClassKey(stu.lop));
+        if (expKey) {
+          delete appState.classConfigs[expKey];
+          renderStudentSavedSeatCard();
+          if (heroBox) heroBox.classList.add(`hidden`);
+          if (noExamBox) noExamBox.classList.remove(`hidden`);
+          if (noExamTitle) noExamTitle.textContent = `Phiên thi lớp ${stu.lop} đã kết thúc — phần ấn định đã tự nhả về ban đầu`;
+          if (isCloudSyncEnabled()) pollLiveFromCloud().catch(() => {});
+          return;
+        }
         btnEnter.disabled = true;
         btnEnter.textContent = `⛔ Đã hết giờ mở phòng thi`;
       } else if (!savedSeat) {
@@ -5965,7 +6129,11 @@
       await persistState();
       renderAdminAll();
       renderAssignedClassSwitchers();
-      showToast(`Đã hủy ấn định phòng thi cho lớp ${lop}.`);
+      // Trả mọi HS đang ở DangThi của lớp này về SanSang (vẫn giữ nguyên ghế đã lưu)
+      (appState.students || []).forEach(s => {
+        if (normalizeClassKey(s.lop) === normalizeClassKey(lop) && s.trangThai === `DangThi`) s.trangThai = `SanSang`;
+      });
+      showToast(`🔓 Đã nhả ấn định phòng thi lớp ${lop} về ban đầu (ghế đã lưu của học sinh vẫn được giữ nguyên!).`);
     }
 
     async function changeAdminClass(clsVal) {
