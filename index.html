@@ -4661,6 +4661,12 @@
         showToast(`Em hãy chọn và lưu chỗ ngồi ở Bước 1 trước khi vào thi!`);
         return;
       }
+      const liveCfg = findClassConfig(stu.lop);
+      if (!liveCfg || liveCfg.trangThai === `DONG`) {
+        showToast(`🔒 Phòng thi lớp ${stu.lop} đang tạm khóa — em chờ giáo viên mở khóa thi nhé!`);
+        refreshStudentScheduleUI();
+        return;
+      }
       if (getSeatPhaseForClass(stu.lop) !== `DA_RAI_DE`) {
         showToast(`⏳ Chờ giáo viên xác nhận vị trí và rải đề cho lớp xong mới vào thi được nhé!`);
         return;
@@ -6398,28 +6404,38 @@
         return;
       }
 
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
       appState.durationMin = dur;
       appState.openTime = gioMo;
       appState.closeTime = gioDong;
-      if (isCloudSyncEnabled()) {
-        await gasPost({ action: `saveConfig`, thoiGian: dur, gioMo: gioMo, gioDong: gioDong }).catch(() => {});
+      const cfgS = (lop && lop !== `ALL`) ? findClassConfig(lop) : null;
+      if (cfgS) { cfgS.thoiGian = dur; cfgS.gioMo = gioMo; cfgS.gioDong = gioDong; }
+      if (isCloudSyncEnabled() && lop && lop !== `ALL`) {
+        const res = await gasPost({ action: `saveConfig`, lopApDung: lop, thoiGian: dur, gioMo: gioMo, gioDong: gioDong }).catch(() => null);
+        if (res && res.classConfigs) mergeCloudConfigs(res, lop);
       }
       await persistState();
-      showToast(`Đã lưu hẹn giờ: ${dur} phút${gioMo ? ` • Mở ${formatScheduleTime(gioMo)}` : ``}${gioDong ? ` • Đóng ${formatScheduleTime(gioDong)}` : ``}`);
+      showToast(`Đã lưu hẹn giờ lớp ${lop || ''}: ${dur} phút${gioMo ? ` • Mở ${formatScheduleTime(gioMo)}` : ``}${gioDong ? ` • Đóng ${formatScheduleTime(gioDong)}` : ``}`);
     }
 
     async function clearExamSchedule() {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
       appState.openTime = ``;
       appState.closeTime = ``;
       const openEl = document.getElementById(`admOpenTime`);
       const closeEl = document.getElementById(`admCloseTime`);
       if (openEl) openEl.value = ``;
       if (closeEl) closeEl.value = ``;
-      if (isCloudSyncEnabled()) {
-        await gasPost({ action: `saveConfig`, gioMo: ``, gioDong: `` }).catch(() => {});
+      const cfgC = (lop && lop !== `ALL`) ? findClassConfig(lop) : null;
+      if (cfgC) { cfgC.gioMo = ``; cfgC.gioDong = ``; }
+      if (isCloudSyncEnabled() && lop && lop !== `ALL`) {
+        const res = await gasPost({ action: `saveConfig`, lopApDung: lop, gioMo: ``, gioDong: `` }).catch(() => null);
+        if (res && res.classConfigs) mergeCloudConfigs(res, lop);
       }
       await persistState();
-      showToast(`Đã xóa hẹn giờ — học sinh có thể vào thi ngay khi phòng mở.`);
+      showToast(`Đã xóa hẹn giờ lớp ${lop || ''} — học sinh có thể vào thi ngay khi phòng mở.`);
     }
 
 
@@ -6712,11 +6728,26 @@
     }
 
     async function toggleExamOpenState() {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể trước khi Khóa / Mở khóa thi!`);
+        return;
+      }
+      const cfg = findClassConfig(lop);
       appState.examOpen = !appState.examOpen;
-      if (isCloudSyncEnabled()) gasPost({ action: `saveConfig`, trangThai: appState.examOpen ? `MO` : `DONG` }).catch(() => {});
+      const nextTrangThai = appState.examOpen ? `MO` : `DONG`;
+      if (cfg) {
+        cfg.trangThai = nextTrangThai;
+      }
+      if (isCloudSyncEnabled()) {
+        const res = await gasPost({ action: `saveConfig`, lopApDung: lop, trangThai: nextTrangThai }).catch(() => null);
+        if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+      }
       await persistState();
       renderAdminAll();
-      showToast(appState.examOpen ? `Đã MỞ phòng thi cho học sinh.` : `Đã KHÓA phòng thi.`);
+      renderAssignedClassSwitchers();
+      showToast(appState.examOpen ? `🔓 Đã MỞ phòng thi cho lớp ${lop}.` : `🔒 Đã KHÓA phòng thi lớp ${lop} — học sinh không thể vào thi.`);
     }
 
     async function loadQuestionsFromDrive() {
