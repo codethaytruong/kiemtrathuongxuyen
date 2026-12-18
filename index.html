@@ -2408,9 +2408,36 @@
 
     <!-- Tab 2: Live Results & Anti-cheat -->
     <div id="admTabResults" class="card hidden">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
-        <h3 style="font-size:1.1rem;">Bảng theo dõi kết quả &amp; Cảnh báo gian lận (BangDiem)</h3>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:10px;">
+        <div>
+          <h3 style="font-size:1.1rem;">Bảng theo dõi kết quả, Sửa điểm &amp; Chốt sang Sổ điểm (BangDiem)</h3>
+          <p class="field-hint">Thầy có thể sửa trực tiếp điểm của từng học sinh ngay trên bảng rồi bấm <strong>💾 Sửa</strong> hoặc bấm <strong>✅ Chốt &amp; Lưu sang Sổ điểm</strong> để đồng bộ sang Tab DiemTruong.</p>
+        </div>
         <input id="admSearchResult" type="search" class="field-input" style="max-width:260px; min-height:38px;" placeholder="Tìm tên hoặc tài khoản..." oninput="renderAdminResults()">
+      </div>
+      <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#065f46; text-transform:uppercase;">✅ Chốt điểm sang Sổ điểm:</span>
+          <select id="admCommitRoundFilter" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; min-width:190px;" onchange="onCommitRoundFilterChange()">
+            <option value="ALL">Tất cả đợt thi</option>
+          </select>
+          <span style="font-size:0.8rem; color:#065f46; font-weight:600;">→ lưu vào cột:</span>
+          <select id="admCommitTargetCol" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; width:auto;">
+            <option value="TX1_HK1">TX1 (HK1)</option>
+            <option value="TX2_HK1">TX2 (HK1)</option>
+            <option value="TX3_HK1">TX3 (HK1)</option>
+            <option value="TX4_HK1">TX4 (HK1)</option>
+            <option value="GK1">GK1 (HK1)</option>
+            <option value="CK1">CK1 (HK1)</option>
+            <option value="TX1_HK2">TX1 (HK2)</option>
+            <option value="TX2_HK2">TX2 (HK2)</option>
+            <option value="TX3_HK2">TX3 (HK2)</option>
+            <option value="TX4_HK2">TX4 (HK2)</option>
+            <option value="GK2">GK2 (HK2)</option>
+            <option value="CK2">CK2 (HK2)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-emerald btn-sm" id="btnCommitScoresToGb" onclick="commitFilteredExamScoresToGradebook(this)">✅ Chốt &amp; Lưu sang Sổ điểm</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -2490,7 +2517,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
         <div>
           <h3 style="font-size:1.1rem;">Sổ điểm tổng hợp Toán học (HK1 &amp; HK2 — Tab DiemTruong)</h3>
-          <p class="field-hint">Điểm TX tự động lấy từ các đợt thi. Thầy nhập trực tiếp điểm GK1, CK1, GK2, CK2 rồi bấm <strong>Lưu</strong> để đồng bộ Google Sheet.</p>
+          <p class="field-hint">Điểm TX tự động lấy từ các đợt thi (hoặc điểm thầy đã chốt). Thầy có thể <strong>sửa trực tiếp cả TX1, TX2 và GK1, CK1, GK2, CK2</strong> rồi bấm <strong>Lưu</strong> để đồng bộ Google Sheet.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input id="admSearchGradebook" type="search" class="field-input" style="max-width:220px; min-height:38px;" placeholder="Tìm học sinh..." oninput="renderAdminGradebook()">
@@ -3908,17 +3935,23 @@
         return Math.max(...arr);
       };
 
-      const tx1_1 = aggregate(buckets.TX1_HK1, `TX1_HK1`);
-      const tx2_1 = aggregate(buckets.TX2_HK1, `TX2_HK1`);
-      const tx3_1 = aggregate(buckets.TX3_HK1, `TX3_HK1`);
-      const tx4_1 = aggregate(buckets.TX4_HK1, `TX4_HK1`);
+      const pickTx = (dtKey, bucketArr) => {
+        if (dt && dt[dtKey] !== `` && dt[dtKey] !== undefined && dt[dtKey] !== null && !isNaN(Number(dt[dtKey]))) {
+          return Number(dt[dtKey]);
+        }
+        return aggregate(bucketArr, dtKey);
+      };
+      const tx1_1 = pickTx(`TX1_HK1`, buckets.TX1_HK1);
+      const tx2_1 = pickTx(`TX2_HK1`, buckets.TX2_HK1);
+      const tx3_1 = pickTx(`TX3_HK1`, buckets.TX3_HK1);
+      const tx4_1 = pickTx(`TX4_HK1`, buckets.TX4_HK1);
       const gk1 = (dt.GK1 !== `` && dt.GK1 !== undefined && dt.GK1 !== null) ? Number(dt.GK1) : null;
       const ck1 = (dt.CK1 !== `` && dt.CK1 !== undefined && dt.CK1 !== null) ? Number(dt.CK1) : null;
 
-      const tx1_2 = aggregate(buckets.TX1_HK2, `TX1_HK2`);
-      const tx2_2 = aggregate(buckets.TX2_HK2, `TX2_HK2`);
-      const tx3_2 = aggregate(buckets.TX3_HK2, `TX3_HK2`);
-      const tx4_2 = aggregate(buckets.TX4_HK2, `TX4_HK2`);
+      const tx1_2 = pickTx(`TX1_HK2`, buckets.TX1_HK2);
+      const tx2_2 = pickTx(`TX2_HK2`, buckets.TX2_HK2);
+      const tx3_2 = pickTx(`TX3_HK2`, buckets.TX3_HK2);
+      const tx4_2 = pickTx(`TX4_HK2`, buckets.TX4_HK2);
       const gk2 = (dt.GK2 !== `` && dt.GK2 !== undefined && dt.GK2 !== null) ? Number(dt.GK2) : null;
       const ck2 = (dt.CK2 !== `` && dt.CK2 !== undefined && dt.CK2 !== null) ? Number(dt.CK2) : null;
 
@@ -3946,8 +3979,8 @@
       tbody.innerHTML = `
         <tr>
           <td><strong>Học kỳ I</strong></td>
-          <td class="tabular">${fmt(g.tx1_1)}</td>
-          <td class="tabular">${fmt(g.tx2_1)}</td>
+          <td><input id="gb_tx1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx1_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
+          <td><input id="gb_tx2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx2_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
           <td class="tabular">${fmt(g.tx3_1)}</td>
           <td class="tabular">${fmt(g.tx4_1)}</td>
           <td class="tabular">${fmt(g.gk1)}</td>
@@ -4025,24 +4058,28 @@
         const el = document.getElementById(id);
         return (el && el.value.trim() !== ``) ? Number(el.value.trim()) : ``;
       };
-      const payload = {
+      const prevDt = (appState.diemTruong && appState.diemTruong[stu.taiKhoan.toLowerCase()]) || {};
+      const payload = Object.assign({}, prevDt, {
         action: `saveDiemTruong`,
         taiKhoan: stu.taiKhoan,
         hoTen: stu.hoTen,
         lop: stu.lop,
+        TX1_HK1: readNum(`gb_tx1_${idSafe}`),
+        TX2_HK1: readNum(`gb_tx2_${idSafe}`),
         GK1: readNum(`gb_gk1_${idSafe}`),
         CK1: readNum(`gb_ck1_${idSafe}`),
         GK2: readNum(`gb_gk2_${idSafe}`),
         CK2: readNum(`gb_ck2_${idSafe}`)
-      };
+      });
       if (!appState.diemTruong) appState.diemTruong = {};
       appState.diemTruong[stu.taiKhoan.toLowerCase()] = payload;
       if (isCloudSyncEnabled()) {
-        await gasPost(payload).catch(() => {});
+        const res = await gasPost(payload).catch(() => null);
+        if (res && res.diemTruong) appState.diemTruong = res.diemTruong;
       }
       await persistState();
       renderAdminGradebook();
-      showToast(`Đã lưu điểm GK/CK cho ${stu.hoTen}`);
+      showToast(`✅ Đã lưu điểm TX/GK/CK cho ${stu.hoTen} vào Sổ điểm!`);
     }
 
     async function addNewStudentAccount() {
@@ -7234,26 +7271,50 @@
       if (adminActiveTab === `preview`) renderAdminPreview();
     }
 
+    function onCommitRoundFilterChange() {
+      const rf = document.getElementById(`admCommitRoundFilter`);
+      const colSel = document.getElementById(`admCommitTargetCol`);
+      if (rf && colSel && rf.value && rf.value !== `ALL`) {
+        const prefix = String(rf.value).split(`|`)[0].trim().toUpperCase();
+        const validCols = [`TX1_HK1`,`TX2_HK1`,`TX3_HK1`,`TX4_HK1`,`GK1`,`CK1`,`TX1_HK2`,`TX2_HK2`,`TX3_HK2`,`TX4_HK2`,`GK2`,`CK2`];
+        if (validCols.includes(prefix)) colSel.value = prefix;
+      }
+      renderAdminResults();
+    }
+
     function renderAdminResults() {
       const tbody = document.getElementById(`admResultsBody`);
       const qInput = document.getElementById(`admSearchResult`);
       const clsFilterEl = document.getElementById(`admClassFilter`);
+      const roundFilterEl = document.getElementById(`admCommitRoundFilter`);
       if (!tbody) return;
+
+      // Cập nhật dropdown lọc Đợt thi để chốt điểm
+      if (roundFilterEl) {
+        const prevRound = roundFilterEl.value || `ALL`;
+        const distinctRounds = Array.from(new Set((appState.bangDiem || []).map(r => String(r.round || ``).trim()).filter(Boolean)));
+        roundFilterEl.innerHTML = [`<option value="ALL">Tất cả đợt thi (${distinctRounds.length})</option>`]
+          .concat(distinctRounds.map(rd => `<option value="${rd.replace(/"/g, `&quot;`)}">${rd}</option>`)).join(``);
+        if (prevRound !== `ALL` && distinctRounds.includes(prevRound)) roundFilterEl.value = prevRound;
+      }
 
       const q = qInput ? qInput.value.trim().toLowerCase() : ``;
       const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
-      const rows = appState.bangDiem.filter(r => {
+      const roundFilter = roundFilterEl ? roundFilterEl.value : `ALL`;
+
+      const indexedRows = (appState.bangDiem || []).map((r, idx) => ({ r, idx })).filter(({ r }) => {
         if (clsFilter !== `ALL` && r.lop !== clsFilter) return false;
-        if (q && !r.hoTen.toLowerCase().includes(q) && !r.taiKhoan.toLowerCase().includes(q)) return false;
+        if (roundFilter !== `ALL` && String(r.round || ``).trim() !== roundFilter) return false;
+        if (q && !String(r.hoTen || ``).toLowerCase().includes(q) && !String(r.taiKhoan || ``).toLowerCase().includes(q)) return false;
         return true;
       });
 
-      if (rows.length === 0) {
+      if (indexedRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--on-surface-muted); padding:var(--space-lg);">Chưa có dữ liệu nộp bài phù hợp bộ lọc.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = rows.map(r => `
+      tbody.innerHTML = indexedRows.map(({ r, idx }) => `
         <tr>
           <td class="mono">${r.timestamp}</td>
           <td><strong>${r.round}</strong></td>
@@ -7261,11 +7322,133 @@
           <td><strong>${r.hoTen}</strong></td>
           <td class="mono">${r.taiKhoan}</td>
           <td class="mono">${r.seatId} / ${r.examCode}</td>
-          <td><span class="badge badge-emerald tabular">${Number(r.score).toFixed(2)} đ</span></td>
+          <td>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <input id="admResScore_${idx}" data-res-idx="${idx}" type="number" step="0.05" min="0" max="10" value="${Number(r.score || 0).toFixed(2)}" class="field-input tabular" style="width:74px; min-height:32px; padding:3px 6px; font-weight:700; text-align:center;">
+              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:0.76rem;" onclick="adminUpdateExamScore(${idx}, this)" title="Lưu điểm đã sửa vào BangDiem">💾 Sửa</button>
+            </div>
+          </td>
           <td>${r.violations > 0 ? `<span class="badge badge-error">⚠ ${r.violations} lần</span>` : `<span class="badge badge-neutral">0</span>`}</td>
           <td><button type="button" class="btn btn-secondary btn-sm" onclick="unlockStudentForRetake('${r.taiKhoan}', '${r.round}')">Mở thi lại</button></td>
         </tr>
       `).join(``);
+    }
+
+    async function adminUpdateExamScore(idx, btn) {
+      const row = appState.bangDiem && appState.bangDiem[idx];
+      if (!row) return;
+      const inp = document.getElementById(`admResScore_${idx}`);
+      const newVal = Number(inp ? inp.value : NaN);
+      if (!Number.isFinite(newVal) || newVal < 0 || newVal > 10) {
+        showToast(`Điểm số không hợp lệ — vui lòng nhập từ 0 đến 10!`);
+        return;
+      }
+      const rounded = Math.round(newVal * 100) / 100;
+      if (btn) { btn.disabled = true; btn.textContent = `⏳`; }
+      try {
+        row.score = rounded;
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `updateExamScore`,
+            taiKhoan: row.taiKhoan,
+            round: row.round,
+            examCode: row.examCode,
+            score: rounded
+          }).catch(() => null);
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+        }
+        await persistState();
+        renderAdminGradebook();
+        showToast(`✅ Đã sửa điểm của ${row.hoTen} thành ${rounded.toFixed(2)} đ!`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `💾 Sửa`; }
+      }
+    }
+
+    async function commitFilteredExamScoresToGradebook(btn) {
+      const colSel = document.getElementById(`admCommitTargetCol`);
+      const targetCol = colSel ? colSel.value : `TX1_HK1`;
+      const inputs = Array.from(document.querySelectorAll(`#admResultsBody input[data-res-idx]`));
+      if (!inputs.length) {
+        showToast(`Không có dòng điểm nào đang hiển thị để chốt sang Sổ điểm!`);
+        return;
+      }
+
+      // Gom điểm theo từng học sinh (nếu 1 HS có nhiều dòng trong bộ lọc, lấy điểm cao nhất hoặc theo quy tắc hiện tại)
+      const byStu = {};
+      const editedRows = [];
+      for (const inp of inputs) {
+        const idx = Number(inp.dataset.resIdx);
+        const row = appState.bangDiem && appState.bangDiem[idx];
+        if (!row) continue;
+        const sc = Number(inp.value);
+        if (!Number.isFinite(sc) || sc < 0 || sc > 10) {
+          showToast(`Điểm của ${row.hoTen} không hợp lệ (0 - 10) — vui lòng kiểm tra lại!`);
+          inp.focus();
+          return;
+        }
+        const rounded = Math.round(sc * 100) / 100;
+        if (Math.abs(Number(row.score || 0) - rounded) > 0.001) {
+          row.score = rounded;
+          editedRows.push({ taiKhoan: row.taiKhoan, round: row.round, examCode: row.examCode, score: rounded });
+        }
+        const tk = String(row.taiKhoan || ``).toLowerCase();
+        if (!byStu[tk]) {
+          byStu[tk] = { taiKhoan: tk, hoTen: row.hoTen, lop: row.lop, scores: [] };
+        }
+        byStu[tk].scores.push(rounded);
+      }
+
+      const items = Object.values(byStu).map(entry => {
+        const rule = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[targetCol]) || appState.gradingRule || `CaoNhat`;
+        let finalSc = Math.max(...entry.scores);
+        if (rule === `TrungBinh05` && entry.scores.length > 1) {
+          const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
+          finalSc = Math.round(avg * 2) / 2;
+        }
+        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: Math.round(finalSc * 100) / 100 };
+      });
+
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `⚠️ Bấm lại để CHỐT ${items.length} điểm → ${targetCol}`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `✅ Chốt & Lưu sang Sổ điểm`;
+          }
+        }, 4500);
+        return;
+      }
+
+      if (btn) { btn.dataset.armed = `false`; btn.disabled = true; btn.textContent = `⏳ Đang chốt sang Sổ điểm...`; }
+      try {
+        if (!appState.diemTruong) appState.diemTruong = {};
+        items.forEach(it => {
+          const cur = appState.diemTruong[it.taiKhoan] || { taiKhoan: it.taiKhoan, hoTen: it.hoTen, lop: it.lop };
+          cur[targetCol] = it.score;
+          appState.diemTruong[it.taiKhoan] = cur;
+        });
+
+        if (isCloudSyncEnabled()) {
+          // Đồng bộ các ô điểm vừa sửa vào BangDiem trước (nếu có)
+          for (const er of editedRows) {
+            await gasPost(Object.assign({ action: `updateExamScore` }, er)).catch(() => {});
+          }
+          const res = await gasPost({
+            action: `batchCommitToDiemTruong`,
+            targetCol: targetCol,
+            items: items
+          }).catch(() => null);
+          if (res && res.diemTruong) appState.diemTruong = res.diemTruong;
+        }
+        await persistState();
+        renderAdminGradebook();
+        renderAdminResults();
+        showToast(`✅ Đã chốt thành công ${items.length} học sinh vào cột ${targetCol} của Sổ điểm (DiemTruong)!`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `✅ Chốt & Lưu sang Sổ điểm`; }
+      }
     }
 
     async function unlockStudentForRetake(taiKhoan, round) {
