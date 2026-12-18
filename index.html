@@ -2444,7 +2444,8 @@
               <th>Họ tên</th>
               <th>Tài khoản</th>
               <th>Ghế / Mã đề</th>
-              <th>Điểm số</th>
+              <th>Điểm gốc</th>
+              <th>Điểm sau trừ/cộng</th>
               <th>Thoát màn hình</th>
               <th>Thao tác</th>
             </tr>
@@ -3032,7 +3033,11 @@
             renderTvBoard();
           } else {
             renderAdminMatrix();
-            renderAdminResults();
+            const resBodyEl = document.getElementById(`admResultsBody`);
+            const isEditingRes = Boolean(resBodyEl && document.activeElement && resBodyEl.contains(document.activeElement));
+            if (!isEditingRes && Object.keys(pendingScoreEdits || {}).length === 0) {
+              renderAdminResults();
+            }
             renderAdminConfessions();
           }
         }
@@ -7514,11 +7519,21 @@
       updateCommitSummaryText(uniqStu);
 
       if (indexedRows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--on-surface-muted); padding:var(--space-lg);">Chưa có dữ liệu nộp bài phù hợp bộ lọc.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--on-surface-muted); padding:var(--space-lg);">Chưa có dữ liệu nộp bài phù hợp bộ lọc.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = indexedRows.map(({ r, idx }) => `
+      tbody.innerHTML = indexedRows.map(({ r, idx }) => {
+        const rowKey = getResultRowKey(r);
+        const rawSc = (r.rawScore !== undefined && r.rawScore !== null && !isNaN(Number(r.rawScore))) ? Number(r.rawScore) : Number(r.score || 0);
+        const savedAdj = (r.adjustedScore !== undefined && r.adjustedScore !== null && !isNaN(Number(r.adjustedScore))) ? Number(r.adjustedScore) : Number(r.score || rawSc);
+        const hasPending = Object.prototype.hasOwnProperty.call(pendingScoreEdits, rowKey);
+        const displayVal = hasPending ? pendingScoreEdits[rowKey] : savedAdj;
+        const delta = Math.round((Number(displayVal) - rawSc) * 100) / 100;
+        const deltaHtml = delta !== 0
+          ? `<div style="font-size:0.72rem; font-weight:700; margin-top:2px; color:${delta < 0 ? `#dc2626` : `#059669`};">${delta > 0 ? `+` : ``}${delta.toFixed(2)} đ${hasPending ? ` (chưa lưu)` : ``}</div>`
+          : (hasPending ? `<div style="font-size:0.72rem; font-weight:700; margin-top:2px; color:#d97706;">(chưa lưu)</div>` : ``);
+        return `
         <tr>
           <td class="mono">${r.timestamp}</td>
           <td><strong>${r.round}</strong></td>
@@ -7526,46 +7541,92 @@
           <td><strong>${r.hoTen}</strong></td>
           <td class="mono">${r.taiKhoan}</td>
           <td class="mono">${r.seatId} / ${r.examCode}</td>
+          <td><span class="badge badge-neutral tabular" style="font-weight:700;">${rawSc.toFixed(2)} đ</span></td>
           <td>
-            <div style="display:flex; align-items:center; gap:4px;">
-              <input id="admResScore_${idx}" data-res-idx="${idx}" type="number" step="0.05" min="0" max="10" value="${Number(r.score || 0).toFixed(2)}" class="field-input tabular" style="width:74px; min-height:32px; padding:3px 6px; font-weight:700; text-align:center;">
-              <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:0.76rem;" onclick="adminUpdateExamScore(${idx}, this)" title="Lưu điểm đã sửa vào BangDiem">💾 Sửa</button>
+            <div style="display:flex; align-items:center; gap:3px; flex-wrap:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px; min-height:30px; font-size:0.74rem; color:#b91c1c; font-weight:800;" onclick="nudgeAdminExamScore(${idx}, -1)" title="Trừ 1 điểm">-1</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px; min-height:30px; font-size:0.74rem; color:#b91c1c; font-weight:700;" onclick="nudgeAdminExamScore(${idx}, -0.5)" title="Trừ 0.5 điểm">-0.5</button>
+              <input id="admResScore_${idx}" data-res-idx="${idx}" type="number" step="0.25" min="0" max="10" value="${Number(displayVal).toFixed(2)}" oninput="onAdminScoreInputDraft(${idx}, this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); adminUpdateExamScore(${idx});}" class="field-input tabular" style="width:68px; min-height:30px; padding:2px 5px; font-weight:800; text-align:center; border-color:${hasPending ? `#f59e0b` : (delta !== 0 ? `#2563eb` : `var(--outline)`)};">
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px; min-height:30px; font-size:0.74rem; color:#047857; font-weight:700;" onclick="nudgeAdminExamScore(${idx}, 0.5)" title="Cộng 0.5 điểm">+0.5</button>
+              <button type="button" id="btnSaveRes_${idx}" class="btn btn-primary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.74rem;" onclick="adminUpdateExamScore(${idx}, this)" title="Lưu điểm sau trừ/cộng vào Google Sheet">💾 Lưu</button>
             </div>
+            ${deltaHtml}
           </td>
           <td>${r.violations > 0 ? `<span class="badge badge-error">⚠ ${r.violations} lần</span>` : `<span class="badge badge-neutral">0</span>`}</td>
           <td><button type="button" class="btn btn-secondary btn-sm" onclick="unlockStudentForRetake('${r.taiKhoan}', '${r.round}')">Mở thi lại</button></td>
-        </tr>
-      `).join(``);
+        </tr>`;
+      }).join(``);
+    }
+
+    const pendingScoreEdits = {};
+
+    function getResultRowKey(r) {
+      return `${String((r && r.taiKhoan) || ``).toLowerCase()}||${String((r && r.round) || ``).trim()}||${String((r && r.examCode) || ``).trim()}`;
+    }
+
+    function onAdminScoreInputDraft(idx, rawVal) {
+      const row = appState.bangDiem && appState.bangDiem[idx];
+      if (!row) return;
+      const num = Number(String(rawVal || ``).replace(`,`, `.`));
+      if (Number.isFinite(num)) {
+        pendingScoreEdits[getResultRowKey(row)] = Math.max(0, Math.min(10, Math.round(num * 100) / 100));
+      }
+    }
+
+    function nudgeAdminExamScore(idx, delta) {
+      const row = appState.bangDiem && appState.bangDiem[idx];
+      if (!row) return;
+      const inp = document.getElementById(`admResScore_${idx}`);
+      const cur = Number(String((inp ? inp.value : row.score) || 0).replace(`,`, `.`));
+      const next = Math.max(0, Math.min(10, Math.round((cur + delta) * 100) / 100));
+      pendingScoreEdits[getResultRowKey(row)] = next;
+      if (inp) inp.value = next.toFixed(2);
+      renderAdminResults();
     }
 
     async function adminUpdateExamScore(idx, btn) {
       const row = appState.bangDiem && appState.bangDiem[idx];
       if (!row) return;
       const inp = document.getElementById(`admResScore_${idx}`);
-      const newVal = Number(inp ? inp.value : NaN);
+      const saveBtn = btn || document.getElementById(`btnSaveRes_${idx}`);
+      const newVal = Number(String((inp ? inp.value : ``) || ``).replace(`,`, `.`));
       if (!Number.isFinite(newVal) || newVal < 0 || newVal > 10) {
         showToast(`Điểm số không hợp lệ — vui lòng nhập từ 0 đến 10!`);
         return;
       }
       const rounded = Math.round(newVal * 100) / 100;
-      if (btn) { btn.disabled = true; btn.textContent = `⏳`; }
+      const rawSc = (row.rawScore !== undefined && row.rawScore !== null && !isNaN(Number(row.rawScore))) ? Number(row.rawScore) : Number(row.score || 0);
+      const delta = Math.round((rounded - rawSc) * 100) / 100;
+      const noteStr = delta === 0 ? `Giữ nguyên` : `${delta > 0 ? `+` : ``}${delta.toFixed(2)} đ${row.violations > 0 && delta < 0 ? ` (thoát ${row.violations} lần)` : ``}`;
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = `⏳`; }
       try {
+        row.rawScore = rawSc;
+        row.adjustedScore = rounded;
         row.score = rounded;
+        row.adjustNote = noteStr;
+        delete pendingScoreEdits[getResultRowKey(row)];
         if (isCloudSyncEnabled()) {
           const res = await gasPost({
             action: `updateExamScore`,
             taiKhoan: row.taiKhoan,
             round: row.round,
             examCode: row.examCode,
-            score: rounded
+            score: rounded,
+            adjustNote: noteStr
           }).catch(() => null);
-          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+          if (res && res.status === `success` && Array.isArray(res.bangDiem)) {
+            appState.bangDiem = res.bangDiem;
+          } else if (res && res.status === `error`) {
+            showToast(`⚠️ Lỗi lưu Sheet: ${res.message}`);
+            return;
+          }
         }
         await persistState();
+        renderAdminResults();
         renderAdminGradebook();
-        showToast(`✅ Đã sửa điểm của ${row.hoTen} thành ${rounded.toFixed(2)} đ!`);
+        showToast(`✅ Đã lưu điểm sau sửa của ${row.hoTen}: ${rawSc.toFixed(2)} → ${rounded.toFixed(2)} đ (${noteStr})`);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = `💾 Sửa`; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = `💾 Lưu`; }
       }
     }
 
@@ -7651,6 +7712,10 @@
         const committedPairSet = new Set();
         items.forEach(it => {
           (it.rounds || []).forEach(rd => committedPairSet.add(`${it.taiKhoan}||${rd}`));
+        });
+        Object.keys(pendingScoreEdits).forEach(pk => {
+          const parts = pk.split(`||`);
+          if (committedPairSet.has(`${parts[0]}||${parts[1]}`)) delete pendingScoreEdits[pk];
         });
         appState.bangDiem = (appState.bangDiem || []).filter(b => {
           const k = `${String(b.taiKhoan || ``).toLowerCase()}||${String(b.round || ``).trim()}`;
