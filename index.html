@@ -2234,28 +2234,7 @@
           </select>
         </div>
 
-        <div class="field-group">
-          <label class="field-label" for="admTargetColSelect">Tính điểm vào cột</label>
-          <select id="admTargetColSelect" class="field-select" onchange="changeTargetGradeCol(this.value)">
-            <option value="TX1_HK1">TX1_HK1</option>
-            <option value="TX2_HK1">TX2_HK1</option>
-            <option value="TX3_HK1">TX3_HK1</option>
-            <option value="TX4_HK1">TX4_HK1</option>
-            <option value="TX1_HK2">TX1_HK2</option>
-            <option value="TX2_HK2">TX2_HK2</option>
-            <option value="TX3_HK2">TX3_HK2</option>
-            <option value="TX4_HK2">TX4_HK2</option>
-            <option value="TX5_HK2">TX5_HK2</option>
-          </select>
-        </div>
 
-        <div class="field-group">
-          <label class="field-label" for="admRuleSelect">Hình thức tính điểm</label>
-          <select id="admRuleSelect" class="field-select" onchange="changeGradingRule(this.value)">
-            <option value="CaoNhat">Cao nhất</option>
-            <option value="TrungBinh05">Trung bình (làm tròn 0.5)</option>
-          </select>
-        </div>
       </div>
 
       <div class="adm-action-bar">
@@ -3991,16 +3970,17 @@
         const sc = Number(r.score);
         if (isNaN(sc)) return;
         const tag = String((r.maKyThi || ``) + ` ` + (r.round || ``)).toUpperCase();
+        // Chỉ tự gom các bài cũ đã gắn nhãn cột TX rõ ràng; bài thi mới sẽ chờ GV sửa & chốt cột tại Tab 2
         if (tag.includes(`HK2`)) {
-          if (tag.includes(`TX2`)) buckets.TX2_HK2.push(sc);
+          if (tag.includes(`TX1`)) buckets.TX1_HK2.push(sc);
+          else if (tag.includes(`TX2`)) buckets.TX2_HK2.push(sc);
           else if (tag.includes(`TX3`)) buckets.TX3_HK2.push(sc);
           else if (tag.includes(`TX4`)) buckets.TX4_HK2.push(sc);
-          else buckets.TX1_HK2.push(sc);
         } else {
-          if (tag.includes(`TX2`)) buckets.TX2_HK1.push(sc);
+          if (tag.includes(`TX1`)) buckets.TX1_HK1.push(sc);
+          else if (tag.includes(`TX2`)) buckets.TX2_HK1.push(sc);
           else if (tag.includes(`TX3`)) buckets.TX3_HK1.push(sc);
           else if (tag.includes(`TX4`)) buckets.TX4_HK1.push(sc);
-          else buckets.TX1_HK1.push(sc);
         }
       });
 
@@ -5319,8 +5299,8 @@
 
       appState.bangDiem.unshift({
         timestamp: ts,
-        round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
-        maKyThi: appState.targetCol || `TX1_HK1`,
+        round: appState.round,
+        maKyThi: ``,
         taiKhoan: stu.taiKhoan,
         hoTen: stu.hoTen,
         lop: stu.lop,
@@ -5353,8 +5333,8 @@
           }
           const resSub = await gasPost({
             action: `submitExam`,
-            round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
-            maKyThi: appState.targetCol || `TX1_HK1`,
+            round: appState.round,
+            maKyThi: ``,
             taiKhoan: stu.taiKhoan,
             hoTen: stu.hoTen,
             lop: stu.lop,
@@ -5383,7 +5363,7 @@
       }
 
       const submittedReviewPayload = {
-        round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
+        round: appState.round,
         examCode: rt.examCode,
         seatId: rt.seatId,
         score: Number(totalScore.toFixed(2)),
@@ -6985,7 +6965,7 @@
       if (heroBox) heroBox.classList.remove(`hidden`);
       if (noExamBox) noExamBox.classList.add(`hidden`);
       const rndBadge = document.getElementById(`stuRoundBadge`);
-      if (rndBadge) rndBadge.textContent = `BƯỚC 2 • PHÒNG THI • ${myCfg.nhomDe} (${myCfg.cotDiem || 'TX1_HK1'})`;
+      if (rndBadge) rndBadge.textContent = `BƯỚC 2 • PHÒNG THI • ${myCfg.nhomDe}`;
       const exTitle = document.getElementById(`stuExamTitle`);
       if (exTitle) exTitle.textContent = `Kiểm tra Toán — ${myCfg.nhomDe} (Lớp ${stu.lop})`;
 
