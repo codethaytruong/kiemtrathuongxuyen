@@ -2338,6 +2338,8 @@
           <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminSeatsFromCloud()">🔄 Tải lại ghế</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="allowStudentsUpdateSeats()">🔓 Cho cập nhật lại vị trí</button>
           <button type="button" class="btn btn-emerald btn-sm" id="btnConfirmDealExams" onclick="confirmSeatsAndDealExams()">✅ Xác nhận vị trí &amp; Rải đề thi</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnShuffleDealtExams" onclick="shuffleDealtExamCodes()" title="Đảo ngẫu nhiên lại toàn bộ mã đề so le cho các ghế trước khi mở khóa phòng thi">🔀 Đảo đề</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnForceStopExam" onclick="forceStopClassExam(this)" title="Thu bài trước giờ ngay lập tức cho tất cả học sinh lớp đang thi">🛑 Thu bài cả lớp</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnReleaseSession" onclick="unassignCurrentClassExam()" title="Nhả ấn định phòng thi về ban đầu nhưng vẫn giữ nguyên ghế đã lưu của học sinh">⏹ Nhả ấn định</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnResetSeats" onclick="resetAllSeatsInteractive(this)">Xóa toàn bộ ghế</button>
         </div>
@@ -2356,6 +2358,36 @@
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#fff7ed; border:2px dashed #f97316;"></span>Chưa có lưu (<strong id="admLegEmpty">48</strong>)</span>
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#dbeafe; border:2px solid #2563eb;"></span>Đang thi</span>
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#fee2e2; border:2px solid #dc2626;"></span>Cảnh báo thoát</span>
+        </div>
+      </div>
+
+      <!-- Thanh điều khiển trực tiếp trong giờ thi: Thu bài 1 em & Gia hạn thêm thời gian -->
+      <div id="admLiveExamControlBar" class="hidden" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.02em;">📥 Thu bài 1 em:</span>
+          <select id="admSingleStopSelect" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; min-width:210px; max-width:280px;">
+            <option value="">-- Chọn học sinh cần thu bài --</option>
+          </select>
+          <button type="button" class="btn btn-danger btn-sm" id="btnForceStopSingle" onclick="forceStopSingleStudent(this)" title="Thu bài trước giờ riêng cho học sinh đang chọn (không ảnh hưởng các bạn khác)">📥 Thu bài HS này</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <span style="font-size:0.78rem; font-weight:800; color:#0369a1; text-transform:uppercase; letter-spacing:0.02em;">⏱ Gia hạn giờ thi:</span>
+          <span id="admExtendBadge" class="badge badge-info" style="font-size:0.76rem;">15 phút</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(5)" title="Cộng thêm 5 phút cho bài thi lớp này">+5p</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(10)" title="Cộng thêm 10 phút cho bài thi lớp này">+10p</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(15)" title="Cộng thêm 15 phút cho bài thi lớp này">+15p</button>
+          <input id="admExtendMinInput" type="number" min="1" max="120" value="5" class="field-input" style="width:62px; min-height:32px; padding:4px 6px; text-align:center; font-weight:700;" title="Số phút muốn gia hạn thêm">
+          <button type="button" class="btn btn-primary btn-sm" id="btnExtendExamTime" onclick="extendClassExamTime()" title="Cộng thêm số phút đã nhập vào thời gian làm bài (tự cập nhật cho HS đang thi)">⏱ Gia hạn</button>
+        </div>
+      </div>
+
+      <!-- Thanh thao tác nhanh khi bấm trực tiếp vào 1 ghế Đang thi trên sơ đồ -->
+      <div id="admSeatQuickBar" class="hidden" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div id="admSeatQuickInfo" style="font-size:0.86rem; font-weight:700; color:#1e3a8a;"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-danger btn-sm" id="btnQuickStopSeat">📥 Thu bài ngay em này</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnQuickRotateSeat">🔄 Đổi mã đề ghế</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminSeatQuickBar()">✕ Đóng</button>
         </div>
       </div>
 
@@ -2853,8 +2885,13 @@
       } catch (e) {}
     }
 
+    let isCloudPollInFlight = false;
+    let lastManualRefreshMs = 0;
+
     async function pollLiveFromCloud() {
-      if (!isCloudSyncEnabled() || !currentSession) return;
+      if (!isCloudSyncEnabled() || !currentSession || isCloudPollInFlight) return;
+      if (document.hidden && !activeExamRuntime) return;
+      isCloudPollInFlight = true;
       try {
         const myStu = currentSession.role === `student` ? getCurrentStudent() : null;
         const params = currentSession.role === `student`
@@ -2868,6 +2905,40 @@
         }
         lastCloudPollError = ``;
         mergeCloudConfigs(data, myStu ? myStu.lop : ``);
+
+        // Kiểm tra lệnh từ giáo viên trong lúc học sinh đang thi: Thu bài cả lớp / Thu bài riêng 1 em / Gia hạn thêm giờ
+        if (currentSession.role === `student` && activeExamRuntime && myStu) {
+          const liveCfgStop = findClassConfig(myStu.lop);
+          const liveSeatMeta = (liveCfgStop && liveCfgStop.soDoGhe) ? liveCfgStop.soDoGhe : {};
+          const forceStopAt = Number(liveSeatMeta._forceStopAt || 0);
+          if (forceStopAt > 0 && forceStopAt > Number(activeExamRuntime.startAtMs || 0)) {
+            finishAndSubmitExam(true, `🛑 Giáo viên đã bấm THU BÀI CẢ LỚP — hệ thống đã tự động nộp bài của em!`);
+            return;
+          }
+          const stopStudents = (liveSeatMeta._forceStopStudents && typeof liveSeatMeta._forceStopStudents === `object`) ? liveSeatMeta._forceStopStudents : {};
+          const myTkLower = String(myStu.taiKhoan || ``).toLowerCase();
+          const myStopAt = Number(stopStudents[myTkLower] || 0);
+          if (myStopAt > 0 && myStopAt > Number(activeExamRuntime.startAtMs || 0)) {
+            finishAndSubmitExam(true, `🛑 Giáo viên đã thu bài trước giờ cho em — hệ thống đã tự động nộp bài!`);
+            return;
+          }
+          const cloudExtraMin = Number(liveSeatMeta._extraTimeMin || 0);
+          const appliedExtra = Number(activeExamRuntime.appliedExtraMin || 0);
+          if (cloudExtraMin > appliedExtra) {
+            const deltaMin = cloudExtraMin - appliedExtra;
+            activeExamRuntime.timeLeftSec = Math.max(1, Number(activeExamRuntime.timeLeftSec || 0) + deltaMin * 60);
+            activeExamRuntime.appliedExtraMin = cloudExtraMin;
+            const tEl = document.getElementById(`examTimer`);
+            if (tEl) {
+              const em = String(Math.floor(activeExamRuntime.timeLeftSec / 60)).padStart(2, `0`);
+              const es = String(activeExamRuntime.timeLeftSec % 60).padStart(2, `0`);
+              tEl.textContent = `${em}:${es}`;
+              if (activeExamRuntime.timeLeftSec > 120) tEl.classList.remove(`urgent`);
+            }
+            saveExamRuntimeSnapshot();
+            showToast(`⏱ Giáo viên vừa gia hạn thêm +${deltaMin} phút cho bài thi!`, 5000);
+          }
+        }
 
         if (data.gheTheoLop && typeof data.gheTheoLop === `object`) {
           appState.seatsByClass = data.gheTheoLop;
@@ -2922,10 +2993,18 @@
       } catch (e) {
         lastCloudPollError = (e && e.message) ? e.message : `Lỗi kết nối mạng tới Apps Script`;
         if (currentSession && currentSession.role === `student`) refreshStudentScheduleUI();
+      } finally {
+        isCloudPollInFlight = false;
       }
     }
 
     async function refreshStudentPortalNow() {
+      const nowMs = Date.now();
+      if (nowMs - lastManualRefreshMs < 3500) {
+        showToast(`⏳ Vui lòng đợi vài giây trước khi bấm làm mới lại để tránh quá tải hệ thống.`);
+        return;
+      }
+      lastManualRefreshMs = nowMs;
       const btn = document.getElementById(`btnStuRefresh`);
       if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang tải...`; }
       try {
@@ -2944,7 +3023,11 @@
     function startLivePolling() {
       stopLivePolling();
       if (!isCloudSyncEnabled()) return;
-      livePollTimer = setInterval(pollLiveFromCloud, 3000);
+      // Giãn chu kỳ đồng bộ + độ trễ ngẫu nhiên (HS: 10–13.5s, Admin: 6–7.5s) để tránh lỗi gọi lệnh quá nhiều khi cả lớp cùng mở
+      const isStu = Boolean(currentSession && currentSession.role === `student`);
+      const baseMs = isStu ? 10000 : 6000;
+      const jitterMs = Math.floor(Math.random() * (isStu ? 3500 : 1500));
+      livePollTimer = setInterval(pollLiveFromCloud, baseMs + jitterMs);
     }
 
     function stopLivePolling() {
@@ -4697,9 +4780,15 @@
       if (overlay) overlay.classList.remove(`hidden`);
 
       let questions = null;
-      const examCode = appState.seatCodes[selectedSeatPending] || getActiveExamCodes()[0] || `12B2_01`;
+      const targetRound = (liveCfg && liveCfg.nhomDe) ? liveCfg.nhomDe : appState.round;
+      const liveSeatMap = (liveCfg && liveCfg.soDoGhe && Object.keys(liveCfg.soDoGhe).length > 0) ? liveCfg.soDoGhe : appState.seatCodes;
+      const dealtAtStamp = Number((liveSeatMap && liveSeatMap._dealtAt) || 0);
+      const examCode = (liveSeatMap && liveSeatMap[selectedSeatPending]) || appState.seatCodes[selectedSeatPending] || getActiveExamCodes()[0] || `12B2_01`;
+      appState.round = targetRound;
+      appState.seatCodes = liveSeatMap;
       try {
-        const fetched = await fetchQuestionsByColAK(examCode, appState.round, false);
+        // Luôn tải đúng đề theo (examCode, targetRound) mới nhất từ Sheet
+        const fetched = await fetchQuestionsByColAK(examCode, targetRound, true);
         questions = fetched.questions;
       } catch (e) {
         showToast(`⚠ Lỗi tải đề do mạng chậm, em bấm "Bước 2: Bắt đầu vào thi" lại nhé!`);
@@ -4718,7 +4807,7 @@
         document.documentElement.requestFullscreen().catch(() => {});
       }
 
-      const examKey = `phongthi_rt_${appState.round}_${stu.taiKhoan}`;
+      const examKey = `phongthi_rt_${targetRound}_${dealtAtStamp}_${stu.taiKhoan}`;
       let restored = null;
       try { restored = JSON.parse(localStorage.getItem(examKey) || `null`); } catch (e) {}
 
@@ -4754,6 +4843,7 @@
         answersTf: initTf,
         startAtMs,
         timeLeftSec,
+        appliedExtraMin: Number((liveCfg && liveCfg.soDoGhe && liveCfg.soDoGhe._extraTimeMin) || 0),
         violations: initViolations,
         enteredFullscreen: Boolean(document.fullscreenElement || document.webkitFullscreenElement),
         initW: window.innerWidth,
@@ -4866,7 +4956,7 @@
         const tfState = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
         return `<article class="question-card" id="qcard-${q.id}">
           <div class="q-header">
-            <span class="badge badge-emerald">Phần II (Đúng/Sai) • Câu ${q.id}</span>
+            <span class="badge badge-emerald">Phần II (Đúng/Sai • Độc lập từng ý) • Câu ${q.id}</span>
             <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 2)">🚩 Báo lỗi</button>
           </div>
           <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
@@ -5005,7 +5095,7 @@
       finishAndSubmitExam(false);
     }
 
-    async function finishAndSubmitExam(autoSubmitted) {
+    async function finishAndSubmitExam(autoSubmitted, customMsg) {
       if (!activeExamRuntime) return;
       clearInterval(activeExamRuntime.timerId);
       const rt = activeExamRuntime;
@@ -5016,27 +5106,30 @@
       const stu = getCurrentStudent();
       if (!stu) return;
 
-      // Grade: 12 MCQs * 0.5pt = 6.0pt; 4 T/F * 1.0pt (4/4=1.0, 3/4=0.5, 2/4=0.25, 1/4=0.1) = 4.0pt -> Total 10.0pt
-      let totalScore = 0;
+      // Grade (Cách 3 — Tự động quy đổi về thang 10 theo số câu thực tế của đề):
+      // Tỉ lệ gốc: 1 câu TN = 0.5đ gốc; 1 ý Đúng/Sai độc lập = 0.25đ gốc (4 ý = 1.0đ gốc) -> Quy về thang 10.00
+      let rawScore = 0;
+      let maxRawScore = 0;
       let correctItems = 0;
       rt.questions.forEach(q => {
         if (q.type === 1) {
+          maxRawScore += 0.5;
           if (rt.answersMcq[q.id] === q.answer) {
-            totalScore += 0.5;
+            rawScore += 0.5;
             correctItems++;
           }
         } else {
+          maxRawScore += 1.0;
           const userArr = rt.answersTf[q.id] || [`-`, `-`, `-`, `-`];
           let matches = 0;
           for (let i = 0; i < 4; i++) {
             if (userArr[i] === q.answer[i]) matches++;
           }
-          if (matches === 4) { totalScore += 1.0; correctItems++; }
-          else if (matches === 3) totalScore += 0.5;
-          else if (matches === 2) totalScore += 0.25;
-          else if (matches === 1) totalScore += 0.1;
+          rawScore += matches * 0.25;
+          if (matches === 4) correctItems++;
         }
       });
+      const totalScore = maxRawScore > 0 ? Math.min(10, (rawScore / maxRawScore) * 10) : 0;
 
       const now = new Date();
       const pad = n => String(n).padStart(2, `0`);
@@ -5051,7 +5144,7 @@
         lop: stu.lop,
         seatId: rt.seatId,
         examCode: rt.examCode,
-        correctCount: `${correctItems}/16`,
+        correctCount: `${correctItems}/${rt.questions.length}`,
         score: Number(totalScore.toFixed(2)),
         violations: rt.violations,
         answers: { mcq: rt.answersMcq, tf: rt.answersTf }
@@ -5081,7 +5174,7 @@
             lop: stu.lop,
             seatId: rt.seatId,
             examCode: rt.examCode,
-            correctCount: `${correctItems}/16`,
+            correctCount: `${correctItems}/${rt.questions.length}`,
             score: Number(totalScore.toFixed(2)),
             violations: rt.violations,
             chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf })
@@ -5121,9 +5214,11 @@
 
       openStudentPortal();
       openPostSubmitReview(submittedReviewPayload);
-      showToast(autoSubmitted
-        ? `Hệ thống đã tự động thu bài. Điểm: ${totalScore.toFixed(2)} đ`
-        : `Nộp bài thành công! Điểm của em: ${totalScore.toFixed(2)} đ`
+      showToast(customMsg
+        ? `${customMsg} Điểm: ${totalScore.toFixed(2)} đ`
+        : (autoSubmitted
+          ? `Hệ thống đã tự động thu bài. Điểm: ${totalScore.toFixed(2)} đ`
+          : `Nộp bài thành công! Điểm của em: ${totalScore.toFixed(2)} đ`)
       );
     }
 
@@ -5207,6 +5302,7 @@
           examCode: activeExamRuntime.examCode,
           seatId: activeExamRuntime.seatId,
           startAtMs: activeExamRuntime.startAtMs,
+          appliedExtraMin: Number(activeExamRuntime.appliedExtraMin || 0),
           violations: activeExamRuntime.violations,
           answersMcq: activeExamRuntime.answersMcq,
           answersTf: activeExamRuntime.answersTf
@@ -5461,7 +5557,9 @@
     }
 
     async function confirmSeatsAndDealExams() {
-      const lop = appState.activeClass;
+      const clsSel = document.getElementById(`admClassFilter`);
+      const roundSel = document.getElementById(`admRoundSelect`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
       if (!lop || lop === `ALL`) {
         showToast(`Vui lòng chọn 1 lớp cụ thể trước khi xác nhận vị trí & rải đề!`);
         return;
@@ -5471,11 +5569,33 @@
         showToast(`Lớp ${lop} chưa được ấn định — hãy bấm Lưu và áp dụng trước!`);
         return;
       }
+      // Đồng bộ đúng Nhóm đề (Cột K) đang chọn trên dropdown để tránh rải nhầm mã đề của đợt cũ
+      if (roundSel && roundSel.value) {
+        cfg.nhomDe = roundSel.value;
+        appState.round = roundSel.value;
+      }
+      const codesList = (appState.examCatalog && Array.isArray(appState.examCatalog[cfg.nhomDe]) && appState.examCatalog[cfg.nhomDe].length > 0)
+        ? appState.examCatalog[cfg.nhomDe]
+        : getActiveExamCodes();
+
       const btn = document.getElementById(`btnConfirmDealExams`);
       if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang rải đề...`; }
       try {
-        const dealtMap = createStaggeredSeatMap(Math.floor(Math.random() * 10));
+        const prevOffset = (cfg.soDoGhe && typeof cfg.soDoGhe._seedOffset === `number`) ? cfg.soDoGhe._seedOffset : -1;
+        const nCodes = Math.max(1, codesList.length);
+        let newOffset = Math.floor(Math.random() * nCodes);
+        if (nCodes > 1 && newOffset === (prevOffset % nCodes)) {
+          newOffset = (newOffset + 1 + Math.floor(Math.random() * (nCodes - 1))) % nCodes;
+        }
+        const dealtMap = createStaggeredSeatMap(newOffset, codesList);
         dealtMap._seatPhase = `DA_RAI_DE`;
+        dealtMap._forceStopAt = 0;
+        dealtMap._forceStopStudents = {};
+        dealtMap._extraTimeMin = 0;
+        dealtMap._extraTimeAt = 0;
+        dealtMap._seedOffset = newOffset;
+        dealtMap._dealtAt = Date.now();
+        dealtMap._nhomDe = cfg.nhomDe;
         cfg.soDoGhe = dealtMap;
         cfg.trangThai = appState.examOpen ? `MO` : `DONG`;
         appState.seatCodes = dealtMap;
@@ -5486,11 +5606,282 @@
         await persistState();
         renderAdminAll();
         showToast(cfg.trangThai === `DONG`
-          ? `✅ Đã chốt vị trí & rải đề lớp ${lop} (Phòng vẫn đang KHÓA — khi sẵn sàng thầy bấm Mở khóa thi để HS vào!).`
-          : `✅ Đã chốt vị trí & rải mã đề so le cho lớp ${lop}! Học sinh có thể bấm Bắt đầu vào thi.`);
+          ? `✅ Đã chốt vị trí & rải mã đề mới (${cfg.nhomDe}) cho lớp ${lop} (Phòng vẫn đang KHÓA — bấm Mở khóa thi khi sẵn sàng!).`
+          : `✅ Đã chốt vị trí & rải mã đề mới (${cfg.nhomDe}) so le cho lớp ${lop}! Học sinh có thể bấm Bắt đầu vào thi.`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = `✅ Xác nhận vị trí & Rải đề thi`; }
       }
+    }
+
+    async function shuffleDealtExamCodes() {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const roundSel = document.getElementById(`admRoundSelect`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể trước khi bấm Đảo đề!`);
+        return;
+      }
+      const cfg = findClassConfig(lop);
+      if (!cfg) {
+        showToast(`Lớp ${lop} chưa được ấn định — hãy bấm Lưu và áp dụng trước!`);
+        return;
+      }
+      if (cfg.trangThai === `MO` && appState.examOpen) {
+        showToast(`⚠️ Phòng thi lớp ${lop} đang MỞ! Thầy hãy bấm Khóa phòng thi trước rồi mới Đảo đề để tránh lệch mã đề học sinh đang làm.`);
+        return;
+      }
+      if (roundSel && roundSel.value) {
+        cfg.nhomDe = roundSel.value;
+        appState.round = roundSel.value;
+      }
+      const rawCodes = (appState.examCatalog && Array.isArray(appState.examCatalog[cfg.nhomDe]) && appState.examCatalog[cfg.nhomDe].length > 0)
+        ? appState.examCatalog[cfg.nhomDe].slice()
+        : getActiveExamCodes().slice();
+
+      const btn = document.getElementById(`btnShuffleDealtExams`);
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang đảo đề...`; }
+      try {
+        // Xáo trộn Fisher-Yates danh sách mã đề + đổi offset để chắc chắn khác sơ đồ trước
+        const prevMap = cfg.soDoGhe || {};
+        let shuffledCodes = rawCodes.slice();
+        for (let attempt = 0; attempt < 6; attempt++) {
+          shuffledCodes = rawCodes.slice();
+          for (let i = shuffledCodes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = shuffledCodes[i];
+            shuffledCodes[i] = shuffledCodes[j];
+            shuffledCodes[j] = tmp;
+          }
+          const testOffset = Math.floor(Math.random() * Math.max(1, shuffledCodes.length));
+          const candidate = createStaggeredSeatMap(testOffset, shuffledCodes);
+          if (shuffledCodes.length <= 1 || candidate[`T1-1`] !== prevMap[`T1-1`]) {
+            candidate._seatPhase = `DA_RAI_DE`;
+            candidate._forceStopAt = 0;
+            candidate._forceStopStudents = {};
+            candidate._extraTimeMin = 0;
+            candidate._extraTimeAt = 0;
+            candidate._seedOffset = testOffset;
+            candidate._dealtAt = Date.now();
+            candidate._nhomDe = cfg.nhomDe;
+            cfg.soDoGhe = candidate;
+            break;
+          }
+        }
+        cfg.trangThai = `DONG`;
+        appState.examOpen = false;
+        appState.seatCodes = cfg.soDoGhe;
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
+          if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+        }
+        await persistState();
+        renderAdminAll();
+        showToast(`🔀 Đã đảo ngẫu nhiên lại toàn bộ mã đề (${cfg.nhomDe}) cho lớp ${lop}! Thầy kiểm tra sơ đồ rồi bấm Mở khóa thi khi sẵn sàng.`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `🔀 Đảo đề`; }
+      }
+    }
+
+    async function forceStopClassExam(btn) {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể trước khi bấm Ngưng làm bài!`);
+        return;
+      }
+      const cfg = findClassConfig(lop);
+      if (!cfg) {
+        showToast(`Lớp ${lop} hiện không có phiên thi đang mở.`);
+        return;
+      }
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `⚠️ Bấm lại để THU BÀI CẢ LỚP ${lop}`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `🛑 Thu bài cả lớp`;
+          }
+        }, 4500);
+        return;
+      }
+      if (btn) { btn.dataset.armed = `false`; btn.disabled = true; btn.textContent = `⏳ Đang thu bài cả lớp...`; }
+      try {
+        const stopMap = Object.assign({}, cfg.soDoGhe || appState.seatCodes || {}, {
+          _seatPhase: `CHON_CHO`,
+          _forceStopAt: Date.now()
+        });
+        cfg.soDoGhe = stopMap;
+        cfg.trangThai = `DONG`;
+        appState.examOpen = false;
+        appState.seatCodes = stopMap;
+        (appState.students || []).forEach(s => {
+          if (normalizeClassKey(s.lop) === normalizeClassKey(lop) && s.trangThai === `DangThi`) s.trangThai = `SanSang`;
+        });
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
+          if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+        }
+        await persistState();
+        closeAdminSeatQuickBar();
+        renderAdminAll();
+        renderAssignedClassSwitchers();
+        showToast(`🛑 Đã phát lệnh THU BÀI CẢ LỚP ${lop}! Tất cả học sinh đang thi sẽ tự động nộp bài trong vài giây và phòng thi đã khóa.`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `🛑 Thu bài cả lớp`; }
+      }
+    }
+
+    function shiftLocalDateTimeStr(dtStr, addMin) {
+      if (!dtStr) return ``;
+      const d = new Date(dtStr);
+      if (isNaN(d.getTime())) return dtStr;
+      d.setMinutes(d.getMinutes() + addMin);
+      const pad = n => String(n).padStart(2, `0`);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    async function forceStopSingleStudent(btn, explicitTk, explicitName) {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể trước khi thu bài học sinh!`);
+        return;
+      }
+      const cfg = findClassConfig(lop);
+      if (!cfg) {
+        showToast(`Lớp ${lop} hiện chưa có phiên thi đang ấn định.`);
+        return;
+      }
+      const sel = document.getElementById(`admSingleStopSelect`);
+      const targetTk = String(explicitTk || (sel ? sel.value : ``) || ``).trim();
+      if (!targetTk) {
+        showToast(`Vui lòng chọn học sinh cần thu bài trước giờ!`);
+        return;
+      }
+      const stuObj = (appState.students || []).find(s => String(s.taiKhoan || ``).toLowerCase() === targetTk.toLowerCase());
+      const stuName = explicitName || (stuObj ? stuObj.hoTen : targetTk);
+
+      if (btn && btn.dataset.armed !== targetTk) {
+        btn.dataset.armed = targetTk;
+        const origLabel = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = origLabel;
+        btn.textContent = `⚠️ Bấm lại để THU BÀI: ${stuName}`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === targetTk) {
+            btn.dataset.armed = ``;
+            btn.textContent = btn.dataset.origLabel || `📥 Thu bài HS này`;
+          }
+        }, 4500);
+        return;
+      }
+      if (btn) { btn.dataset.armed = ``; btn.disabled = true; btn.textContent = `⏳ Đang thu bài...`; }
+      try {
+        const nextMap = Object.assign({}, cfg.soDoGhe || appState.seatCodes || {});
+        const stopMap = Object.assign({}, (nextMap._forceStopStudents && typeof nextMap._forceStopStudents === `object`) ? nextMap._forceStopStudents : {});
+        stopMap[targetTk.toLowerCase()] = Date.now();
+        nextMap._forceStopStudents = stopMap;
+        cfg.soDoGhe = nextMap;
+        appState.seatCodes = nextMap;
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
+          if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+        }
+        await persistState();
+        closeAdminSeatQuickBar();
+        renderAdminAll();
+        showToast(`📥 Đã phát lệnh thu bài trước giờ riêng cho em ${stuName} (lớp ${lop})! Máy của em sẽ tự động nộp bài trong vài giây, các bạn khác vẫn thi bình thường.`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = btn.dataset.origLabel || `📥 Thu bài HS này`; }
+      }
+    }
+
+    async function extendClassExamTime(presetMin) {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể trước khi gia hạn thời gian!`);
+        return;
+      }
+      const cfg = findClassConfig(lop);
+      if (!cfg) {
+        showToast(`Lớp ${lop} hiện chưa có phiên thi đang ấn định.`);
+        return;
+      }
+      const inp = document.getElementById(`admExtendMinInput`);
+      const addMin = Math.floor(Number(presetMin !== undefined ? presetMin : (inp ? inp.value : 5)));
+      if (!Number.isFinite(addMin) || addMin < 1 || addMin > 120) {
+        showToast(`Vui lòng nhập số phút gia hạn hợp lệ (từ 1 đến 120 phút)!`);
+        return;
+      }
+
+      const btn = document.getElementById(`btnExtendExamTime`);
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang gia hạn...`; }
+      try {
+        const curDur = Math.max(1, Number(cfg.thoiGian || appState.durationMin || 15));
+        const newDur = Math.min(240, curDur + addMin);
+        const actualAdd = newDur - curDur;
+        if (actualAdd <= 0) {
+          showToast(`Thời lượng bài thi đã đạt mức tối đa (240 phút).`);
+          return;
+        }
+        cfg.thoiGian = newDur;
+        appState.durationMin = newDur;
+        const durEl = document.getElementById(`admDurationInput`);
+        if (durEl) durEl.value = String(newDur);
+
+        // Nếu có đặt Hẹn giờ đóng thi (gioDong) thì tự động đẩy lùi giờ đóng tương ứng
+        if (cfg.gioDong) {
+          cfg.gioDong = shiftLocalDateTimeStr(cfg.gioDong, actualAdd);
+          appState.closeTime = cfg.gioDong;
+          const closeEl = document.getElementById(`admCloseTime`);
+          if (closeEl) closeEl.value = cfg.gioDong;
+        }
+
+        const nextMap = Object.assign({}, cfg.soDoGhe || appState.seatCodes || {});
+        nextMap._extraTimeMin = Number(nextMap._extraTimeMin || 0) + actualAdd;
+        nextMap._extraTimeAt = Date.now();
+        cfg.soDoGhe = nextMap;
+        appState.seatCodes = nextMap;
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
+          if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+        }
+        await persistState();
+        renderAdminAll();
+        showToast(`⏱ Đã gia hạn thêm +${actualAdd} phút cho lớp ${lop} (Tổng thời lượng: ${newDur} phút${cfg.gioDong ? ` • Giờ đóng mới: ${formatScheduleTime(cfg.gioDong)}` : ``}). Học sinh đang thi sẽ tự động được cộng thêm giờ!`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = `⏱ Gia hạn`; }
+      }
+    }
+
+    function openAdminSeatQuickBar(seatId, taiKhoan, hoTen, code, violations) {
+      const bar = document.getElementById(`admSeatQuickBar`);
+      const info = document.getElementById(`admSeatQuickInfo`);
+      const btnStop = document.getElementById(`btnQuickStopSeat`);
+      const btnRot = document.getElementById(`btnQuickRotateSeat`);
+      const sel = document.getElementById(`admSingleStopSelect`);
+      if (sel && taiKhoan) sel.value = taiKhoan;
+      if (info) {
+        info.textContent = `📝 Ghế ${seatId} • ${hoTen} (Mã đề ${code}${violations > 0 ? ` • ⚠ ${violations} lần thoát` : ``}) — Đang làm bài`;
+      }
+      if (btnStop) {
+        btnStop.dataset.armed = ``;
+        btnStop.dataset.origLabel = `📥 Thu bài ngay em này`;
+        btnStop.textContent = `📥 Thu bài ngay em này`;
+        btnStop.onclick = function() { forceStopSingleStudent(btnStop, taiKhoan, hoTen); };
+      }
+      if (btnRot) {
+        btnRot.onclick = function() { cycleAdminSeatCode(seatId); };
+      }
+      if (bar) bar.classList.remove(`hidden`);
+    }
+
+    function closeAdminSeatQuickBar() {
+      const bar = document.getElementById(`admSeatQuickBar`);
+      if (bar) bar.classList.add(`hidden`);
     }
 
     // =========================================================================
@@ -6198,6 +6589,45 @@
 
       const btnRel = document.getElementById(`btnReleaseSession`);
       if (btnRel) btnRel.classList.toggle(`hidden`, !cfgView);
+      const btnStop = document.getElementById(`btnForceStopExam`);
+      if (btnStop) btnStop.classList.toggle(`hidden`, !cfgView);
+      const liveBar = document.getElementById(`admLiveExamControlBar`);
+      if (liveBar) {
+        liveBar.classList.toggle(`hidden`, !cfgView);
+        if (cfgView) {
+          const singleSel = document.getElementById(`admSingleStopSelect`);
+          if (singleSel) {
+            const prevVal = singleSel.value;
+            const seatByStuTk = {};
+            Object.entries(seatMap || {}).forEach(([sId, info]) => {
+              if (info && info.taiKhoan) seatByStuTk[String(info.taiKhoan).toLowerCase()] = { seatId: sId, status: info.status, violations: Number(info.violations || 0) };
+            });
+            const sortedStu = clsStudents.slice().sort((a, b) => {
+              const infoA = seatByStuTk[String(a.taiKhoan || ``).toLowerCase()];
+              const infoB = seatByStuTk[String(b.taiKhoan || ``).toLowerCase()];
+              const testingA = (infoA && infoA.status === `DangThi`) || a.trangThai === `DangThi` ? 1 : 0;
+              const testingB = (infoB && infoB.status === `DangThi`) || b.trangThai === `DangThi` ? 1 : 0;
+              if (testingA !== testingB) return testingB - testingA;
+              return String(a.hoTen || ``).localeCompare(String(b.hoTen || ``), `vi`);
+            });
+            const opts = [`<option value="">-- Chọn HS lớp ${viewClass} cần thu bài --</option>`].concat(sortedStu.map(s => {
+              const info = seatByStuTk[String(s.taiKhoan || ``).toLowerCase()];
+              const isTesting = (info && info.status === `DangThi`) || s.trangThai === `DangThi`;
+              const seatTag = (info && info.seatId) ? info.seatId : (s.viTriNgoi || `Chưa lưu`);
+              const prefix = isTesting ? `📝 [Đang thi] ` : ``;
+              return `<option value="${s.taiKhoan}">${prefix}${seatTag} — ${s.hoTen}</option>`;
+            }));
+            singleSel.innerHTML = opts.join(``);
+            if (prevVal && sortedStu.some(s => s.taiKhoan === prevVal)) singleSel.value = prevVal;
+          }
+          const extBadge = document.getElementById(`admExtendBadge`);
+          if (extBadge) {
+            const curDur = Math.max(1, Number(cfgView.thoiGian || appState.durationMin || 15));
+            const extraMin = Number((cfgView.soDoGhe && cfgView.soDoGhe._extraTimeMin) || 0);
+            extBadge.textContent = extraMin > 0 ? `${curDur} phút (đã +${extraMin}p)` : `${curDur} phút`;
+          }
+        }
+      }
 
       const legSavedEl = document.getElementById(`admLegSaved`);
       const legEmptyEl = document.getElementById(`admLegEmpty`);
@@ -6229,7 +6659,15 @@
         }
         const safeName = lock ? String(lock.hoTen || ``).replace(/'/g, ``) : ``;
         const safeLop = lock ? String(lock.lop || ``).replace(/'/g, ``) : ``;
-        return `<button type="button" class="${cls}" onclick="${isDealt ? `cycleAdminSeatCode('${seatId}')` : `showToast('Ghế ${seatId}: ${lock ? safeName + ' (' + safeLop + ') — Đã lưu chỗ' : 'Chưa có học sinh lưu chỗ này'}')`}" title="${isDealt ? `Bấm để đổi mã đề tại ghế ${seatId}` : (lock ? `${lock.hoTen} (${lock.lop}) — Đã lưu chỗ` : `Ghế ${seatId}: Chưa có lưu`)}">
+        const safeTk = lock ? String(lock.taiKhoan || ``).replace(/'/g, ``) : ``;
+        const isTestingSeat = Boolean(lock && lock.status === `DangThi` && safeTk);
+        const seatOnClick = isTestingSeat
+          ? `openAdminSeatQuickBar('${seatId}','${safeTk}','${safeName}','${code}',${Number(lock.violations || 0)})`
+          : (isDealt ? `cycleAdminSeatCode('${seatId}')` : `showToast('Ghế ${seatId}: ${lock ? safeName + ' (' + safeLop + ') — Đã lưu chỗ' : 'Chưa có học sinh lưu chỗ này'}')`);
+        const seatTitle = isTestingSeat
+          ? `${lock.hoTen} đang thi (Ghế ${seatId}) — Bấm để thu bài riêng em này`
+          : (isDealt ? `Bấm để đổi mã đề tại ghế ${seatId}` : (lock ? `${lock.hoTen} (${lock.lop}) — Đã lưu chỗ` : `Ghế ${seatId}: Chưa có lưu`));
+        return `<button type="button" class="${cls}" onclick="${seatOnClick}" title="${seatTitle}">
           <span class="seat-code">${line1}</span>
           <span class="seat-sub">${line2}</span>
         </button>`;
