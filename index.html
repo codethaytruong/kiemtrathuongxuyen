@@ -2791,10 +2791,11 @@
       }
     }
 
-    async function gasGet(action, paramsObj) {
+    async function gasGet(action, paramsObj, timeoutMs) {
       if (!isCloudSyncEnabled()) return null;
+      const ms = (typeof timeoutMs === `number` && timeoutMs > 0) ? timeoutMs : 15000;
       const qs = new URLSearchParams(Object.assign({ action: action, _t: String(Date.now()) }, paramsObj || {}));
-      const resp = await fetchWithTimeout(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow`, cache: `no-store` }, 15000);
+      const resp = await fetchWithTimeout(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow`, cache: `no-store` }, ms);
       return await resp.json();
     }
 
@@ -7400,9 +7401,10 @@
     async function loadQuestionsFromDrive() {
       const notice = document.getElementById(`admSyncNotice`);
       if (isCloudSyncEnabled()) {
-        if (notice) { notice.textContent = `⏳ Đang quét thư mục Drive và nạp sạch vào tab DeBenNgoai...`; notice.style.color = `var(--primary)`; }
+        if (notice) { notice.textContent = `⏳ Đang quét thư mục Drive và nạp vào tab DeBenNgoai (có thể mất 20–90 giây nếu nhiều file Excel, thầy chờ chút nhé)...`; notice.style.color = `var(--primary)`; }
         try {
-          const res = await gasGet(`napDeTuDrive`);
+          // Nạp nhiều file Excel từ Drive cần thời gian lâu hơn 15 giây mặc định -> nâng timeout lên 180 giây (3 phút)
+          const res = await gasGet(`napDeTuDrive`, {}, 180000);
           if (res && res.status === `success`) {
             if (notice) { notice.textContent = `✓ ${res.message} (${new Date().toLocaleTimeString('vi-VN')})`; notice.style.color = `var(--positive)`; }
             showToast(res.message);
@@ -7412,7 +7414,10 @@
           if (notice) { notice.textContent = `❌ ${(res && res.message) || 'Lỗi nạp đề từ Drive'}`; notice.style.color = `var(--error)`; }
           return;
         } catch (e) {
-          if (notice) { notice.textContent = `❌ Không gọi được API napDeTuDrive.`; notice.style.color = `var(--error)`; }
+          const detail = (e && e.name === `AbortError`)
+            ? `Quá 3 phút chờ (Drive có quá nhiều file Excel lớn — thầy kiểm tra lại Sheet DeBenNgoai xem đã nạp xong chưa)`
+            : ((e && e.message) ? e.message : `Lỗi mạng hoặc Apps Script chưa cấp quyền Drive`);
+          if (notice) { notice.textContent = `❌ Không gọi được API napDeTuDrive: ${detail}`; notice.style.color = `var(--error)`; }
           return;
         }
       }
