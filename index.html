@@ -1336,6 +1336,7 @@
       color: var(--positive);
     }
     .q-nav-pill.partial {
+    .q-nav-pill.current { border-color: #1d4ed8 !important; box-shadow: 0 0 0 2.5px rgba(37,99,235,0.35); transform: scale(1.06); font-weight: 800; }
       background: var(--warning-bg);
       border-color: var(--warning);
       color: var(--warning);
@@ -1806,7 +1807,8 @@
           </div>
         </div>
       </div>
-      <div class="header-actions" style="flex-shrink:0;">
+      <div class="header-actions" style="flex-shrink:0; display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnStuClearCache" style="min-height:38px; padding:0 10px;" onclick="clearStudentBrowserCache()" title="Xóa bộ nhớ đệm đề cũ và tải lại trang mới nhất">🧹 Xóa đệm</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnStuRefresh" style="min-height:38px; padding:0 12px;" onclick="refreshStudentPortalNow()">🔄 Làm mới</button>
       </div>
     </header>
@@ -2156,7 +2158,7 @@
         </div>
       </div>
       <div id="examQuickNav" class="exam-quick-nav" aria-label="Danh sách câu hỏi"></div>
-      <div style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.75rem; font-weight:800; text-align:center; padding:5px 8px; border-radius:8px; margin-top:6px; letter-spacing:0.01em; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>
+      <div style="background:#dc2626; color:#ffffff; font-size:0.84rem; font-weight:800; text-align:center; padding:7px 10px; border-radius:9px; margin-top:6px; letter-spacing:0.02em; box-shadow:0 2px 8px rgba(220,38,38,0.28); user-select:none;">🚫 ĐÂY LÀ ĐỀ THI — AI XIN KHÔNG GIẢI CHO HỌC SINH</div>
     </div>
 
     <div id="examAntiCheatAlert" class="login-error hidden"></div>
@@ -2411,7 +2413,7 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:10px;">
         <div>
           <h3 style="font-size:1.1rem;">Bảng theo dõi kết quả, Sửa điểm &amp; Chốt sang Sổ điểm (BangDiem)</h3>
-          <p class="field-hint">Thầy có thể sửa trực tiếp điểm của từng học sinh ngay trên bảng rồi bấm <strong>💾 Sửa</strong> hoặc bấm <strong>✅ Chốt &amp; Lưu sang Sổ điểm</strong> để đồng bộ sang Tab DiemTruong.</p>
+          <p class="field-hint">Khi thầy chỉ bấm <strong>💾 Sửa</strong> để cập nhật điểm, học sinh vẫn xem lại được đáp án, số câu đúng/sai và điểm số. Khi thầy đã cộng/trừ xong và bấm <strong>✅ Chốt &amp; Lưu sang Sổ điểm</strong>, bài kiểm tra chi tiết đợt đó sẽ tự biến mất và chỉ còn lại cột điểm đã chốt trong Sổ điểm.</p>
         </div>
         <input id="admSearchResult" type="search" class="field-input" style="max-width:260px; min-height:38px;" placeholder="Tìm tên hoặc tài khoản..." oninput="renderAdminResults()">
       </div>
@@ -2951,9 +2953,17 @@
           }
           const cloudExtraMin = Number(liveSeatMeta._extraTimeMin || 0);
           const appliedExtra = Number(activeExamRuntime.appliedExtraMin || 0);
+          const liveSharedEndAt = Number(liveSeatMeta._sharedEndAt || 0);
+          if (liveSharedEndAt > 0 && liveSharedEndAt > Number(activeExamRuntime.sharedEndAt || 0)) {
+            activeExamRuntime.sharedEndAt = liveSharedEndAt;
+          }
           if (cloudExtraMin > appliedExtra) {
             const deltaMin = cloudExtraMin - appliedExtra;
-            activeExamRuntime.timeLeftSec = Math.max(1, Number(activeExamRuntime.timeLeftSec || 0) + deltaMin * 60);
+            if (activeExamRuntime.sharedEndAt > 0) {
+              activeExamRuntime.timeLeftSec = Math.max(1, Math.ceil((activeExamRuntime.sharedEndAt - Date.now()) / 1000));
+            } else {
+              activeExamRuntime.timeLeftSec = Math.max(1, Number(activeExamRuntime.timeLeftSec || 0) + deltaMin * 60);
+            }
             activeExamRuntime.appliedExtraMin = cloudExtraMin;
             const tEl = document.getElementById(`examTimer`);
             if (tEl) {
@@ -2993,6 +3003,21 @@
           if (data.soDoGhe && Object.keys(data.soDoGhe).length > 0) appState.seatCodes = data.soDoGhe;
           appState.seatLocks[getActiveSeatLockKey()] = data.gheDaChon || {};
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
+          if (data.diemTruong && typeof data.diemTruong === `object`) {
+            appState.diemTruong = Object.assign({}, appState.diemTruong || {}, data.diemTruong);
+          }
+          // Nếu giáo viên vừa chốt điểm đợt thi sang Sổ điểm (bài thi đã bị xóa khỏi BangDiem) -> đóng luôn bảng xem lại đáp án của bài đó
+          if (myStu && lastSubmittedReview && Array.isArray(data.bangDiem)) {
+            const myTkL = String(myStu.taiKhoan || ``).toLowerCase();
+            const stillInBd = data.bangDiem.some(b => String(b.taiKhoan || ``).toLowerCase() === myTkL && String(b.round || ``).trim() === String(lastSubmittedReview.round || ``).trim());
+            if (!stillInBd) {
+              lastSubmittedReview = null;
+              const pSub = document.getElementById(`stuPostSubmitPanel`);
+              const pRev = document.getElementById(`stuReviewPanel`);
+              if (pSub) pSub.classList.add(`hidden`);
+              if (pRev) pRev.classList.add(`hidden`);
+            }
+          }
           if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
           updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
@@ -3549,19 +3574,58 @@
 
     async function fetchQuestionsByColAK(maDe, nhomDe, forceReload) {
       const cacheKey = `${nhomDe || ''}::${maDe || ''}`;
-      if (!forceReload && cloudExamCache[cacheKey] && cloudExamCache[cacheKey].length > 0) {
+      if (forceReload) {
+        delete cloudExamCache[cacheKey];
+      } else if (cloudExamCache[cacheKey] && cloudExamCache[cacheKey].length > 0) {
         return { source: `cloud`, questions: cloudExamCache[cacheKey] };
       }
       if (isCloudSyncEnabled()) {
-        try {
-          const res = await gasGet(`layDeThiTheoMa`, { maDe: maDe, nhomDe: nhomDe || ``, admin: `1` });
-          if (res && res.status === `success` && Array.isArray(res.questions) && res.questions.length > 0) {
-            cloudExamCache[cacheKey] = res.questions;
-            return { source: `cloud`, questions: res.questions };
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const res = await gasGet(`layDeThiTheoMa`, { maDe: maDe, nhomDe: nhomDe || ``, admin: `1` });
+            if (res && res.status === `success` && Array.isArray(res.questions) && res.questions.length > 0) {
+              cloudExamCache[cacheKey] = res.questions;
+              return { source: `cloud`, questions: res.questions };
+            }
+            lastErr = new Error((res && res.message) ? res.message : `Không tìm thấy câu hỏi trên Google Sheet`);
+          } catch (e) {
+            lastErr = e;
           }
-        } catch (e) {}
+          if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+        }
+        // TUYỆT ĐỐI KHÔNG tự rơi về đề mẫu cục bộ cũ khi đang bật Cloud Sync!
+        throw (lastErr || new Error(`Không tải được đề ${maDe} (${nhomDe}) từ Google Sheet`));
       }
       return { source: `local`, questions: buildQuestionsForCode(maDe) };
+    }
+
+    async function clearStudentBrowserCache() {
+      try {
+        Object.keys(cloudExamCache || {}).forEach(k => delete cloudExamCache[k]);
+        const keysToDel = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith(`phongthi_rt_`) || k.includes(`exam`) || k.includes(`cache`))) {
+            keysToDel.push(k);
+          }
+        }
+        keysToDel.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+        if (window.caches && typeof caches.keys === `function`) {
+          const cNames = await caches.keys();
+          await Promise.all(cNames.map(n => caches.delete(n)));
+        }
+      } catch (e) {}
+      showToast(`🧹 Đã xóa bộ nhớ đệm! Đang tải lại bản đề thi mới nhất...`);
+      setTimeout(() => {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set(`_v`, String(Date.now()));
+          window.location.replace(u.toString());
+        } catch (e) {
+          window.location.reload();
+        }
+      }, 450);
     }
 
     // =========================================================================
@@ -4849,13 +4913,24 @@
       try { restored = JSON.parse(localStorage.getItem(examKey) || `null`); } catch (e) {}
 
       const nowMs = Date.now();
-      const durMin = Math.max(1, Number(appState.durationMin) || 15);
-      let totalSec = durMin * 60;
+      const durMin = Math.max(1, Number((liveCfg && liveCfg.thoiGian) || appState.durationMin) || 15);
+      let sharedEndAt = Number((liveSeatMap && liveSeatMap._sharedEndAt) || 0);
       const winCheck = getScheduleWindowState();
-      if (winCheck.closeMs) {
-        const secUntilClose = Math.max(10, Math.floor((winCheck.closeMs - nowMs) / 1000));
-        totalSec = Math.min(totalSec, secUntilClose);
+      if (winCheck.closeMs && (!sharedEndAt || winCheck.closeMs < sharedEndAt)) {
+        sharedEndAt = winCheck.closeMs;
       }
+
+      let totalSec = durMin * 60;
+      if (sharedEndAt > 0) {
+        const secShared = Math.floor((sharedEndAt - nowMs) / 1000);
+        if (secShared <= 0) {
+          showToast(`⛔ Đã hết thời gian làm bài chung của lớp!`);
+          refreshStudentScheduleUI();
+          return;
+        }
+        totalSec = secShared;
+      }
+
       let timeLeftSec = totalSec;
       let initViolations = 0;
       let initMcq = {};
@@ -4864,8 +4939,12 @@
 
       if (restored && restored.seatId === selectedSeatPending && restored.examCode === examCode) {
         startAtMs = restored.startAtMs || nowMs;
-        const elapsed = Math.floor((nowMs - startAtMs) / 1000);
-        timeLeftSec = Math.max(5, totalSec - elapsed);
+        if (sharedEndAt > 0) {
+          timeLeftSec = Math.max(1, Math.ceil((sharedEndAt - nowMs) / 1000));
+        } else {
+          const elapsed = Math.floor((nowMs - startAtMs) / 1000);
+          timeLeftSec = Math.max(5, totalSec - elapsed);
+        }
         initViolations = Number(restored.violations || 0) + 1; // Tải lại trang giữa giờ tính 1 lần vi phạm
         initMcq = restored.answersMcq || {};
         initTf = restored.answersTf || {};
@@ -4876,9 +4955,11 @@
         examCode,
         seatId: selectedSeatPending,
         questions,
+        currentQuestionIdx: Math.max(0, Math.min(questions.length - 1, Number((restored && restored.currentQuestionIdx) || 0))),
         answersMcq: initMcq,
         answersTf: initTf,
         startAtMs,
+        sharedEndAt,
         timeLeftSec,
         appliedExtraMin: Number((liveCfg && liveCfg.soDoGhe && liveCfg.soDoGhe._extraTimeMin) || 0),
         violations: initViolations,
@@ -4931,69 +5012,109 @@
 
       activeExamRuntime.timerId = setInterval(() => {
         if (!activeExamRuntime) return;
-        activeExamRuntime.timeLeftSec--;
+        if (activeExamRuntime.sharedEndAt && activeExamRuntime.sharedEndAt > 0) {
+          activeExamRuntime.timeLeftSec = Math.max(0, Math.ceil((activeExamRuntime.sharedEndAt - Date.now()) / 1000));
+        } else {
+          activeExamRuntime.timeLeftSec = Math.max(0, activeExamRuntime.timeLeftSec - 1);
+        }
         const m = String(Math.floor(activeExamRuntime.timeLeftSec / 60)).padStart(2, `0`);
         const s = String(activeExamRuntime.timeLeftSec % 60).padStart(2, `0`);
         if (timerEl) {
           timerEl.textContent = `${m}:${s}`;
-          if (activeExamRuntime.timeLeftSec <= 120) timerEl.classList.add(`urgent`);
+          timerEl.classList.toggle(`urgent`, activeExamRuntime.timeLeftSec <= 120);
         }
         if (activeExamRuntime.timeLeftSec <= 0) {
-          finishAndSubmitExam(true);
+          finishAndSubmitExam(true, `⏰ Đã hết giờ làm bài chung của cả lớp — hệ thống đã tự động thu bài!`);
         }
       }, 1000);
+    }
+
+    function goToExamQuestion(idx) {
+      if (!activeExamRuntime || !activeExamRuntime.questions || !activeExamRuntime.questions.length) return;
+      const total = activeExamRuntime.questions.length;
+      const safeIdx = Math.max(0, Math.min(total - 1, Number(idx) || 0));
+      activeExamRuntime.currentQuestionIdx = safeIdx;
+      saveExamRuntimeSnapshot();
+      renderExamQuestions();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function prevExamQuestion() {
+      if (!activeExamRuntime) return;
+      goToExamQuestion((activeExamRuntime.currentQuestionIdx || 0) - 1);
+    }
+
+    function nextExamQuestion() {
+      if (!activeExamRuntime) return;
+      goToExamQuestion((activeExamRuntime.currentQuestionIdx || 0) + 1);
     }
 
     function renderExamQuestions() {
       const wrap = document.getElementById(`examQuestionsWrap`);
       if (!wrap || !activeExamRuntime) return;
+      const qs = activeExamRuntime.questions || [];
+      if (!qs.length) return;
+      const total = qs.length;
+      const curIdx = Math.max(0, Math.min(total - 1, Number(activeExamRuntime.currentQuestionIdx || 0)));
+      activeExamRuntime.currentQuestionIdx = curIdx;
+      const q = qs[curIdx];
+      const stu = getCurrentStudent();
+      const stuMeta = stu ? `${stu.hoTen} (${stu.lop}) • Ghế ${activeExamRuntime.seatId} • Mã đề ${activeExamRuntime.examCode}` : `Mã đề ${activeExamRuntime.examCode}`;
+
       const letters = [`A`, `B`, `C`, `D`];
       const tfLetters = [`a`, `b`, `c`, `d`];
 
-      wrap.innerHTML = activeExamRuntime.questions.map(q => {
-        if (q.type === 1) {
-          const chosen = activeExamRuntime.answersMcq[q.id] || ``;
-          return `<article class="question-card" id="qcard-${q.id}">
-            <div class="q-header">
-              <span class="badge badge-primary">Phần I • Câu ${q.id}</span>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
-                <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 1)">🚩 Báo lỗi</button>
-              </div>
-            </div>
-            <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
-              <div style="font-size:0.8rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} cho giáo viên xử lý sau khi thi:</div>
-              <div class="q-report-chips">
-                <button type="button" class="q-report-chip active" onclick="pickReportReason(${q.id}, 'Đề sai / thiếu dữ kiện', this)">Đề sai / thiếu dữ kiện</button>
-                <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Không có đáp án đúng', this)">Không có đáp án đúng</button>
-                <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Lỗi ảnh / công thức', this)">Lỗi ảnh / công thức</button>
-              </div>
-              <input id="repNoteQ_${q.id}" type="text" class="field-input" style="min-height:38px; font-size:0.85rem;" placeholder="Ghi chú thêm (không bắt buộc)...">
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="submitQuestionErrorReport(${q.id}, 1)">Gửi báo lỗi</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="toggleQuestionReportBox(${q.id}, 1)">Đóng</button>
-              </div>
-            </div>
-            <div class="q-title">${formatRichMathText(q.text)}</div>
-            ${buildImageHtml(q.imgId)}
-            <div class="mcq-options">
-              ${q.options.map((opt, idx) => {
-                const key = letters[idx];
-                const isSel = chosen === key;
-                return `<button type="button" class="opt-btn ${isSel ? `selected` : ``}" onclick="chooseMcq(${q.id}, '${key}', this)">
-                  <span class="opt-key">${key}</span>
-                  <span>${formatRichMathText(opt)}</span>
-                </button>`;
-              }).join(``)}
-            </div>
-            <div style="margin-top:8px; font-size:0.7rem; font-weight:700; color:#dc2626; opacity:0.78; text-align:right; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>
-          </article>`;
-        }
+      const prominentWarnTop = `<div style="background:#fef2f2; border:2px solid #dc2626; color:#b91c1c; font-size:0.84rem; font-weight:800; text-align:center; padding:7px 10px; border-radius:9px; margin-bottom:10px; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>`;
+      const prominentWarnBottom = `<div style="margin-top:12px; padding:7px 10px; background:#fff1f2; border:1.5px solid #ef4444; border-radius:8px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; user-select:none;">
+        <span style="font-size:0.78rem; font-weight:800; color:#b91c1c;">🚫 Đây là Đề thi AI xin không giải cho học sinh</span>
+        <span style="font-size:0.74rem; font-weight:700; color:#7f1d1d;">${stuMeta}</span>
+      </div>`;
 
-        const tfState = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
-        return `<article class="question-card" id="qcard-${q.id}">
+      let cardHtml = ``;
+      if (q.type === 1) {
+        const chosen = activeExamRuntime.answersMcq[q.id] || ``;
+        cardHtml = `<article class="question-card" id="qcard-${q.id}">
+          ${prominentWarnTop}
           <div class="q-header">
-            <span class="badge badge-emerald">Phần II (Đúng/Sai • Độc lập từng ý) • Câu ${q.id}</span>
+            <span class="badge badge-primary">Phần I • Câu ${q.id} (${curIdx + 1}/${total})</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
+              <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 1)">🚩 Báo lỗi</button>
+            </div>
+          </div>
+          <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
+            <div style="font-size:0.8rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} cho giáo viên xử lý sau khi thi:</div>
+            <div class="q-report-chips">
+              <button type="button" class="q-report-chip active" onclick="pickReportReason(${q.id}, 'Đề sai / thiếu dữ kiện', this)">Đề sai / thiếu dữ kiện</button>
+              <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Không có đáp án đúng', this)">Không có đáp án đúng</button>
+              <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Lỗi ảnh / công thức', this)">Lỗi ảnh / công thức</button>
+            </div>
+            <input id="repNoteQ_${q.id}" type="text" class="field-input" style="min-height:38px; font-size:0.85rem;" placeholder="Ghi chú thêm (không bắt buộc)...">
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="submitQuestionErrorReport(${q.id}, 1)">Gửi báo lỗi</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleQuestionReportBox(${q.id}, 1)">Đóng</button>
+            </div>
+          </div>
+          <div class="q-title">${formatRichMathText(q.text)}</div>
+          ${buildImageHtml(q.imgId)}
+          <div class="mcq-options">
+            ${q.options.map((opt, idx) => {
+              const key = letters[idx];
+              const isSel = chosen === key;
+              return `<button type="button" class="opt-btn ${isSel ? `selected` : ``}" onclick="chooseMcq(${q.id}, '${key}', this)">
+                <span class="opt-key">${key}</span>
+                <span>${formatRichMathText(opt)}</span>
+              </button>`;
+            }).join(``)}
+          </div>
+          ${prominentWarnBottom}
+        </article>`;
+      } else {
+        const tfState = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
+        cardHtml = `<article class="question-card" id="qcard-${q.id}">
+          ${prominentWarnTop}
+          <div class="q-header">
+            <span class="badge badge-emerald">Phần II (Đúng/Sai • Độc lập từng ý) • Câu ${q.id} (${curIdx + 1}/${total})</span>
             <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 2)">🚩 Báo lỗi</button>
           </div>
           <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
@@ -5023,10 +5144,17 @@
               </div>`;
             }).join(``)}
           </div>
-          <div style="margin-top:8px; font-size:0.7rem; font-weight:700; color:#dc2626; opacity:0.78; text-align:right; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>
+          ${prominentWarnBottom}
         </article>`;
-      }).join(``);
+      }
 
+      const navFooterHtml = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#ffffff; border:1px solid var(--outline); border-radius:14px; padding:10px 12px; box-shadow:0 2px 10px rgba(15,23,42,0.05);">
+        <button type="button" class="btn btn-secondary" style="flex:1; min-height:44px; font-weight:700;" onclick="prevExamQuestion()" ${curIdx <= 0 ? `disabled` : ``}>⬅ Câu trước</button>
+        <div style="font-weight:800; font-size:0.9rem; color:var(--primary); white-space:nowrap; padding:0 6px;">Câu ${curIdx + 1} / ${total}</div>
+        <button type="button" class="btn btn-primary" style="flex:1; min-height:44px; font-weight:700;" onclick="nextExamQuestion()" ${curIdx >= total - 1 ? `disabled` : ``}>Câu tiếp ➡</button>
+      </div>`;
+
+      wrap.innerHTML = cardHtml + navFooterHtml;
       renderMathInContainer(wrap);
       renderExamQuickNav();
     }
@@ -5072,7 +5200,8 @@
       if (!activeExamRuntime) return;
       const qs = activeExamRuntime.questions || [];
       let doneCount = 0;
-      const htmlPills = qs.map(q => {
+      const curIdx = Number(activeExamRuntime.currentQuestionIdx || 0);
+      const htmlPills = qs.map((q, idx) => {
         let cls = ``;
         if (q.type === 1) {
           if (activeExamRuntime.answersMcq[q.id]) { cls = `done`; doneCount++; }
@@ -5082,7 +5211,8 @@
           if (filled === 4) { cls = `done`; doneCount++; }
           else if (filled > 0) { cls = `partial`; }
         }
-        return `<button type="button" class="q-nav-pill ${cls}" onclick="scrollToQuestionCard(${q.id})">${q.id}</button>`;
+        if (idx === curIdx) cls = (cls ? `${cls} current` : `current`);
+        return `<button type="button" class="q-nav-pill ${cls}" onclick="goToExamQuestion(${idx})">${q.id}</button>`;
       }).join(``);
       if (nav) nav.innerHTML = htmlPills;
       if (prog) prog.textContent = `${doneCount}/${qs.length} câu`;
@@ -5202,6 +5332,10 @@
 
       if (isCloudSyncEnabled()) {
         try {
+          if (autoSubmitted) {
+            // Rải nhẹ 0–2.2 giây trước khi gửi POST để tránh 40+ máy nộp cùng 1 mili-giây gây nghẽn Apps Script (bài đã khóa điểm ngay lúc 00:00)
+            await new Promise(r => setTimeout(r, Math.floor(Math.random() * 2200)));
+          }
           const resSub = await gasPost({
             action: `submitExam`,
             round: `${appState.targetCol || 'TX1_HK1'} | ${appState.round}`,
@@ -5294,18 +5428,12 @@
     }
 
     function applyExamWatermark(stu, seatId, examCode) {
+      // Cảnh báo đã được hiển thị nổi rõ ràng trực tiếp trên màn hình & từng câu hỏi (không dùng dấu chìm mờ)
       const wm = document.getElementById(`examWatermarkOverlay`);
-      if (!wm || !stu) return;
-      const line1 = `${stu.hoTen} - ${stu.lop} | ${seatId} | ${examCode}`;
-      const line2 = `Đây là Đề thi AI xin không giải cho học sinh`;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="190">
-        <g transform="rotate(-22 160 95)" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">
-          <text x="160" y="80" font-size="12" fill="#0f172a">${line1.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
-          <text x="160" y="102" font-size="12" fill="#991b1b">${line2}</text>
-        </g>
-      </svg>`;
-      wm.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-      wm.classList.remove(`hidden`);
+      if (wm) {
+        wm.style.backgroundImage = ``;
+        wm.classList.add(`hidden`);
+      }
     }
 
     function clearExamShields() {
@@ -5341,6 +5469,7 @@
           startAtMs: activeExamRuntime.startAtMs,
           appliedExtraMin: Number(activeExamRuntime.appliedExtraMin || 0),
           violations: activeExamRuntime.violations,
+          currentQuestionIdx: Number(activeExamRuntime.currentQuestionIdx || 0),
           answersMcq: activeExamRuntime.answersMcq,
           answersTf: activeExamRuntime.answersTf
         }));
@@ -5625,13 +5754,17 @@
           newOffset = (newOffset + 1 + Math.floor(Math.random() * (nCodes - 1))) % nCodes;
         }
         const dealtMap = createStaggeredSeatMap(newOffset, codesList);
+        const dealtNow = Date.now();
+        const durMinShared = Math.max(1, Number(cfg.thoiGian || appState.durationMin || 15));
         dealtMap._seatPhase = `DA_RAI_DE`;
         dealtMap._forceStopAt = 0;
         dealtMap._forceStopStudents = {};
         dealtMap._extraTimeMin = 0;
         dealtMap._extraTimeAt = 0;
         dealtMap._seedOffset = newOffset;
-        dealtMap._dealtAt = Date.now();
+        dealtMap._dealtAt = dealtNow;
+        dealtMap._sharedStartAt = dealtNow;
+        dealtMap._sharedEndAt = dealtNow + durMinShared * 60 * 1000;
         dealtMap._nhomDe = cfg.nhomDe;
         cfg.soDoGhe = dealtMap;
         cfg.trangThai = appState.examOpen ? `MO` : `DONG`;
@@ -5692,13 +5825,17 @@
           const testOffset = Math.floor(Math.random() * Math.max(1, shuffledCodes.length));
           const candidate = createStaggeredSeatMap(testOffset, shuffledCodes);
           if (shuffledCodes.length <= 1 || candidate[`T1-1`] !== prevMap[`T1-1`]) {
+            const shufNow = Date.now();
+            const durMinShuf = Math.max(1, Number(cfg.thoiGian || appState.durationMin || 15));
             candidate._seatPhase = `DA_RAI_DE`;
             candidate._forceStopAt = 0;
             candidate._forceStopStudents = {};
             candidate._extraTimeMin = 0;
             candidate._extraTimeAt = 0;
             candidate._seedOffset = testOffset;
-            candidate._dealtAt = Date.now();
+            candidate._dealtAt = shufNow;
+            candidate._sharedStartAt = shufNow;
+            candidate._sharedEndAt = shufNow + durMinShuf * 60 * 1000;
             candidate._nhomDe = cfg.nhomDe;
             cfg.soDoGhe = candidate;
             break;
@@ -5879,6 +6016,9 @@
         const nextMap = Object.assign({}, cfg.soDoGhe || appState.seatCodes || {});
         nextMap._extraTimeMin = Number(nextMap._extraTimeMin || 0) + actualAdd;
         nextMap._extraTimeAt = Date.now();
+        if (Number(nextMap._sharedEndAt || 0) > 0) {
+          nextMap._sharedEndAt = Math.max(Date.now(), Number(nextMap._sharedEndAt)) + actualAdd * 60 * 1000;
+        }
         cfg.soDoGhe = nextMap;
         appState.seatCodes = nextMap;
 
@@ -6881,6 +7021,19 @@
         btnEnter.disabled = true;
         btnEnter.textContent = `⏳ Chờ GV xác nhận vị trí & rải đề`;
       } else {
+        const sharedEndMs = Number((myCfg.soDoGhe && myCfg.soDoGhe._sharedEndAt) || 0);
+        if (sharedEndMs > 0) {
+          const remShared = Math.ceil((sharedEndMs - Date.now()) / 1000);
+          if (remShared <= 0) {
+            btnEnter.disabled = true;
+            btnEnter.textContent = `⛔ Đã hết giờ làm bài chung của lớp`;
+            if (metaEl) metaEl.textContent = `⛔ Phiên thi chung lớp ${stu.lop} đã kết thúc. Chờ giáo viên rải đề đợt mới.`;
+            return;
+          }
+          const sm = String(Math.floor(remShared / 60)).padStart(2, `0`);
+          const ss = String(remShared % 60).padStart(2, `0`);
+          if (metaEl) metaEl.textContent = `⏱ Đồng hồ chung cả lớp còn ${sm}:${ss} • Tất cả học sinh tự động nộp bài cùng lúc!`;
+        }
         btnEnter.disabled = false;
         btnEnter.textContent = `🚀 Bước 2: Vào phòng thi (Ghế ${savedSeat})`;
       }
@@ -7394,9 +7547,11 @@
         }
         const tk = String(row.taiKhoan || ``).toLowerCase();
         if (!byStu[tk]) {
-          byStu[tk] = { taiKhoan: tk, hoTen: row.hoTen, lop: row.lop, scores: [] };
+          byStu[tk] = { taiKhoan: tk, hoTen: row.hoTen, lop: row.lop, scores: [], rounds: [] };
         }
         byStu[tk].scores.push(rounded);
+        const rStr = String(row.round || ``).trim();
+        if (rStr && !byStu[tk].rounds.includes(rStr)) byStu[tk].rounds.push(rStr);
       }
 
       const items = Object.values(byStu).map(entry => {
@@ -7406,7 +7561,7 @@
           const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
           finalSc = Math.round(avg * 2) / 2;
         }
-        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: Math.round(finalSc * 100) / 100 };
+        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: Math.round(finalSc * 100) / 100, rounds: entry.rounds };
       });
 
       if (btn && btn.dataset.armed !== `true`) {
@@ -7430,22 +7585,29 @@
           appState.diemTruong[it.taiKhoan] = cur;
         });
 
+        // Xóa các bài thi đã chốt khỏi appState.bangDiem cục bộ (chỉ giữ lại cột điểm trong Sổ điểm)
+        const committedPairSet = new Set();
+        items.forEach(it => {
+          (it.rounds || []).forEach(rd => committedPairSet.add(`${it.taiKhoan}||${rd}`));
+        });
+        appState.bangDiem = (appState.bangDiem || []).filter(b => {
+          const k = `${String(b.taiKhoan || ``).toLowerCase()}||${String(b.round || ``).trim()}`;
+          return !committedPairSet.has(k);
+        });
+
         if (isCloudSyncEnabled()) {
-          // Đồng bộ các ô điểm vừa sửa vào BangDiem trước (nếu có)
-          for (const er of editedRows) {
-            await gasPost(Object.assign({ action: `updateExamScore` }, er)).catch(() => {});
-          }
           const res = await gasPost({
             action: `batchCommitToDiemTruong`,
             targetCol: targetCol,
             items: items
           }).catch(() => null);
           if (res && res.diemTruong) appState.diemTruong = res.diemTruong;
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
         }
         await persistState();
         renderAdminGradebook();
         renderAdminResults();
-        showToast(`✅ Đã chốt thành công ${items.length} học sinh vào cột ${targetCol} của Sổ điểm (DiemTruong)!`);
+        showToast(`✅ Đã chốt ${items.length} điểm vào cột ${targetCol} của Sổ điểm và ẩn toàn bộ chi tiết bài kiểm tra đợt này!`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = `✅ Chốt & Lưu sang Sổ điểm`; }
       }
