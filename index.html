@@ -2417,29 +2417,43 @@
         </div>
         <input id="admSearchResult" type="search" class="field-input" style="max-width:260px; min-height:38px;" placeholder="Tìm tên hoặc tài khoản..." oninput="renderAdminResults()">
       </div>
-      <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <span style="font-size:0.78rem; font-weight:800; color:#065f46; text-transform:uppercase;">✅ Chốt điểm sang Sổ điểm:</span>
-          <select id="admCommitRoundFilter" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; min-width:190px;" onchange="onCommitRoundFilterChange()">
-            <option value="ALL">Tất cả đợt thi</option>
-          </select>
-          <span style="font-size:0.8rem; color:#065f46; font-weight:600;">→ lưu vào cột:</span>
-          <select id="admCommitTargetCol" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; width:auto;">
-            <option value="TX1_HK1">TX1 (HK1)</option>
-            <option value="TX2_HK1">TX2 (HK1)</option>
-            <option value="TX3_HK1">TX3 (HK1)</option>
-            <option value="TX4_HK1">TX4 (HK1)</option>
-            <option value="GK1">GK1 (HK1)</option>
-            <option value="CK1">CK1 (HK1)</option>
-            <option value="TX1_HK2">TX1 (HK2)</option>
-            <option value="TX2_HK2">TX2 (HK2)</option>
-            <option value="TX3_HK2">TX3 (HK2)</option>
-            <option value="TX4_HK2">TX4 (HK2)</option>
-            <option value="GK2">GK2 (HK2)</option>
-            <option value="CK2">CK2 (HK2)</option>
-          </select>
+      <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.8rem; font-weight:800; color:#065f46; text-transform:uppercase;">✅ Chốt 1, 2 hoặc nhiều bài vào 1 cột Sổ điểm:</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="selectAllCommitRounds(true)">☑ Chọn tất cả</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="selectAllCommitRounds(false)">☐ Bỏ chọn</button>
+          </div>
         </div>
-        <button type="button" class="btn btn-emerald btn-sm" id="btnCommitScoresToGb" onclick="commitFilteredExamScoresToGradebook(this)">✅ Chốt &amp; Lưu sang Sổ điểm</button>
+        <div id="admCommitRoundsWrap" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px dashed #a7f3d0;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span style="font-size:0.8rem; color:#065f46; font-weight:700;">Cách gộp nhiều bài:</span>
+            <select id="admCommitAggMode" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; width:auto;" onchange="updateCommitSummaryText()">
+              <option value="CaoNhat">🏆 Cao nhất</option>
+              <option value="TrungBinh">⚖️ Trung bình cộng</option>
+              <option value="TrungBinh01">⚖️ Trung bình (làm tròn 0,1)</option>
+              <option value="TrungBinh05">⚖️ Trung bình (làm tròn 0,5)</option>
+            </select>
+            <span style="font-size:0.8rem; color:#065f46; font-weight:700;">→ lưu vào cột:</span>
+            <select id="admCommitTargetCol" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; width:auto;" onchange="updateCommitSummaryText()">
+              <option value="TX1_HK1">TX1 (HK1)</option>
+              <option value="TX2_HK1">TX2 (HK1)</option>
+              <option value="TX3_HK1">TX3 (HK1)</option>
+              <option value="TX4_HK1">TX4 (HK1)</option>
+              <option value="GK1">GK1 (HK1)</option>
+              <option value="CK1">CK1 (HK1)</option>
+              <option value="TX1_HK2">TX1 (HK2)</option>
+              <option value="TX2_HK2">TX2 (HK2)</option>
+              <option value="TX3_HK2">TX3 (HK2)</option>
+              <option value="TX4_HK2">TX4 (HK2)</option>
+              <option value="GK2">GK2 (HK2)</option>
+              <option value="CK2">CK2 (HK2)</option>
+            </select>
+            <span id="admCommitSummaryText" style="font-size:0.78rem; font-weight:700; color:#047857;"></span>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" id="btnCommitScoresToGb" onclick="commitFilteredExamScoresToGradebook(this)">✅ Chốt &amp; Lưu sang Sổ điểm</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -7429,43 +7443,95 @@
       if (adminActiveTab === `preview`) renderAdminPreview();
     }
 
-    function onCommitRoundFilterChange() {
-      const rf = document.getElementById(`admCommitRoundFilter`);
-      const colSel = document.getElementById(`admCommitTargetCol`);
-      if (rf && colSel && rf.value && rf.value !== `ALL`) {
-        const prefix = String(rf.value).split(`|`)[0].trim().toUpperCase();
-        const validCols = [`TX1_HK1`,`TX2_HK1`,`TX3_HK1`,`TX4_HK1`,`GK1`,`CK1`,`TX1_HK2`,`TX2_HK2`,`TX3_HK2`,`TX4_HK2`,`GK2`,`CK2`];
-        if (validCols.includes(prefix)) colSel.value = prefix;
+    let selectedCommitRounds = new Set();
+    let commitRoundsInitialized = false;
+
+    function toggleCommitRound(roundStr) {
+      if (selectedCommitRounds.has(roundStr)) {
+        selectedCommitRounds.delete(roundStr);
+      } else {
+        selectedCommitRounds.add(roundStr);
+        // Nếu mới chọn 1 đợt đầu tiên thì tự gợi ý cột đích tương ứng
+        if (selectedCommitRounds.size === 1) {
+          const colSel = document.getElementById(`admCommitTargetCol`);
+          const prefix = String(roundStr).split(`|`)[0].trim().toUpperCase();
+          const validCols = [`TX1_HK1`,`TX2_HK1`,`TX3_HK1`,`TX4_HK1`,`GK1`,`CK1`,`TX1_HK2`,`TX2_HK2`,`TX3_HK2`,`TX4_HK2`,`GK2`,`CK2`];
+          if (colSel && validCols.includes(prefix)) colSel.value = prefix;
+        }
       }
       renderAdminResults();
+    }
+
+    function selectAllCommitRounds(selectAll) {
+      const distinctRounds = Array.from(new Set((appState.bangDiem || []).map(r => String(r.round || ``).trim()).filter(Boolean)));
+      selectedCommitRounds = selectAll ? new Set(distinctRounds) : new Set();
+      commitRoundsInitialized = true;
+      renderAdminResults();
+    }
+
+    function updateCommitSummaryText(visibleStuCount) {
+      const el = document.getElementById(`admCommitSummaryText`);
+      if (!el) return;
+      const aggSel = document.getElementById(`admCommitAggMode`);
+      const colSel = document.getElementById(`admCommitTargetCol`);
+      const aggLabelMap = { CaoNhat: `Cao nhất`, TrungBinh: `Trung bình`, TrungBinh01: `TB (0,1)`, TrungBinh05: `TB (0,5)` };
+      const aggTxt = aggLabelMap[(aggSel && aggSel.value) || `CaoNhat`] || `Cao nhất`;
+      const colTxt = (colSel && colSel.value) || `TX1_HK1`;
+      const rCnt = selectedCommitRounds.size;
+      if (rCnt === 0) {
+        el.textContent = `⚠️ Tích chọn 1 hoặc nhiều đợt thi ở trên để chốt vào ${colTxt}`;
+      } else {
+        const stuPart = typeof visibleStuCount === `number` ? ` • ${visibleStuCount} HS` : ``;
+        el.textContent = `Đang chọn ${rCnt} đợt${stuPart} • Gộp: ${aggTxt} → ${colTxt}`;
+      }
     }
 
     function renderAdminResults() {
       const tbody = document.getElementById(`admResultsBody`);
       const qInput = document.getElementById(`admSearchResult`);
       const clsFilterEl = document.getElementById(`admClassFilter`);
-      const roundFilterEl = document.getElementById(`admCommitRoundFilter`);
+      const roundsWrap = document.getElementById(`admCommitRoundsWrap`);
       if (!tbody) return;
 
-      // Cập nhật dropdown lọc Đợt thi để chốt điểm
-      if (roundFilterEl) {
-        const prevRound = roundFilterEl.value || `ALL`;
-        const distinctRounds = Array.from(new Set((appState.bangDiem || []).map(r => String(r.round || ``).trim()).filter(Boolean)));
-        roundFilterEl.innerHTML = [`<option value="ALL">Tất cả đợt thi (${distinctRounds.length})</option>`]
-          .concat(distinctRounds.map(rd => `<option value="${rd.replace(/"/g, `&quot;`)}">${rd}</option>`)).join(``);
-        if (prevRound !== `ALL` && distinctRounds.includes(prevRound)) roundFilterEl.value = prevRound;
+      const distinctRounds = Array.from(new Set((appState.bangDiem || []).map(r => String(r.round || ``).trim()).filter(Boolean)));
+      // Loại bỏ các đợt đã bị chốt/xóa khỏi tập chọn
+      Array.from(selectedCommitRounds).forEach(rd => {
+        if (!distinctRounds.includes(rd)) selectedCommitRounds.delete(rd);
+      });
+      if (!commitRoundsInitialized && distinctRounds.length > 0) {
+        selectedCommitRounds = new Set(distinctRounds);
+        commitRoundsInitialized = true;
+      }
+
+      if (roundsWrap) {
+        if (distinctRounds.length === 0) {
+          roundsWrap.innerHTML = `<span class="field-hint" style="margin:0;">Chưa có đợt thi nào đang chờ chốt điểm.</span>`;
+        } else {
+          roundsWrap.innerHTML = distinctRounds.map(rd => {
+            const isSel = selectedCommitRounds.has(rd);
+            const safeRd = encodeURIComponent(rd);
+            const cnt = (appState.bangDiem || []).filter(r => String(r.round || ``).trim() === rd).length;
+            return `<button type="button" onclick="toggleCommitRound(decodeURIComponent('${safeRd}'))" style="display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-size:0.8rem; font-weight:700; cursor:pointer; border:1.5px solid ${isSel ? `#059669` : `#cbd5e1`}; background:${isSel ? `#d1fae5` : `#ffffff`}; color:${isSel ? `#065f46` : `#475569`};">
+              <span>${isSel ? `☑` : `☐`}</span>
+              <span>${rd}</span>
+              <span style="opacity:0.75; font-size:0.74rem;">(${cnt})</span>
+            </button>`;
+          }).join(``);
+        }
       }
 
       const q = qInput ? qInput.value.trim().toLowerCase() : ``;
       const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
-      const roundFilter = roundFilterEl ? roundFilterEl.value : `ALL`;
 
       const indexedRows = (appState.bangDiem || []).map((r, idx) => ({ r, idx })).filter(({ r }) => {
         if (clsFilter !== `ALL` && r.lop !== clsFilter) return false;
-        if (roundFilter !== `ALL` && String(r.round || ``).trim() !== roundFilter) return false;
+        if (selectedCommitRounds.size > 0 && !selectedCommitRounds.has(String(r.round || ``).trim())) return false;
         if (q && !String(r.hoTen || ``).toLowerCase().includes(q) && !String(r.taiKhoan || ``).toLowerCase().includes(q)) return false;
         return true;
       });
+
+      const uniqStu = new Set(indexedRows.map(({ r }) => String(r.taiKhoan || ``).toLowerCase())).size;
+      updateCommitSummaryText(uniqStu);
 
       if (indexedRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--on-surface-muted); padding:var(--space-lg);">Chưa có dữ liệu nộp bài phù hợp bộ lọc.</td></tr>`;
@@ -7524,8 +7590,14 @@
     }
 
     async function commitFilteredExamScoresToGradebook(btn) {
+      if (selectedCommitRounds.size === 0) {
+        showToast(`Thầy hãy tích chọn ít nhất 1 đợt thi muốn chốt ở khung màu xanh phía trên!`);
+        return;
+      }
       const colSel = document.getElementById(`admCommitTargetCol`);
+      const aggSel = document.getElementById(`admCommitAggMode`);
       const targetCol = colSel ? colSel.value : `TX1_HK1`;
+      const aggMode = aggSel ? aggSel.value : `CaoNhat`;
       const inputs = Array.from(document.querySelectorAll(`#admResultsBody input[data-res-idx]`));
       if (!inputs.length) {
         showToast(`Không có dòng điểm nào đang hiển thị để chốt sang Sổ điểm!`);
@@ -7560,9 +7632,14 @@
       }
 
       const items = Object.values(byStu).map(entry => {
-        const rule = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[targetCol]) || appState.gradingRule || `CaoNhat`;
         let finalSc = Math.max(...entry.scores);
-        if (rule === `TrungBinh05` && entry.scores.length > 1) {
+        if (aggMode === `TrungBinh`) {
+          const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
+          finalSc = Math.round(avg * 100) / 100;
+        } else if (aggMode === `TrungBinh01`) {
+          const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
+          finalSc = Math.round(avg * 10) / 10;
+        } else if (aggMode === `TrungBinh05`) {
           const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
           finalSc = Math.round(avg * 2) / 2;
         }
