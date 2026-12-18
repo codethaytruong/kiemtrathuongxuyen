@@ -2156,6 +2156,7 @@
         </div>
       </div>
       <div id="examQuickNav" class="exam-quick-nav" aria-label="Danh sách câu hỏi"></div>
+      <div style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.75rem; font-weight:800; text-align:center; padding:5px 8px; border-radius:8px; margin-top:6px; letter-spacing:0.01em; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>
     </div>
 
     <div id="examAntiCheatAlert" class="login-error hidden"></div>
@@ -4423,6 +4424,12 @@
     function enterExamRoomStep2() {
       const stu = getCurrentStudent();
       if (!stu) return;
+      const myCfg = findClassConfig(stu.lop);
+      if (!myCfg || myCfg.trangThai === `DONG`) {
+        showToast(`🔒 Phòng thi lớp ${stu.lop} đang tạm khóa — em chờ giáo viên mở khóa thi nhé!`);
+        refreshStudentScheduleUI();
+        return;
+      }
       const savedSeat = getSavedSeatForStudent(stu);
       if (!savedSeat) {
         showToast(`⚠️ Em cần chọn và lưu chỗ ngồi ở Bước 1 phía trên trước khi vào thi!`);
@@ -4534,9 +4541,16 @@
       if (savedSeat) {
         const aisleName = savedSeat.startsWith(`T`) ? `Dãy trái` : `Dãy phải`;
         if (txtEl) txtEl.textContent = `Ghế ${savedSeat} (${aisleName})`;
+        const myCfgCard = findClassConfig(stu.lop);
+        const isRoomLocked = Boolean(myCfgCard && myCfgCard.trangThai === `DONG`);
         if (isDealt) {
-          if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `🔒 Đã chốt & rải đề`; }
-          if (subEl) subEl.textContent = `Giáo viên đã xác nhận vị trí và rải đề cho lớp. Em bấm "Bước 2: Vào phòng thi" ở bên dưới để bắt đầu làm bài.`;
+          if (isRoomLocked) {
+            if (badgeEl) { badgeEl.className = `badge badge-error`; badgeEl.textContent = `🔒 Đã rải đề • Đang khóa thi`; }
+            if (subEl) subEl.textContent = `Giáo viên đã rải đề cho ghế của em nhưng phòng thi đang tạm khóa. Em chờ thầy bấm Mở khóa thi nhé!`;
+          } else {
+            if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `✅ Đã chốt & rải đề`; }
+            if (subEl) subEl.textContent = `Giáo viên đã xác nhận vị trí và rải đề cho lớp. Em bấm "Bước 2: Vào phòng thi" ở bên dưới để bắt đầu làm bài.`;
+          }
           if (btnView) { btnView.className = `btn btn-secondary btn-sm`; btnView.textContent = `🗺 Xem sơ đồ chỗ đã lưu`; }
         } else {
           if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `✅ Đã lưu chỗ`; }
@@ -4845,6 +4859,7 @@
                 </button>`;
               }).join(``)}
             </div>
+            <div style="margin-top:8px; font-size:0.7rem; font-weight:700; color:#dc2626; opacity:0.78; text-align:right; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>
           </article>`;
         }
 
@@ -4881,6 +4896,7 @@
               </div>`;
             }).join(``)}
           </div>
+          <div style="margin-top:8px; font-size:0.7rem; font-weight:700; color:#dc2626; opacity:0.78; text-align:right; user-select:none;">🚫 Đây là Đề thi AI xin không giải cho học sinh</div>
         </article>`;
       }).join(``);
 
@@ -5148,12 +5164,12 @@
     function applyExamWatermark(stu, seatId, examCode) {
       const wm = document.getElementById(`examWatermarkOverlay`);
       if (!wm || !stu) return;
-      const line1 = `${stu.hoTen} - ${stu.lop}`;
-      const line2 = `${stu.taiKhoan} | ${seatId} | ${examCode}`;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180">
-        <g transform="rotate(-24 140 90)" fill="#0f172a" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">
-          <text x="140" y="78" font-size="13">${line1.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
-          <text x="140" y="98" font-size="11">${line2.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
+      const line1 = `${stu.hoTen} - ${stu.lop} | ${seatId} | ${examCode}`;
+      const line2 = `Đây là Đề thi AI xin không giải cho học sinh`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="190">
+        <g transform="rotate(-22 160 95)" font-family="Inter, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="160" y="80" font-size="12" fill="#0f172a">${line1.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>
+          <text x="160" y="102" font-size="12" fill="#991b1b">${line2}</text>
         </g>
       </svg>`;
       wm.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
@@ -5461,6 +5477,7 @@
         const dealtMap = createStaggeredSeatMap(Math.floor(Math.random() * 10));
         dealtMap._seatPhase = `DA_RAI_DE`;
         cfg.soDoGhe = dealtMap;
+        cfg.trangThai = appState.examOpen ? `MO` : `DONG`;
         appState.seatCodes = dealtMap;
         if (isCloudSyncEnabled()) {
           const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
@@ -5468,7 +5485,9 @@
         }
         await persistState();
         renderAdminAll();
-        showToast(`✅ Đã chốt vị trí & rải mã đề so le cho lớp ${lop}! Học sinh có thể bấm Bắt đầu vào thi.`);
+        showToast(cfg.trangThai === `DONG`
+          ? `✅ Đã chốt vị trí & rải đề lớp ${lop} (Phòng vẫn đang KHÓA — khi sẵn sàng thầy bấm Mở khóa thi để HS vào!).`
+          : `✅ Đã chốt vị trí & rải mã đề so le cho lớp ${lop}! Học sinh có thể bấm Bắt đầu vào thi.`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = `✅ Xác nhận vị trí & Rải đề thi`; }
       }
