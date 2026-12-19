@@ -2933,16 +2933,25 @@
         // Kiểm tra lệnh từ giáo viên trong lúc học sinh đang thi: Thu bài cả lớp / Thu bài riêng 1 em / Gia hạn thêm giờ
         if (currentSession.role === `student` && activeExamRuntime && myStu) {
           const liveCfgStop = findClassConfig(myStu.lop);
-          const liveSeatMeta = (liveCfgStop && liveCfgStop.soDoGhe) ? liveCfgStop.soDoGhe : {};
+          const liveSeatMeta = (liveCfgStop && liveCfgStop.soDoGhe && Object.keys(liveCfgStop.soDoGhe).length > 0)
+            ? liveCfgStop.soDoGhe
+            : ((data && data.soDoGhe) ? data.soDoGhe : {});
+          const myDealtAt = Number(activeExamRuntime.dealtAt || 0);
+          // So sánh cùng mốc đồng hồ máy Admin (dealtAt) để KHÔNG BAO GIỜ bị lệch giờ giữa máy thầy và điện thoại học sinh!
           const forceStopAt = Number(liveSeatMeta._forceStopAt || 0);
-          if (forceStopAt > 0 && forceStopAt > Number(activeExamRuntime.startAtMs || 0)) {
+          if (forceStopAt > 0 && (myDealtAt <= 0 || forceStopAt >= myDealtAt)) {
             finishAndSubmitExam(true, `🛑 Giáo viên đã bấm THU BÀI CẢ LỚP — hệ thống đã tự động nộp bài của em!`);
             return;
           }
           const stopStudents = (liveSeatMeta._forceStopStudents && typeof liveSeatMeta._forceStopStudents === `object`) ? liveSeatMeta._forceStopStudents : {};
-          const myTkLower = String(myStu.taiKhoan || ``).toLowerCase();
-          const myStopAt = Number(stopStudents[myTkLower] || 0);
-          if (myStopAt > 0 && myStopAt > Number(activeExamRuntime.startAtMs || 0)) {
+          const myTkLower = String(myStu.taiKhoan || ``).trim().toLowerCase();
+          let myStopAt = Number(stopStudents[myTkLower] || 0);
+          if (!myStopAt) {
+            // Phòng trường hợp key có hoa/thường khác nhau
+            const matchKey = Object.keys(stopStudents).find(k => String(k || ``).trim().toLowerCase() === myTkLower);
+            if (matchKey) myStopAt = Number(stopStudents[matchKey] || 0);
+          }
+          if (myStopAt > 0 && (myDealtAt <= 0 || myStopAt >= myDealtAt)) {
             finishAndSubmitExam(true, `🛑 Giáo viên đã thu bài trước giờ cho em — hệ thống đã tự động nộp bài!`);
             return;
           }
@@ -3001,11 +3010,13 @@
           if (data.diemTruong && typeof data.diemTruong === `object`) {
             appState.diemTruong = Object.assign({}, appState.diemTruong || {}, data.diemTruong);
           }
-          // Nếu giáo viên vừa chốt điểm đợt thi sang Sổ điểm (bài thi đã bị xóa khỏi BangDiem) -> đóng luôn bảng xem lại đáp án của bài đó
+          // Chỉ tự đóng bảng xem lại đáp án khi bài thi ĐÃ từng xuất hiện trong BangDiem rồi sau đó bị GV chốt & xóa khỏi BangDiem (tránh đóng nhầm ngay lúc vừa nộp bài!)
           if (myStu && lastSubmittedReview && Array.isArray(data.bangDiem)) {
             const myTkL = String(myStu.taiKhoan || ``).toLowerCase();
             const stillInBd = data.bangDiem.some(b => String(b.taiKhoan || ``).toLowerCase() === myTkL && String(b.round || ``).trim() === String(lastSubmittedReview.round || ``).trim());
-            if (!stillInBd) {
+            if (stillInBd) {
+              lastSubmittedReview.seenInBangDiem = true;
+            } else if (lastSubmittedReview.seenInBangDiem && (Date.now() - Number(lastSubmittedReview.submittedAtMs || 0) > 25000)) {
               lastSubmittedReview = null;
               const pSub = document.getElementById(`stuPostSubmitPanel`);
               const pRev = document.getElementById(`stuReviewPanel`);
@@ -4285,7 +4296,8 @@
       };
     }
 
-    function buildReviewCardsHtml(reviewData, mode) {
+    function buildReviewCardsHtml(reviewData, mode, scopePrefix) {
+      const pfx = scopePrefix || `post`;
       if (!reviewData || !Array.isArray(reviewData.questions)) return `<div class="field-hint">Chưa có dữ liệu chi tiết câu hỏi cho bài làm này.</div>`;
       const letters = [`A`, `B`, `C`, `D`];
       const tfLetters = [`a`, `b`, `c`, `d`];
@@ -4348,7 +4360,20 @@
             <strong style="font-size:0.9rem;">Câu ${q.id} ${q.type === 2 ? `(Đúng/Sai)` : `(Trắc nghiệm)`}</strong>
             <div style="display:flex; align-items:center; gap:6px;">
               ${statusBadge}
-              <button type="button" class="btn-report-q" onclick="reportErrorFromReview(${q.id}, ${q.type || 1}, '${String(reviewData.examCode || '').replace(/'/g, '')}', '${String(reviewData.round || '').replace(/'/g, '')}', this)">🚩 Báo lỗi đáp án</button>
+              <button type="button" class="btn-report-q" id="btnRevRep_${pfx}_${q.id}" onclick="toggleReviewReportDrawer('${pfx}_${q.id}')">🚩 Báo lỗi</button>
+            </div>
+          </div>
+          <div id="revRepBox_${pfx}_${q.id}" class="q-report-drawer hidden" style="margin-top:6px;">
+            <div style="font-size:0.78rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} cho giáo viên kiểm tra &amp; cộng bù điểm:</div>
+            <div class="q-report-chips">
+              <button type="button" class="q-report-chip active" onclick="pickReviewReportReason('${pfx}_${q.id}', 'Đáp án bị sai', this)">Đáp án bị sai</button>
+              <button type="button" class="q-report-chip" onclick="pickReviewReportReason('${pfx}_${q.id}', 'Đề sai / thiếu dữ kiện', this)">Đề sai / thiếu dữ kiện</button>
+              <button type="button" class="q-report-chip" onclick="pickReviewReportReason('${pfx}_${q.id}', 'Lỗi ảnh / công thức', this)">Lỗi ảnh / công thức</button>
+            </div>
+            <input id="revRepNote_${pfx}_${q.id}" type="text" class="field-input" style="min-height:36px; font-size:0.84rem;" placeholder="Ghi chú thêm (VD: ý b phải là Đúng)...">
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="submitReviewErrorReport('${pfx}_${q.id}', ${q.id}, ${q.type || 1}, '${String(reviewData.examCode || '').replace(/'/g, '')}', '${String(reviewData.round || '').replace(/'/g, '')}')">🚩 Gửi báo lỗi</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleReviewReportDrawer('${pfx}_${q.id}')">Đóng</button>
             </div>
           </div>
           <div style="font-size:0.9rem; line-height:1.55; overflow-x:auto;">${formatRichMathText(q.text)}</div>
@@ -4360,7 +4385,7 @@
     }
 
     function openPostSubmitReview(reviewData) {
-      lastSubmittedReview = reviewData;
+      lastSubmittedReview = Object.assign({ submittedAtMs: Date.now(), seenInBangDiem: false }, reviewData);
       const panel = document.getElementById(`stuPostSubmitPanel`);
       if (!panel || !reviewData) return;
 
@@ -4384,7 +4409,7 @@
       if (btnA) btnA.textContent = `📋 Xem tất cả (${totalQ})`;
 
       panel.classList.remove(`hidden`);
-      renderPostSubmitReviewList(wrongCount > 0 ? `wrong` : `all`);
+      renderPostSubmitReviewList(`all`);
       panel.scrollIntoView({ behavior: `smooth`, block: `start` });
     }
 
@@ -4395,7 +4420,7 @@
       if (btnW) btnW.classList.toggle(`active`, mode === `wrong`);
       if (btnA) btnA.classList.toggle(`active`, mode === `all`);
       if (!list || !lastSubmittedReview) return;
-      list.innerHTML = buildReviewCardsHtml(lastSubmittedReview, mode);
+      list.innerHTML = buildReviewCardsHtml(lastSubmittedReview, mode, `post`);
       renderMathInContainer(list);
     }
 
@@ -4457,7 +4482,7 @@
       }
     }
 
-    function openStudentReview(rowIdx) {
+    async function openStudentReview(rowIdx) {
       const stu = getCurrentStudent();
       if (!stu) return;
       const rows = appState.bangDiem.filter(b => String(b.taiKhoan || ``).toLowerCase() === stu.taiKhoan.toLowerCase());
@@ -4469,7 +4494,11 @@
       const list = document.getElementById(`stuReviewList`);
       if (!panel || !title || !list) return;
 
-      // Tìm lại bộ câu hỏi & đáp án đã làm từ cache cục bộ hoặc trường answers/chiTiet
+      title.textContent = `⏳ Đang tải lại chi tiết bài làm — ${record.round} (Mã đề ${record.examCode})...`;
+      list.innerHTML = `<div class="field-hint" style="text-align:center; padding:16px;">Đang nạp lại đề thi và đáp án từ hệ thống...</div>`;
+      panel.classList.remove(`hidden`);
+      panel.scrollIntoView({ behavior: `smooth`, block: `start` });
+
       let cached = null;
       try {
         cached = JSON.parse(localStorage.getItem(`phongthi_rev_${stu.taiKhoan}_${record.examCode}`) || `null`);
@@ -4483,9 +4512,17 @@
         ansObj = { mcq: cached.answersMcq || {}, tf: cached.answersTf || {} };
       }
 
-      const qs = (cached && Array.isArray(cached.questions) && cached.questions.length > 0)
+      let qs = (cached && Array.isArray(cached.questions) && cached.questions.length > 0 && (!cached.round || cached.round === record.round))
         ? cached.questions
-        : buildQuestionsForCode(record.examCode);
+        : null;
+      if (!qs) {
+        try {
+          const cleanRound = String(record.round || ``).includes(`|`) ? String(record.round).split(`|`).pop().trim() : String(record.round || ``).trim();
+          const fetched = await fetchQuestionsByColAK(record.examCode, cleanRound, false);
+          if (fetched && Array.isArray(fetched.questions) && fetched.questions.length > 0) qs = fetched.questions;
+        } catch (e) {}
+      }
+      if (!qs || !qs.length) qs = buildQuestionsForCode(record.examCode);
 
       activeDrawerReview = {
         round: record.round,
@@ -4504,9 +4541,7 @@
       if (btnA) btnA.textContent = `📋 Xem tất cả (${qs.length})`;
 
       title.textContent = `Chi tiết bài làm — ${record.round} (Mã đề ${record.examCode}, ${Number(record.score).toFixed(2)} đ)`;
-      panel.classList.remove(`hidden`);
-      renderDrawerReviewList(activeDrawerReview.hasUserAnswers && wrongCount > 0 ? `wrong` : `all`);
-      panel.scrollIntoView({ behavior: `smooth`, block: `start` });
+      renderDrawerReviewList(`all`);
     }
 
     function renderDrawerReviewList(mode) {
@@ -4516,7 +4551,7 @@
       if (btnW) btnW.classList.toggle(`active`, mode === `wrong`);
       if (btnA) btnA.classList.toggle(`active`, mode === `all`);
       if (!list || !activeDrawerReview) return;
-      list.innerHTML = buildReviewCardsHtml(activeDrawerReview, mode);
+      list.innerHTML = buildReviewCardsHtml(activeDrawerReview, mode, `hist`);
       renderMathInContainer(list);
     }
 
@@ -4959,6 +4994,7 @@
         answersMcq: initMcq,
         answersTf: initTf,
         startAtMs,
+        dealtAt: dealtAtStamp,
         sharedEndAt,
         timeLeftSec,
         appliedExtraMin: Number((liveCfg && liveCfg.soDoGhe && liveCfg.soDoGhe._extraTimeMin) || 0),
@@ -5770,8 +5806,12 @@
         cfg.trangThai = appState.examOpen ? `MO` : `DONG`;
         appState.seatCodes = dealtMap;
         if (isCloudSyncEnabled()) {
-          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
-          if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+          const res = await gasPost(Object.assign({ action: `assignClassConfig`, lopApDung: lop }, cfg)).catch(() => null);
+          if (!res || res.status !== `success`) {
+            showToast(`⚠️ Chưa gửi được lệnh thu bài lên Google Sheet (${(res && res.message) || 'lỗi mạng'}) — thầy bấm lại giúp em nhé!`);
+            return;
+          }
+          if (res.classConfigs) mergeCloudConfigs(res, lop);
         }
         await persistState();
         renderAdminAll();
@@ -5917,8 +5957,18 @@
     }
 
     async function forceStopSingleStudent(btn, explicitTk, explicitName) {
+      const sel = document.getElementById(`admSingleStopSelect`);
+      const targetTk = String(explicitTk || (sel ? sel.value : ``) || ``).trim();
+      if (!targetTk) {
+        showToast(`Vui lòng chọn học sinh cần thu bài trước giờ!`);
+        return;
+      }
+      const stuObj = (appState.students || []).find(s => String(s.taiKhoan || ``).trim().toLowerCase() === targetTk.toLowerCase());
+      const stuName = explicitName || (stuObj ? stuObj.hoTen : targetTk);
       const clsSel = document.getElementById(`admClassFilter`);
-      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      const lop = (stuObj && stuObj.lop)
+        || (typeof admMatrixViewClass !== `undefined` && admMatrixViewClass && admMatrixViewClass !== `ALL` ? admMatrixViewClass : ``)
+        || (clsSel && clsSel.value && clsSel.value !== `ALL` ? clsSel.value : appState.activeClass);
       if (!lop || lop === `ALL`) {
         showToast(`Vui lòng chọn 1 lớp cụ thể trước khi thu bài học sinh!`);
         return;
@@ -5928,14 +5978,6 @@
         showToast(`Lớp ${lop} hiện chưa có phiên thi đang ấn định.`);
         return;
       }
-      const sel = document.getElementById(`admSingleStopSelect`);
-      const targetTk = String(explicitTk || (sel ? sel.value : ``) || ``).trim();
-      if (!targetTk) {
-        showToast(`Vui lòng chọn học sinh cần thu bài trước giờ!`);
-        return;
-      }
-      const stuObj = (appState.students || []).find(s => String(s.taiKhoan || ``).toLowerCase() === targetTk.toLowerCase());
-      const stuName = explicitName || (stuObj ? stuObj.hoTen : targetTk);
 
       if (btn && btn.dataset.armed !== targetTk) {
         btn.dataset.armed = targetTk;
@@ -6119,6 +6161,59 @@
       if (box) box.classList.add(`hidden`);
       showToast(`Đã gửi báo lỗi Câu ${qId} cho giáo viên! Em tiếp tục làm bài nhé.`);
 
+      if (isCloudSyncEnabled()) {
+        gasPost(Object.assign({ action: `reportQuestionError` }, rep)).catch(() => {});
+      }
+    }
+
+    const selectedReviewReportReasons = {};
+
+    function toggleReviewReportDrawer(key) {
+      const box = document.getElementById(`revRepBox_${key}`);
+      if (box) box.classList.toggle(`hidden`);
+    }
+
+    function pickReviewReportReason(key, reason, btnEl) {
+      selectedReviewReportReasons[key] = reason;
+      const box = document.getElementById(`revRepBox_${key}`);
+      if (box) box.querySelectorAll(`.q-report-chip`).forEach(c => c.classList.remove(`active`));
+      if (btnEl) btnEl.classList.add(`active`);
+    }
+
+    async function submitReviewErrorReport(key, qId, qType, examCode, roundLabel) {
+      const stu = getCurrentStudent();
+      if (!stu) return;
+      const reasonBase = selectedReviewReportReasons[key] || `Đáp án bị sai`;
+      const noteEl = document.getElementById(`revRepNote_${key}`);
+      const note = noteEl ? noteEl.value.trim() : ``;
+      const fullReason = note ? `${reasonBase} — ${note}` : reasonBase;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, `0`);
+      const ts = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const rep = {
+        id: `ERR_${Date.now()}_${qId}`,
+        timestamp: ts,
+        round: roundLabel || appState.round,
+        nhomDe: roundLabel || appState.round,
+        examCode: examCode || ``,
+        qId: Number(qId),
+        qType: Number(qType) || 1,
+        qText: `Báo lỗi sau khi nộp bài — Câu ${qId}`,
+        reason: fullReason,
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        status: `ChoXuLy`,
+        awardedPoints: 0
+      };
+      if (!Array.isArray(appState.errorReports)) appState.errorReports = [];
+      appState.errorReports.unshift(rep);
+      await persistState();
+      const box = document.getElementById(`revRepBox_${key}`);
+      const btn = document.getElementById(`btnRevRep_${key}`);
+      if (box) box.classList.add(`hidden`);
+      if (btn) { btn.textContent = `🚩 Đã gửi báo lỗi`; btn.disabled = true; btn.classList.add(`reported`); }
+      showToast(`✅ Đã gửi báo lỗi Câu ${qId} cho thầy kiểm tra!`);
       if (isCloudSyncEnabled()) {
         gasPost(Object.assign({ action: `reportQuestionError` }, rep)).catch(() => {});
       }
