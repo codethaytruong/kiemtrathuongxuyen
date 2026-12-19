@@ -4089,8 +4089,8 @@
       tbody.innerHTML = `
         <tr>
           <td><strong>Học kỳ I</strong></td>
-          <td><input id="gb_tx1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx1_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
-          <td><input id="gb_tx2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx2_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
+          <td class="tabular">${fmt(g.tx1_1)}</td>
+          <td class="tabular">${fmt(g.tx2_1)}</td>
           <td class="tabular">${fmt(g.tx3_1)}</td>
           <td class="tabular">${fmt(g.tx4_1)}</td>
           <td class="tabular">${fmt(g.gk1)}</td>
@@ -4146,8 +4146,8 @@
           <td class="mono">${s.stt}</td>
           <td><span class="badge badge-neutral">${s.lop}</span></td>
           <td><strong>${s.hoTen}</strong><div class="mono" style="font-size:0.72rem; color:var(--on-surface-muted);">${s.taiKhoan}</div></td>
-          <td class="tabular">${fmt(g.tx1_1)}</td>
-          <td class="tabular">${fmt(g.tx2_1)}</td>
+          <td><input id="gb_tx1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx1_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
+          <td><input id="gb_tx2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx2_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
           <td><input id="gb_gk1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk1)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
           <td><input id="gb_ck1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck1)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
           <td><span class="badge badge-primary tabular">${fmt(g.dtb1)}</span></td>
