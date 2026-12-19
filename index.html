@@ -1950,6 +1950,10 @@
       <div class="card">
         <h3 style="font-size:1rem; margin-bottom:4px;">📝 Lịch sử bài làm (BangDiem)</h3>
         <p class="field-hint" style="font-size:0.78rem; margin-bottom:10px;">Vuốt ngang để xem chi tiết và bấm <strong>Xem lại</strong> hướng dẫn giải.</p>
+        <div id="stuUnlockedReviewBanner" class="hidden" style="background:#eef2ff; border:1.5px solid #a5b4fc; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+          <div style="font-size:0.8rem; font-weight:800; color:#3730a3; margin-bottom:6px;">👁️ Giáo viên đã mở xem lại bài thi (bấm để xem đúng/sai, lời giải &amp; báo lỗi):</div>
+          <div id="stuUnlockedReviewBtns" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -4249,7 +4253,8 @@
 
     function renderStudentScorebook(stu) {
       renderStudentTermGradebook(stu);
-      const rows = appState.bangDiem.filter(b => b.taiKhoan === stu.taiKhoan);
+      const stuTkL = String((stu && stu.taiKhoan) || ``).trim().toLowerCase();
+      const rows = (appState.bangDiem || []).filter(b => String(b.taiKhoan || ``).trim().toLowerCase() === stuTkL);
       const avgEl = document.getElementById(`stuAvgScore`);
       const cntEl = document.getElementById(`stuCountSubmitted`);
       const maxEl = document.getElementById(`stuMaxScore`);
@@ -4271,6 +4276,23 @@
       } else {
         if (avgEl) avgEl.textContent = `--`;
         if (maxEl) maxEl.textContent = `--`;
+      }
+
+      const revBanner = document.getElementById(`stuUnlockedReviewBanner`);
+      const revBtns = document.getElementById(`stuUnlockedReviewBtns`);
+      if (revBanner && revBtns) {
+        const unlocked = rows.map((r, idx) => ({ r, idx })).filter(({ r }) => r.examCode !== `TU_NHAP` && isRoundReviewAllowed(r.round));
+        if (unlocked.length > 0) {
+          revBanner.classList.remove(`hidden`);
+          revBtns.innerHTML = unlocked.map(({ r, idx }) => `
+            <button type="button" class="btn btn-primary btn-sm" style="min-height:38px;" onclick="openStudentReview(${idx})">
+              👁️ Xem lại: ${r.round} (${Number(r.score).toFixed(2)} đ)
+            </button>
+          `).join(``);
+        } else {
+          revBanner.classList.add(`hidden`);
+          revBtns.innerHTML = ``;
+        }
       }
 
       if (!tbody) return;
@@ -7605,6 +7627,7 @@
     }
 
     async function persistReviewPermissionsToCloud(nextArr, toastMsg) {
+      const prev = Array.isArray(appState.reviewAllowedRounds) ? appState.reviewAllowedRounds.slice() : [];
       const clean = Array.from(new Set((nextArr || []).map(x => String(x || ``).trim()).filter(Boolean)));
       appState.reviewAllowedRounds = clean;
       renderAdminResults();
@@ -7612,12 +7635,20 @@
       if (isCloudSyncEnabled()) {
         try {
           const res = await gasPost({ action: `saveReviewPermissions`, reviewAllowedRounds: clean });
-          if (res && Array.isArray(res.reviewAllowedRounds)) {
+          if (!res || res.status !== `success`) {
+            appState.reviewAllowedRounds = prev;
+            renderAdminResults();
+            showToast(`⚠️ Chưa lưu được lên Apps Script (${(res && res.message) ? res.message : `thiếu hàm saveReviewPermissions`}). Thầy hãy dán Code-v8.gs.txt vào Mã.gs và triển khai Phiên bản mới nhé!`, 7000);
+            return;
+          }
+          if (Array.isArray(res.reviewAllowedRounds)) {
             appState.reviewAllowedRounds = res.reviewAllowedRounds;
             renderAdminResults();
           }
           if (toastMsg) showToast(toastMsg);
         } catch (e) {
+          appState.reviewAllowedRounds = prev;
+          renderAdminResults();
           showToast(`⚠️ Lỗi lưu quyền xem lại lên Google Sheet, thầy thử bấm lại nhé!`);
         }
       } else if (toastMsg) {
