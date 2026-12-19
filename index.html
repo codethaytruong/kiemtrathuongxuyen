@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v10] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2150,7 +2150,7 @@
             <span class="badge badge-primary" id="examProgressBadge">0/16 câu</span>
             <span class="badge badge-warning" id="examViolationBadge">Thoát: 0/3</span>
           </div>
-          <span class="badge badge-neutral" id="examAutoCollectBadge" style="font-size:0.74rem; padding:5px 8px;">🔒 Hết giờ tự thu bài</span>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;"><span class="badge badge-emerald" id="examCloudSyncBadge" style="font-size:0.72rem; padding:4px 7px;">☁️ Tự lưu 2 chiều</span><span class="badge badge-neutral" id="examAutoCollectBadge" style="font-size:0.74rem; padding:5px 8px;">🔒 Hết giờ tự thu bài</span></div>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px; flex-wrap:wrap;">
           <h2 id="examHeaderTitle" style="font-size:0.9rem; margin:0; font-weight:700; color:var(--on-surface);">Kiểm tra Toán</h2>
@@ -2376,6 +2376,13 @@
         </div>
       </div>
 
+      <div id="admReloginRequestsBar" class="hidden" style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:0.84rem; font-weight:800; color:#c2410c;">🔔 YÊU CẦU ĐĂNG NHẬP LẠI PHÒNG THI (CHỜ THẦY DUYỆT):</span>
+          <span id="admReloginReqCount" class="badge badge-warning">0 HS</span>
+        </div>
+        <div id="admReloginRequestsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
       <div class="board-banner" id="admBoardBanner">BẢNG LỚP &amp; BÀN GIÁO VIÊN (CHẾ ĐỘ QUẢN TRỊ — XEM GHẾ &amp; MÃ ĐỀ)</div>
 
       <div class="aisles-container">
@@ -2461,7 +2468,7 @@
               <th>Ghế / Mã đề</th>
               <th>Điểm gốc</th>
               <th>Điểm sau trừ/cộng</th>
-              <th>Thoát màn hình</th>
+              <th>Thoát / ĐN lại</th>
               <th>Thao tác</th>
             </tr>
           </thead>
@@ -2919,6 +2926,7 @@
         if (data.diemTruong) appState.diemTruong = data.diemTruong;
         if (data.quyTacTinhDiem) appState.quyTacTinhDiem = data.quyTacTinhDiem;
         if (Array.isArray(data.reviewAllowedRounds)) appState.reviewAllowedRounds = data.reviewAllowedRounds;
+        if (data.activeDrafts && typeof data.activeDrafts === `object`) appState.activeDrafts = data.activeDrafts;
         updateSyncBadges(true, `🟢 Đã đồng bộ (${new Date().toLocaleTimeString('vi-VN')})`);
         renderAdminAll();
         if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
@@ -3071,6 +3079,7 @@
           if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
           if (Array.isArray(data.reviewAllowedRounds)) appState.reviewAllowedRounds = data.reviewAllowedRounds;
+          if (data.activeDrafts && typeof data.activeDrafts === `object`) appState.activeDrafts = data.activeDrafts;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
           renderAssignedClassSwitchers();
           if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
@@ -3701,6 +3710,7 @@
       },
       errorReports: [],
       reviewAllowedRounds: [],
+      activeDrafts: {},
       bangDiem: [
         {
           timestamp: `03/12/2026 07:45`,
@@ -4996,11 +5006,49 @@
       const targetRound = (liveCfg && liveCfg.nhomDe) ? liveCfg.nhomDe : appState.round;
       const liveSeatMap = (liveCfg && liveCfg.soDoGhe && Object.keys(liveCfg.soDoGhe).length > 0) ? liveCfg.soDoGhe : appState.seatCodes;
       const dealtAtStamp = Number((liveSeatMap && liveSeatMap._dealtAt) || 0);
-      const examCode = (liveSeatMap && liveSeatMap[selectedSeatPending]) || appState.seatCodes[selectedSeatPending] || getActiveExamCodes()[0] || `12B2_01`;
+      let examCode = (liveSeatMap && liveSeatMap[selectedSeatPending]) || appState.seatCodes[selectedSeatPending] || getActiveExamCodes()[0] || `12B2_01`;
+      let cloudSessionDraft = null;
+      let cloudReloginCount = 0;
+      let isCloudRelogin = false;
       appState.round = targetRound;
       appState.seatCodes = liveSeatMap;
       try {
-        // Luôn tải đúng đề theo (examCode, targetRound) mới nhất từ Sheet
+        // Bước A: Khóa duy nhất 1 mã đề trên máy chủ cho phiên thi này + ghi nhận số lần đăng nhập lại + lấy nháp bài làm 2 chiều
+        if (isCloudSyncEnabled()) {
+          try {
+            const sessRes = await gasPost({
+              action: `enterExamSession`,
+              taiKhoan: stu.taiKhoan,
+              hoTen: stu.hoTen,
+              lop: stu.lop,
+              round: targetRound,
+              dealtAt: dealtAtStamp,
+              proposedExamCode: examCode,
+              seatId: selectedSeatPending
+            });
+            if (sessRes && sessRes.status === `already_submitted`) {
+              showToast(sessRes.message || `⛔ Em đã nộp bài trong phiên thi này rồi! Không thể vào thi lại lần 2.`, 6000);
+              return;
+            }
+            if (sessRes && sessRes.status === `relogin_pending`) {
+              showToast(sessRes.message || `⏳ Yêu cầu đăng nhập lại đã gửi tới giáo viên! Em chờ thầy bấm duyệt rồi bấm Vào thi lại nhé.`, 8000);
+              return;
+            }
+            if (sessRes && sessRes.status === `success`) {
+              if (sessRes.lockedExamCode) examCode = String(sessRes.lockedExamCode).trim();
+              cloudReloginCount = Number(sessRes.reloginCount || 0);
+              isCloudRelogin = Boolean(sessRes.isRelogin);
+              if (sessRes.reloginMode === `NEW_EXAM`) {
+                // GV duyệt cấp đề khác -> xóa sạch nháp cũ trên máy để không trộn đáp án cũ
+                try { localStorage.removeItem(`phongthi_rt_${targetRound}_${dealtAtStamp}_${stu.taiKhoan}`); } catch (eRm) {}
+                cloudSessionDraft = null;
+              } else if (sessRes.draft && typeof sessRes.draft === `object`) {
+                cloudSessionDraft = sessRes.draft;
+              }
+            }
+          } catch (eSess) {}
+        }
+        // Bước B: Luôn tải đúng đề theo mã đề duy nhất đã khóa (examCode, targetRound) từ Sheet
         const fetched = await fetchQuestionsByColAK(examCode, targetRound, true);
         questions = fetched.questions;
       } catch (e) {
@@ -5049,7 +5097,17 @@
       let initTf = {};
       let startAtMs = nowMs;
 
-      if (restored && restored.seatId === selectedSeatPending && restored.examCode === examCode) {
+      let initReloginCount = cloudReloginCount;
+      let initQIdx = 0;
+
+      // Khôi phục 2 chiều: gộp nháp từ Google Cloud + nháp localStorage (không bao giờ mất câu đã chọn dù đổi máy hay rớt mạng)
+      if (cloudSessionDraft && cloudSessionDraft.examCode === examCode) {
+        initMcq = Object.assign({}, cloudSessionDraft.answersMcq || {});
+        initTf = Object.assign({}, cloudSessionDraft.answersTf || {});
+        initViolations = Math.max(initViolations, Number(cloudSessionDraft.violations || 0));
+        initQIdx = Number(cloudSessionDraft.currentQuestionIdx || 0);
+      }
+      if (restored && restored.examCode === examCode) {
         startAtMs = restored.startAtMs || nowMs;
         if (sharedEndAt > 0) {
           timeLeftSec = Math.max(1, Math.ceil((sharedEndAt - nowMs) / 1000));
@@ -5057,17 +5115,20 @@
           const elapsed = Math.floor((nowMs - startAtMs) / 1000);
           timeLeftSec = Math.max(5, totalSec - elapsed);
         }
-        initViolations = Number(restored.violations || 0) + 1; // Tải lại trang giữa giờ tính 1 lần vi phạm
-        initMcq = restored.answersMcq || {};
-        initTf = restored.answersTf || {};
+        initMcq = Object.assign({}, initMcq, restored.answersMcq || {});
+        initTf = Object.assign({}, initTf, restored.answersTf || {});
+        initViolations = Math.max(initViolations, Number(restored.violations || 0) + 1);
+        initReloginCount = Math.max(initReloginCount, Number(restored.reloginCount || 0) + (isCloudRelogin ? 0 : 1));
+        if (typeof restored.currentQuestionIdx === `number`) initQIdx = restored.currentQuestionIdx;
       }
 
       activeExamRuntime = {
         examKey,
+        round: targetRound,
         examCode,
         seatId: selectedSeatPending,
         questions,
-        currentQuestionIdx: Math.max(0, Math.min(questions.length - 1, Number((restored && restored.currentQuestionIdx) || 0))),
+        currentQuestionIdx: Math.max(0, Math.min(questions.length - 1, initQIdx)),
         answersMcq: initMcq,
         answersTf: initTf,
         startAtMs,
@@ -5076,12 +5137,19 @@
         timeLeftSec,
         appliedExtraMin: Number((liveCfg && liveCfg.soDoGhe && liveCfg.soDoGhe._extraTimeMin) || 0),
         violations: initViolations,
+        reloginCount: initReloginCount,
+        draftDirty: false,
         enteredFullscreen: Boolean(document.fullscreenElement || document.webkitFullscreenElement),
         initW: window.innerWidth,
         initH: window.innerHeight,
         timerId: null
       };
       saveExamRuntimeSnapshot();
+      startCloudDraftSyncLoop();
+      if (isCloudRelogin || initReloginCount > 0) {
+        const restoredCnt = Object.keys(initMcq).length + Object.values(initTf).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length;
+        showToast(`🔄 Đã khôi phục bài làm cũ (Mã đề ${examCode} • ${restoredCnt} câu • Đăng nhập lại lần ${initReloginCount})`, 5500);
+      }
 
       // Đánh dấu đang thi trong phiên làm bài (sẽ tự trả về SanSang khi hết phiên / thu bài tự động)
       stu.trangThai = `DangThi`;
@@ -5378,6 +5446,7 @@
     async function finishAndSubmitExam(autoSubmitted, customMsg) {
       if (!activeExamRuntime) return;
       clearInterval(activeExamRuntime.timerId);
+      stopCloudDraftSyncLoop();
       const rt = activeExamRuntime;
       activeExamRuntime = null;
       clearExamShields();
@@ -5427,6 +5496,7 @@
         correctCount: `${correctItems}/${rt.questions.length}`,
         score: Number(totalScore.toFixed(2)),
         violations: rt.violations,
+        reloginCount: Number(rt.reloginCount || 0),
         answers: { mcq: rt.answersMcq, tf: rt.answersTf }
       });
 
@@ -5451,7 +5521,8 @@
           }
           const resSub = await gasPost({
             action: `submitExam`,
-            round: appState.round,
+            round: rt.round || appState.round,
+            dealtAt: Number(rt.dealtAt || 0),
             maKyThi: ``,
             taiKhoan: stu.taiKhoan,
             hoTen: stu.hoTen,
@@ -5461,6 +5532,7 @@
             correctCount: `${correctItems}/${rt.questions.length}`,
             score: Number(totalScore.toFixed(2)),
             violations: rt.violations,
+            reloginCount: Number(rt.reloginCount || 0),
             chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf })
           });
           if (resSub && Array.isArray(resSub.bangDiem)) appState.bangDiem = resSub.bangDiem;
@@ -5573,8 +5645,105 @@
       if (exView) exView.classList.remove(`blurred-shield`);
     }
 
+    let cloudDraftPeriodicTimer = null;
+    let cloudDraftDebounceTimer = null;
+    let cloudDraftSyncInFlight = false;
+
+    function updateExamCloudSyncBadge(text, badgeCls) {
+      const el = document.getElementById(`examCloudSyncBadge`);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `badge ${badgeCls || `badge-emerald`}`;
+    }
+
+    function stopCloudDraftSyncLoop() {
+      if (cloudDraftPeriodicTimer) { clearTimeout(cloudDraftPeriodicTimer); cloudDraftPeriodicTimer = null; }
+      if (cloudDraftDebounceTimer) { clearTimeout(cloudDraftDebounceTimer); cloudDraftDebounceTimer = null; }
+      cloudDraftSyncInFlight = false;
+    }
+
+    function scheduleNextPeriodicCloudDraftSync() {
+      if (cloudDraftPeriodicTimer) clearTimeout(cloudDraftPeriodicTimer);
+      if (!activeExamRuntime) return;
+      // Rải ngẫu nhiên 20–45 giây mỗi học sinh để cả phòng thi 40+ em đồng bộ 2 chiều mượt mà không nghẽn Apps Script
+      const jitterMs = 20000 + Math.floor(Math.random() * 25000);
+      cloudDraftPeriodicTimer = setTimeout(async () => {
+        if (!activeExamRuntime) return;
+        await syncExamDraftToCloud(false);
+        scheduleNextPeriodicCloudDraftSync();
+      }, jitterMs);
+    }
+
+    function startCloudDraftSyncLoop() {
+      stopCloudDraftSyncLoop();
+      if (!activeExamRuntime) return;
+      const ansCnt = countAnsweredInRuntime(activeExamRuntime);
+      updateExamCloudSyncBadge(`☁️ Đã lưu ${ansCnt}/${activeExamRuntime.questions.length}`, `badge-emerald`);
+      scheduleNextPeriodicCloudDraftSync();
+    }
+
+    function countAnsweredInRuntime(rt) {
+      if (!rt) return 0;
+      const mcqCnt = Object.keys(rt.answersMcq || {}).length;
+      const tfCnt = Object.values(rt.answersTf || {}).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length;
+      return mcqCnt + tfCnt;
+    }
+
+    async function syncExamDraftToCloud(forceSync) {
+      const rt = activeExamRuntime;
+      const stu = getCurrentStudent();
+      if (!rt || !stu || !isCloudSyncEnabled()) return;
+      if (cloudDraftSyncInFlight) return;
+      if (!forceSync && !rt.draftDirty) return;
+      if (typeof navigator !== `undefined` && navigator.onLine === false) {
+        updateExamCloudSyncBadge(`📡 Mất mạng • Lưu máy`, `badge-warning`);
+        return;
+      }
+      cloudDraftSyncInFlight = true;
+      updateExamCloudSyncBadge(`⏳ Đang lưu...`, `badge-neutral`);
+      try {
+        const res = await gasPost({
+          action: `saveExamDraft`,
+          taiKhoan: stu.taiKhoan,
+          hoTen: stu.hoTen,
+          lop: stu.lop,
+          round: rt.round || appState.round,
+          dealtAt: Number(rt.dealtAt || 0),
+          examCode: rt.examCode,
+          seatId: rt.seatId,
+          reloginCount: Number(rt.reloginCount || 0),
+          violations: Number(rt.violations || 0),
+          currentQuestionIdx: Number(rt.currentQuestionIdx || 0),
+          answersMcq: rt.answersMcq || {},
+          answersTf: rt.answersTf || {}
+        });
+        if (res && res.status === `success`) {
+          if (activeExamRuntime && activeExamRuntime === rt) {
+            rt.draftDirty = false;
+            if (typeof res.reloginCount === `number`) rt.reloginCount = Math.max(Number(rt.reloginCount || 0), res.reloginCount);
+            const cnt = countAnsweredInRuntime(rt);
+            updateExamCloudSyncBadge(`☁️ Đã lưu ${cnt}/${rt.questions.length}`, `badge-emerald`);
+          }
+        } else {
+          updateExamCloudSyncBadge(`⚠ Lưu trên máy`, `badge-warning`);
+        }
+      } catch (e) {
+        updateExamCloudSyncBadge(`📡 Mất mạng • Lưu máy`, `badge-warning`);
+      } finally {
+        cloudDraftSyncInFlight = false;
+      }
+    }
+
+    window.addEventListener(`online`, () => {
+      if (activeExamRuntime) {
+        activeExamRuntime.draftDirty = true;
+        syncExamDraftToCloud(true);
+      }
+    });
+
     function saveExamRuntimeSnapshot() {
       if (!activeExamRuntime || !activeExamRuntime.examKey) return;
+      activeExamRuntime.draftDirty = true;
       try {
         localStorage.setItem(activeExamRuntime.examKey, JSON.stringify({
           examCode: activeExamRuntime.examCode,
@@ -5582,11 +5751,20 @@
           startAtMs: activeExamRuntime.startAtMs,
           appliedExtraMin: Number(activeExamRuntime.appliedExtraMin || 0),
           violations: activeExamRuntime.violations,
+          reloginCount: Number(activeExamRuntime.reloginCount || 0),
           currentQuestionIdx: Number(activeExamRuntime.currentQuestionIdx || 0),
           answersMcq: activeExamRuntime.answersMcq,
           answersTf: activeExamRuntime.answersTf
         }));
       } catch (e) {}
+      // Đồng bộ nhanh ngẫu nhiên sau 3–6 giây khi có thay đổi đáp án (tránh nghẽn khi nhiều em bấm cùng lúc)
+      if (isCloudSyncEnabled() && !cloudDraftDebounceTimer) {
+        const debounceJitter = 3000 + Math.floor(Math.random() * 3000);
+        cloudDraftDebounceTimer = setTimeout(() => {
+          cloudDraftDebounceTimer = null;
+          syncExamDraftToCloud(false);
+        }, debounceJitter);
+      }
     }
 
     function reenterFullscreen() {
@@ -6993,14 +7171,22 @@
         let cls = `seat-btn adm-seat-empty`;
         let line1 = isDealt ? `${seatId} • ${code}` : `${seatId}`;
         let line2 = `Chưa lưu`;
+        const draftInfo = (lock && lock.taiKhoan && appState.activeDrafts) ? appState.activeDrafts[String(lock.taiKhoan).toLowerCase()] : null;
+        const liveRelogin = draftInfo ? Number(draftInfo.reloginCount || 0) : 0;
+        const liveAnsCnt = draftInfo ? Number(draftInfo.answeredCount || 0) : 0;
+        const isWaitingApproval = Boolean(draftInfo && draftInfo.reloginRequested);
         if (lock) {
           const shortName = String(lock.hoTen || ``).trim().split(` `).slice(-2).join(` `);
-          if (lock.violations > 0 && lock.status === `DangThi`) {
+          const reloginTag = liveRelogin > 0 ? ` • 🔄${liveRelogin}` : ``;
+          if (isWaitingApproval) {
             cls = `seat-btn adm-seat-warn`;
-            line2 = `⚠ ${shortName}`;
+            line2 = `⏳ ${shortName} (Chờ duyệt)`;
+          } else if ((lock.violations > 0 || liveRelogin > 0) && lock.status === `DangThi`) {
+            cls = `seat-btn adm-seat-warn`;
+            line2 = `⚠ ${shortName}${reloginTag}`;
           } else if (lock.status === `DangThi`) {
             cls = `seat-btn adm-seat-testing`;
-            line2 = `📝 ${shortName}`;
+            line2 = `📝 ${shortName}${liveAnsCnt > 0 ? ` (${liveAnsCnt}c)` : ``}`;
           } else {
             cls = `seat-btn adm-seat-saved`;
             line2 = `✓ ${shortName}`;
@@ -7024,6 +7210,70 @@
 
       if (leftEl) leftEl.innerHTML = ALL_SEATS.slice(0, 24).map(makeAdmSeat).join(``);
       if (rightEl) rightEl.innerHTML = ALL_SEATS.slice(24, 48).map(makeAdmSeat).join(``);
+      renderAdminReloginRequestsBar();
+    }
+
+    function renderAdminReloginRequestsBar() {
+      const bar = document.getElementById(`admReloginRequestsBar`);
+      const listEl = document.getElementById(`admReloginRequestsList`);
+      const cntEl = document.getElementById(`admReloginReqCount`);
+      if (!bar || !listEl) return;
+      const drafts = appState.activeDrafts || {};
+      const pending = Object.values(drafts).filter(d => d && d.reloginRequested);
+      if (pending.length === 0) {
+        bar.classList.add(`hidden`);
+        listEl.innerHTML = ``;
+        return;
+      }
+      bar.classList.remove(`hidden`);
+      if (cntEl) cntEl.textContent = `${pending.length} HS chờ duyệt`;
+      listEl.innerHTML = pending.map(d => {
+        const tk = String(d.taiKhoan || ``).trim().toLowerCase();
+        const stuObj = (appState.students || []).find(s => String(s.taiKhoan || ``).trim().toLowerCase() === tk);
+        const name = d.hoTen || (stuObj ? stuObj.hoTen : tk);
+        const lop = d.lop || (stuObj ? stuObj.lop : ``);
+        const seat = d.seatId || (stuObj ? stuObj.viTriNgoi : `--`);
+        return `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#ffffff; border:1px solid #fed7aa; border-radius:10px; padding:8px 10px;">
+          <div style="font-size:0.84rem; color:#1e293b;">
+            <strong>${name}</strong> <span class="mono" style="color:#64748b;">(${lop} • Ghế ${seat})</span>
+            <div style="font-size:0.76rem; color:#9a3412;">Đề đang làm: <strong>${d.examCode || `--`}</strong> • Đã lưu: <strong>${Number(d.answeredCount || 0)} câu</strong> • ĐN lại trước đó: ${Number(d.reloginCount || 0)} lần</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald btn-sm" style="min-height:32px; font-size:0.78rem;" onclick="approveStudentRelogin('${tk}', 'RESUME', '${String(d.examCode || ``)}', this)">▶ Cho làm tiếp</button>
+            <button type="button" class="btn btn-primary btn-sm" style="min-height:32px; font-size:0.78rem;" onclick="approveStudentRelogin('${tk}', 'NEW_EXAM', '${String(d.examCode || ``)}', this)">🔀 Cấp đề khác</button>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    async function approveStudentRelogin(taiKhoan, mode, currentCode, btnEl) {
+      let newExamCode = ``;
+      if (mode === `NEW_EXAM`) {
+        const codes = getActiveExamCodes();
+        const others = codes.filter(c => c !== currentCode);
+        newExamCode = others.length > 0 ? others[Math.floor(Math.random() * others.length)] : (codes[0] || currentCode);
+        if (!confirm(`Cấp MÃ ĐỀ MỚI (${newExamCode}) và xóa nháp đề cũ (${currentCode}) cho học sinh ${taiKhoan}?`)) return;
+      }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳...`; }
+      try {
+        const res = await gasPost({
+          action: `approveRelogin`,
+          taiKhoan,
+          mode,
+          newExamCode
+        });
+        if (res && res.status === `success`) {
+          if (res.activeDrafts) appState.activeDrafts = res.activeDrafts;
+          renderAdminMatrix();
+          showToast(res.message || `✅ Đã duyệt yêu cầu đăng nhập lại cho ${taiKhoan}!`, 5000);
+        } else {
+          showToast(`⚠️ ${(res && res.message) ? res.message : `Không duyệt được, kiểm tra Apps Script!`}`);
+          if (btnEl) btnEl.disabled = false;
+        }
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi duyệt đăng nhập lại!`);
+        if (btnEl) btnEl.disabled = false;
+      }
     }
 
     async function cycleAdminSeatCode(seatId) {
@@ -7690,7 +7940,7 @@
         el.textContent = `⚠️ Tích chọn 1 hoặc nhiều đợt thi ở trên để chốt vào ${colTxt}`;
       } else {
         const stuPart = typeof visibleStuCount === `number` ? ` • ${visibleStuCount} HS` : ``;
-        el.textContent = `Đang chọn ${rCnt} đợt${stuPart} • Gộp: ${aggTxt} → ${colTxt}`;
+        el.textContent = `Đang chọn ${rCnt} đợt${stuPart} • Gộp: ${aggTxt} (làm tròn 0,5) → ${colTxt}`;
       }
     }
 
@@ -7730,7 +7980,7 @@
 
       const reviewPermWrap = document.getElementById(`admReviewPermWrap`);
       if (reviewPermWrap) {
-        const permRounds = Array.from(new Set(distinctRounds.concat(Array.isArray(appState.reviewAllowedRounds) ? appState.reviewAllowedRounds : []).map(x => String(x || ``).trim()).filter(Boolean)));
+        const permRounds = distinctRounds.slice();
         if (permRounds.length === 0) {
           reviewPermWrap.innerHTML = `<span class="field-hint" style="margin:0;">Chưa có đợt thi nào đã nộp bài.</span>`;
         } else {
@@ -7794,8 +8044,18 @@
             </div>
             ${deltaHtml}
           </td>
-          <td>${r.violations > 0 ? `<span class="badge badge-error">⚠ ${r.violations} lần</span>` : `<span class="badge badge-neutral">0</span>`}</td>
-          <td><button type="button" class="btn btn-secondary btn-sm" onclick="unlockStudentForRetake('${r.taiKhoan}', '${r.round}')">Mở thi lại</button></td>
+          <td>
+            <div style="display:flex; flex-direction:column; gap:3px; align-items:flex-start;">
+              ${r.violations > 0 ? `<span class="badge badge-error">⚠ Thoát: ${r.violations}</span>` : `<span class="badge badge-neutral">Thoát: 0</span>`}
+              ${Number(r.reloginCount || 0) > 0 ? `<span class="badge badge-warning" style="font-size:0.72rem;">🔄 ĐN lại: ${Number(r.reloginCount)}</span>` : ``}
+            </div>
+          </td>
+          <td>
+            <div style="display:flex; gap:4px; flex-wrap:nowrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="unlockStudentForRetake('${r.taiKhoan}', '${r.round}')">Mở thi lại</button>
+              <button type="button" class="btn btn-danger btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.76rem;" onclick="deleteAdminBangDiemRow(${idx}, this)" title="Xóa bài thi thừa / trùng khỏi BangDiem">🗑️ Xóa</button>
+            </div>
+          </td>
         </tr>`;
       }).join(``);
     }
@@ -7915,23 +8175,18 @@
       }
 
       const items = Object.values(byStu).map(entry => {
-        let finalSc = Math.max(...entry.scores);
-        if (aggMode === `TrungBinh`) {
-          const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
-          finalSc = Math.round(avg * 100) / 100;
-        } else if (aggMode === `TrungBinh01`) {
-          const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
-          finalSc = Math.round(avg * 10) / 10;
-        } else if (aggMode === `TrungBinh05`) {
-          const avg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
-          finalSc = Math.round(avg * 2) / 2;
+        let rawAgg = Math.max(...entry.scores);
+        if (aggMode === `TrungBinh` || aggMode === `TrungBinh01` || aggMode === `TrungBinh05`) {
+          rawAgg = entry.scores.reduce((a, b) => a + b, 0) / entry.scores.length;
         }
-        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: Math.round(finalSc * 100) / 100, rounds: entry.rounds };
+        // Tự động làm tròn đến 0.5 khi chốt sang Sổ điểm (VD: 6.25 -> 6.5; 6.39 -> 6.5; 6.75 -> 7.0; 8.33 -> 8.5)
+        const roundedHalf = Math.min(10, Math.max(0, Math.round((rawAgg + 1e-9) * 2) / 2));
+        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: roundedHalf, rounds: entry.rounds };
       });
 
       if (btn && btn.dataset.armed !== `true`) {
         btn.dataset.armed = `true`;
-        btn.textContent = `⚠️ Bấm lại để CHỐT ${items.length} điểm → ${targetCol}`;
+        btn.textContent = `⚠️ Bấm lại để CHỐT ${items.length} điểm (làm tròn 0,5) → ${targetCol}`;
         setTimeout(() => {
           if (btn && btn.dataset.armed === `true`) {
             btn.dataset.armed = `false`;
@@ -7979,6 +8234,41 @@
         showToast(`✅ Đã chốt ${items.length} điểm vào cột ${targetCol} của Sổ điểm và ẩn toàn bộ chi tiết bài kiểm tra đợt này!`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = `✅ Chốt & Lưu sang Sổ điểm`; }
+      }
+    }
+
+    async function deleteAdminBangDiemRow(idx, btnEl) {
+      const r = appState.bangDiem && appState.bangDiem[idx];
+      if (!r) return;
+      const rawSc = (r.rawScore !== undefined && r.rawScore !== null && !isNaN(Number(r.rawScore))) ? Number(r.rawScore) : Number(r.score || 0);
+      if (!confirm(`🗑️ Xóa bài thi thừa này khỏi BangDiem?\n\n• Học sinh: ${r.hoTen} (${r.lop})\n• Đợt thi: ${r.round}\n• Mã đề: ${r.examCode} • Điểm gốc: ${rawSc.toFixed(2)} đ\n• Nộp lúc: ${r.timestamp}`)) return;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳`; }
+      try {
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `deleteBangDiemRow`,
+            taiKhoan: r.taiKhoan,
+            round: r.round,
+            examCode: r.examCode,
+            timestamp: r.timestamp,
+            rawScore: rawSc
+          });
+          if (!res || res.status !== `success`) {
+            showToast(`⚠️ ${(res && res.message) ? res.message : `Chưa xóa được dòng trong BangDiem (kiểm tra đã triển khai Code-v8.gs.txt phiên bản mới chưa).`}`, 6000);
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = `🗑️ Xóa`; }
+            return;
+          }
+          if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+          else appState.bangDiem.splice(idx, 1);
+        } else {
+          appState.bangDiem.splice(idx, 1);
+        }
+        await persistState();
+        renderAdminResults();
+        showToast(`🗑️ Đã xóa bài thi thừa của ${r.hoTen} (${rawSc.toFixed(2)} đ)!`);
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi xóa bài thi thừa!`);
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = `🗑️ Xóa`; }
       }
     }
 
