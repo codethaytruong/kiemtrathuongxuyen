@@ -1840,7 +1840,7 @@
             </div>
           </div>
         </div>
-        <div class="review-filter-bar" role="tablist">
+        <div id="postSubFilterBar" class="review-filter-bar" role="tablist">
           <button type="button" class="review-filter-btn active" id="btnPostFilterWrong" onclick="renderPostSubmitReviewList('wrong')">❌ Xem câu sai</button>
           <button type="button" class="review-filter-btn" id="btnPostFilterAll" onclick="renderPostSubmitReviewList('all')">📋 Xem tất cả</button>
         </div>
@@ -2434,6 +2434,17 @@
           <button type="button" class="btn btn-emerald btn-sm" id="btnCommitScoresToGb" onclick="commitFilteredExamScoresToGradebook(this)">✅ Chốt &amp; Lưu sang Sổ điểm</button>
         </div>
       </div>
+      <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.8rem; font-weight:800; color:#3730a3; text-transform:uppercase;">👁️ Cho phép học sinh xem lại bài đã thi (đúng/sai, đáp án &amp; báo lỗi):</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="setAllReviewPermissions(true)">👁️ Mở xem tất cả</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="setAllReviewPermissions(false)">🔒 Khóa xem tất cả</button>
+          </div>
+        </div>
+        <div id="admReviewPermWrap" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
+        <div class="field-hint" style="margin:0; font-size:0.76rem; color:#4338ca;">Mặc định đợt mới thi sẽ <strong>🔒 Khóa</strong> để tránh lộ đề cho lớp thi sau. Thầy bấm bật <strong>👁️</strong> cho đợt nào thì máy học sinh tự mở xem chi tiết đúng/sai, lời giải và nút báo lỗi cho đợt đó.</div>
+      </div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -2903,6 +2914,7 @@
         if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
         if (data.diemTruong) appState.diemTruong = data.diemTruong;
         if (data.quyTacTinhDiem) appState.quyTacTinhDiem = data.quyTacTinhDiem;
+        if (Array.isArray(data.reviewAllowedRounds)) appState.reviewAllowedRounds = data.reviewAllowedRounds;
         updateSyncBadges(true, `🟢 Đã đồng bộ (${new Date().toLocaleTimeString('vi-VN')})`);
         renderAdminAll();
         if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
@@ -3026,6 +3038,22 @@
           }
           if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
+          if (Array.isArray(data.reviewAllowedRounds)) {
+            appState.reviewAllowedRounds = data.reviewAllowedRounds;
+            // Cập nhật trực tiếp màn hình xem lại bài nếu GV vừa bật/tắt quyền xem
+            const pSubEl = document.getElementById(`stuPostSubmitPanel`);
+            if (pSubEl && !pSubEl.classList.contains(`hidden`) && lastSubmittedReview) {
+              const nowAllowed = isRoundReviewAllowed(lastSubmittedReview.round);
+              if (nowAllowed !== lastSubmittedReview.lastRenderedAllowed) {
+                renderPostSubmitReviewList(lastSubmittedReview.lastMode || `all`);
+              }
+            }
+            const pRevEl = document.getElementById(`stuReviewPanel`);
+            if (pRevEl && !pRevEl.classList.contains(`hidden`) && activeDrawerReview && !isRoundReviewAllowed(activeDrawerReview.round)) {
+              pRevEl.classList.add(`hidden`);
+              showToast(`🔒 Giáo viên vừa tạm khóa quyền xem lại bài thi này.`);
+            }
+          }
           updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
           refreshStudentScheduleUI();
           if (myStu) { renderStudentScorebook(myStu); renderStudentConfessions(); }
@@ -3038,6 +3066,7 @@
           if (Array.isArray(data.bangDiem)) appState.bangDiem = data.bangDiem;
           if (Array.isArray(data.errorReports)) appState.errorReports = data.errorReports;
           if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
+          if (Array.isArray(data.reviewAllowedRounds)) appState.reviewAllowedRounds = data.reviewAllowedRounds;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
           renderAssignedClassSwitchers();
           if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
@@ -3667,6 +3696,7 @@
         '12B2_GoDiem2': {}
       },
       errorReports: [],
+      reviewAllowedRounds: [],
       bangDiem: [
         {
           timestamp: `03/12/2026 07:45`,
@@ -3861,6 +3891,7 @@
               if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
               if (res.diemTruong) Object.assign(appState.diemTruong, res.diemTruong);
               if (res.quyTacTinhDiem) appState.quyTacTinhDiem = res.quyTacTinhDiem;
+            if (Array.isArray(res.reviewAllowedRounds)) appState.reviewAllowedRounds = res.reviewAllowedRounds;
               currentSession = { role: `student`, taiKhoan: res.student.taiKhoan };
               openStudentPortal();
               await pollLiveFromCloud();
@@ -4257,13 +4288,20 @@
           <td class="tabular">${r.correctCount}</td>
           <td><span class="badge badge-emerald tabular">${Number(r.score).toFixed(2)} đ</span></td>
           <td class="tabular">${r.violations > 0 ? `<span class="badge badge-error">${r.violations} lần</span>` : `<span class="badge badge-neutral">0</span>`}</td>
-          <td>${r.examCode === `TU_NHAP` ? `<span class="badge badge-neutral">Tự nhập</span>` : `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentReview(${idx})">Xem giải</button>`}</td>
+          <td>${r.examCode === `TU_NHAP` ? `<span class="badge badge-neutral">Tự nhập</span>` : (isRoundReviewAllowed(r.round) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openStudentReview(${idx})">👁️ Xem giải &amp; Báo lỗi</button>` : `<span class="badge badge-neutral" title="Giáo viên chưa mở chế độ xem lại bài thi này">🔒 Chưa mở xem</span>`)}</td>
         </tr>
       `).join(``);
     }
 
     let lastSubmittedReview = null;
     let activeDrawerReview = null;
+
+    function isRoundReviewAllowed(roundName) {
+      const target = String(roundName || ``).trim();
+      if (!target) return false;
+      const allowed = Array.isArray(appState.reviewAllowedRounds) ? appState.reviewAllowedRounds : [];
+      return allowed.some(r => String(r || ``).trim() === target);
+    }
 
     function evaluateQuestionResult(q, answersMcq, answersTf) {
       const mcqMap = answersMcq || {};
@@ -4415,11 +4453,24 @@
 
     function renderPostSubmitReviewList(mode) {
       const list = document.getElementById(`postSubReviewList`);
+      const filterBar = document.getElementById(`postSubFilterBar`);
       const btnW = document.getElementById(`btnPostFilterWrong`);
       const btnA = document.getElementById(`btnPostFilterAll`);
+      if (!list || !lastSubmittedReview) return;
+      const allowed = isRoundReviewAllowed(lastSubmittedReview.round);
+      lastSubmittedReview.lastRenderedAllowed = allowed;
+      lastSubmittedReview.lastMode = mode || `all`;
+      if (!allowed) {
+        if (filterBar) filterBar.classList.add(`hidden`);
+        list.innerHTML = `<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:14px; color:#92400e; font-size:0.88rem; line-height:1.5;">
+          <strong>🔒 Giáo viên chưa mở chế độ xem lại đề &amp; đáp án cho đợt thi này.</strong><br>
+          Điểm số của em đã được ghi nhận an toàn. Khi giáo viên bật cho phép xem lại, chi tiết đúng/sai, lời giải và nút báo lỗi sẽ tự động hiển thị tại đây hoặc trong mục <strong>Lịch sử bài làm</strong> bên dưới.
+        </div>`;
+        return;
+      }
+      if (filterBar) filterBar.classList.remove(`hidden`);
       if (btnW) btnW.classList.toggle(`active`, mode === `wrong`);
       if (btnA) btnA.classList.toggle(`active`, mode === `all`);
-      if (!list || !lastSubmittedReview) return;
       list.innerHTML = buildReviewCardsHtml(lastSubmittedReview, mode, `post`);
       renderMathInContainer(list);
     }
@@ -4488,6 +4539,10 @@
       const rows = appState.bangDiem.filter(b => String(b.taiKhoan || ``).toLowerCase() === stu.taiKhoan.toLowerCase());
       const record = rows[rowIdx];
       if (!record) return;
+      if (!isRoundReviewAllowed(record.round)) {
+        showToast(`🔒 Giáo viên chưa mở chế độ xem lại đề & đáp án cho đợt "${record.round}".`);
+        return;
+      }
 
       const panel = document.getElementById(`stuReviewPanel`);
       const title = document.getElementById(`stuReviewTitle`);
@@ -7549,6 +7604,48 @@
       renderAdminResults();
     }
 
+    async function persistReviewPermissionsToCloud(nextArr, toastMsg) {
+      const clean = Array.from(new Set((nextArr || []).map(x => String(x || ``).trim()).filter(Boolean)));
+      appState.reviewAllowedRounds = clean;
+      renderAdminResults();
+      await persistState();
+      if (isCloudSyncEnabled()) {
+        try {
+          const res = await gasPost({ action: `saveReviewPermissions`, reviewAllowedRounds: clean });
+          if (res && Array.isArray(res.reviewAllowedRounds)) {
+            appState.reviewAllowedRounds = res.reviewAllowedRounds;
+            renderAdminResults();
+          }
+          if (toastMsg) showToast(toastMsg);
+        } catch (e) {
+          showToast(`⚠️ Lỗi lưu quyền xem lại lên Google Sheet, thầy thử bấm lại nhé!`);
+        }
+      } else if (toastMsg) {
+        showToast(toastMsg);
+      }
+    }
+
+    async function toggleReviewRoundPermission(roundStr) {
+      const rd = String(roundStr || ``).trim();
+      if (!rd) return;
+      const cur = Array.isArray(appState.reviewAllowedRounds) ? appState.reviewAllowedRounds.slice() : [];
+      const exists = cur.some(x => String(x || ``).trim() === rd);
+      const next = exists ? cur.filter(x => String(x || ``).trim() !== rd) : cur.concat([rd]);
+      const msg = exists
+        ? `🔒 Đã KHÓA xem lại bài thi cho đợt "${rd}".`
+        : `👁️ Đã MỞ quyền xem lại đúng/sai & báo lỗi cho đợt "${rd}"!`;
+      await persistReviewPermissionsToCloud(next, msg);
+    }
+
+    async function setAllReviewPermissions(allowAll) {
+      const distinctRounds = Array.from(new Set((appState.bangDiem || []).map(r => String(r.round || ``).trim()).filter(Boolean)));
+      const next = allowAll ? distinctRounds : [];
+      const msg = allowAll
+        ? `👁️ Đã MỞ xem lại bài cho tất cả ${distinctRounds.length} đợt thi!`
+        : `🔒 Đã KHÓA xem lại tất cả các đợt thi!`;
+      await persistReviewPermissionsToCloud(next, msg);
+    }
+
     function updateCommitSummaryText(visibleStuCount) {
       const el = document.getElementById(`admCommitSummaryText`);
       if (!el) return;
@@ -7595,6 +7692,25 @@
               <span>${isSel ? `☑` : `☐`}</span>
               <span>${rd}</span>
               <span style="opacity:0.75; font-size:0.74rem;">(${cnt})</span>
+            </button>`;
+          }).join(``);
+        }
+      }
+
+      const reviewPermWrap = document.getElementById(`admReviewPermWrap`);
+      if (reviewPermWrap) {
+        const permRounds = Array.from(new Set(distinctRounds.concat(Array.isArray(appState.reviewAllowedRounds) ? appState.reviewAllowedRounds : []).map(x => String(x || ``).trim()).filter(Boolean)));
+        if (permRounds.length === 0) {
+          reviewPermWrap.innerHTML = `<span class="field-hint" style="margin:0;">Chưa có đợt thi nào đã nộp bài.</span>`;
+        } else {
+          reviewPermWrap.innerHTML = permRounds.map(rd => {
+            const isAllowed = isRoundReviewAllowed(rd);
+            const safeRd = encodeURIComponent(rd);
+            const cnt = (appState.bangDiem || []).filter(r => String(r.round || ``).trim() === rd).length;
+            return `<button type="button" onclick="toggleReviewRoundPermission(decodeURIComponent('${safeRd}'))" style="display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px; font-size:0.8rem; font-weight:700; cursor:pointer; border:1.5px solid ${isAllowed ? `#4f46e5` : `#cbd5e1`}; background:${isAllowed ? `#e0e7ff` : `#ffffff`}; color:${isAllowed ? `#312e81` : `#64748b`};">
+              <span>${isAllowed ? `👁️ Đang MỞ` : `🔒 Đang KHÓA`}</span>
+              <span>${rd}</span>
+              <span style="opacity:0.75; font-size:0.74rem;">(${cnt} bài)</span>
             </button>`;
           }).join(``);
         }
