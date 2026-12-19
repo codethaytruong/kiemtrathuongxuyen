@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v11] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v13] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1847,6 +1847,19 @@
         <div id="postSubReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
       </div>
 
+      <!-- KHUNG KIỂM TRA BÙ (CHỈ HIỆN KHI GIÁO VIÊN MỞ KIỂM TRA BÙ RIÊNG CHO EM VẮNG) -->
+      <div id="stuMakeupExamCard" class="card hidden" style="border:2px solid #7c3aed; background:linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.76rem; font-weight:800; color:#6d28d9; text-transform:uppercase; letter-spacing:0.04em;">🩺 BÀI KIỂM TRA BÙ (DÀNH CHO HỌC SINH VẮNG)</div>
+            <div id="stuMakeupTitle" style="font-size:1.08rem; font-weight:800; color:#3b0764; margin-top:3px;">Kiểm tra bù</div>
+          </div>
+          <span class="badge badge-primary" id="stuMakeupDurBadge">15 phút</span>
+        </div>
+        <div id="stuMakeupDesc" class="field-hint" style="margin-top:6px; font-size:0.84rem; color:#4c1d95;">Giáo viên đã mở riêng lượt kiểm tra bù cho em. Em không cần chọn ghế — bấm nút bên dưới để bắt đầu làm bài ngay.</div>
+        <button type="button" class="btn btn-primary" id="btnStartMakeupExam" style="width:100%; margin-top:10px; min-height:46px; background:#7c3aed; border-color:#7c3aed;" onclick="startMakeupExam()">🩺 Bắt đầu làm bài kiểm tra bù</button>
+      </div>
+
       <!-- ================= BƯỚC 1 (ĐỘC LẬP): CHỌN, LƯU & CẬP NHẬT CHỖ NGỒI ================= -->
       <div id="stuSavedSeatCard" class="card" style="border:1.5px solid #c7d2fe; background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
@@ -2376,6 +2389,34 @@
         </div>
       </div>
 
+      <!-- KHUNG MỞ KIỂM TRA BÙ CHO HỌC SINH VẮNG (KHÔNG ẢNH HƯỞNG CẢ LỚP) -->
+      <div style="background:#f5f3ff; border:1.5px solid #ddd6fe; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <span style="font-size:0.84rem; font-weight:800; color:#5b21b6; text-transform:uppercase;">🩺 Mở Kiểm tra bù cho học sinh vắng (không mở cả lớp)</span>
+            <div class="field-hint" style="margin:2px 0 0; font-size:0.76rem; color:#6d28d9;">Chọn riêng các em bị vắng, chọn đợt thi &amp; thời gian — máy các em sẽ tự hiện nút làm bù mà không cần chọn ghế.</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" style="border-color:#c4b5fd; color:#5b21b6;" onclick="toggleAdminMakeupPanel()">🩺 Mở / Thu gọn bảng kiểm tra bù</button>
+        </div>
+        <div id="admMakeupActiveChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        <div id="admMakeupPanelBody" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #c4b5fd; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Đợt thi bù:</label>
+            <select id="admMakeupRoundSel" class="field-select" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.84rem;" onchange="renderAdminMakeupStudentList()"></select>
+            <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Thời gian (phút):</label>
+            <input id="admMakeupDurInput" type="number" min="1" max="120" value="15" class="field-input" style="width:76px; min-height:34px; padding:4px 8px; text-align:center; font-weight:700;">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.8rem; font-weight:700; color:#4c1d95; cursor:pointer;">
+              <input id="admMakeupOnlyAbsentChk" type="checkbox" checked onchange="renderAdminMakeupStudentList()"> Chỉ hiện HS chưa có điểm đợt này (vắng)
+            </label>
+            <input id="admMakeupSearchInp" type="search" class="field-input" style="max-width:200px; min-height:34px; padding:4px 8px; font-size:0.82rem;" placeholder="Tìm tên HS vắng..." oninput="renderAdminMakeupStudentList()">
+          </div>
+          <div id="admMakeupStuChecklist" style="max-height:200px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; background:#fff; border:1px solid #e9d5ff; border-radius:8px; padding:8px;"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="admMakeupSelectedCount" style="font-size:0.8rem; font-weight:700; color:#5b21b6;">Đã chọn 0 học sinh</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnAssignMakeup" style="background:#7c3aed; border-color:#7c3aed;" onclick="submitAdminMakeupExam(this)">🩺 Mở kiểm tra bù cho HS đã chọn</button>
+          </div>
+        </div>
+      </div>
       <div id="admReloginRequestsBar" class="hidden" style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:12px; margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <span style="font-size:0.84rem; font-weight:800; color:#c2410c;">🔔 YÊU CẦU ĐĂNG NHẬP LẠI PHÒNG THI (CHỜ THẦY DUYỆT):</span>
@@ -2928,6 +2969,7 @@
         if (data.quyTacTinhDiem) appState.quyTacTinhDiem = data.quyTacTinhDiem;
         if (Array.isArray(data.reviewAllowedRounds)) appState.reviewAllowedRounds = data.reviewAllowedRounds;
         if (data.activeDrafts && typeof data.activeDrafts === `object`) appState.activeDrafts = data.activeDrafts;
+        if (data.makeupList && typeof data.makeupList === `object`) appState.makeupList = data.makeupList;
         updateSyncBadges(true, `🟢 Đã đồng bộ (${new Date().toLocaleTimeString('vi-VN')})`);
         renderAdminAll();
         if (!document.getElementById(`tvView`).classList.contains(`hidden`)) renderTvBoard();
@@ -3067,7 +3109,9 @@
               showToast(`🔒 Giáo viên vừa tạm khóa quyền xem lại bài thi này.`);
             }
           }
-          updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
+          appState.makeupExam = data.makeupExam || null;
+          renderStudentMakeupCard();
+                    updateSyncBadges(true, `🟢 Đã nối Google Sheet`);
           refreshStudentScheduleUI();
           if (myStu) { renderStudentScorebook(myStu); renderStudentConfessions(); }
           if (!document.getElementById(`seatSelectorPanel`).classList.contains(`hidden`)) {
@@ -3081,6 +3125,7 @@
           if (Array.isArray(data.confessions)) appState.confessions = data.confessions;
           if (Array.isArray(data.reviewAllowedRounds)) appState.reviewAllowedRounds = data.reviewAllowedRounds;
           if (data.activeDrafts && typeof data.activeDrafts === `object`) appState.activeDrafts = data.activeDrafts;
+          if (data.makeupList && typeof data.makeupList === `object`) appState.makeupList = data.makeupList;
           updateSyncBadges(true, `🟢 Đồng bộ trực tiếp (${new Date().toLocaleTimeString('vi-VN')})`);
           renderAssignedClassSwitchers();
           if (!document.getElementById(`tvView`).classList.contains(`hidden`)) {
@@ -3712,6 +3757,8 @@
       errorReports: [],
       reviewAllowedRounds: [],
       activeDrafts: {},
+      makeupExam: null,
+      makeupList: {},
       bangDiem: [
         {
           timestamp: `03/12/2026 07:45`,
@@ -3774,6 +3821,30 @@
       }, 3600);
     }
 
+    function extractDriveFileId(raw) {
+      const s = String(raw || ``).trim();
+      if (!s) return ``;
+      const m1 = s.match(/\/(?:file\/)?d\/([a-zA-Z0-9_-]{15,})/);
+      if (m1) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+      if (m2) return m2[1];
+      if (/^[a-zA-Z0-9_-]{20,60}$/.test(s)) return s;
+      return ``;
+    }
+
+    function buildSingleSmartImgTag(rawSrc, altText, inlineOpt) {
+      const clean = String(rawSrc || ``).trim();
+      if (!clean) return ``;
+      const driveId = extractDriveFileId(clean);
+      const primaryUrl = driveId ? `https://lh3.googleusercontent.com/d/${driveId}` : clean;
+      const fallback1 = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200` : ``;
+      const fallback2 = driveId ? `https://drive.google.com/uc?export=view&id=${driveId}` : ``;
+      const styleStr = inlineOpt
+        ? `max-width:100%; max-height:170px; width:auto; height:auto; display:block; margin:6px 0 2px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; object-fit:contain;`
+        : `max-width:100%; height:auto; display:block; margin:0 auto; border-radius:8px; background:#fff;`;
+      return `<img src="${primaryUrl}" data-fb1="${fallback1}" data-fb2="${fallback2}" data-fb-step="0" alt="${altText || `Hình minh họa`}" loading="lazy" referrerpolicy="no-referrer" style="${styleStr}" onerror="handleImgFallback(this)">`;
+    }
+
     function formatRichMathText(str) {
       if (!str) return ``;
       const parts = String(str).split(/(\$\$[\s\S]*?\$\$|\$[^$\n]+?\$)/g);
@@ -3781,8 +3852,27 @@
         // Odd indices are $...$ or $$...$$ math blocks -> keep untouched for KaTeX
         if (idx % 2 === 1) return part;
         let t = part;
-        t = t.replace(/\*\*([^*\n]+?)\*\*/g, `<strong>$1</strong>`);
-        t = t.replace(/\*([^*\n]+?)\*/g, `<em>$1</em>`);
+        // 1. Existing <img src="..."> tags -> upgrade Drive URLs with smart fallback
+        t = t.replace(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi, (_, url) => buildSingleSmartImgTag(url, `Hình minh họa đáp án`, true));
+        // 2. Markdown image ![alt](url)
+        t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => buildSingleSmartImgTag(url, alt || `Hình minh họa`, true));
+        // 3. Custom [img:ID_or_URL] tag
+        t = t.replace(/\[img\s*:\s*([^\]]+)\]/gi, (_, val) => buildSingleSmartImgTag(val.trim(), `Hình minh họa`, true));
+        // 4. Bare Google Drive / lh3 / direct image URLs inside option or text
+        t = t.replace(/(^|[\s(>])(https?:\/\/(?:drive\.google\.com\/[^\s<)"]+|lh3\.googleusercontent\.com\/[^\s<)"]+|[^\s<)"]+\.(?:png|jpe?g|webp|gif|svg)(?:\?[^\s<)"]*)?))/gi, (m, pre, url) => {
+          return pre + buildSingleSmartImgTag(url, `Hình minh họa`, true);
+        });
+        // 5. Bare Google Drive ID if the ENTIRE option/cell is just a Drive ID
+        if (/^[a-zA-Z0-9_-]{24,50}$/.test(t.trim())) {
+          return buildSingleSmartImgTag(t.trim(), `Hình minh họa đáp án`, true);
+        }
+        // Only apply *italic* / **bold** outside HTML tags
+        t = t.split(/(<[^>]+>)/g).map((seg, sIdx) => {
+          if (sIdx % 2 === 1) return seg;
+          seg = seg.replace(/\*\*([^*\n]+?)\*\*/g, `<strong>$1</strong>`);
+          seg = seg.replace(/\*([^*\n]+?)\*/g, `<em>$1</em>`);
+          return seg;
+        }).join(``);
         return t;
       }).join(``);
     }
@@ -3826,27 +3916,49 @@
       window.scrollTo({ top: 0, behavior: `auto` });
     }
 
-    function buildImageHtml(imgId) {
-      if (!imgId) return ``;
-      const url = `https://lh3.googleusercontent.com/d/${imgId}`;
-      return `<div class="q-img-box">
-        <img src="${url}" alt="Hình minh họa bài toán không gian Oxyz" loading="lazy" onerror="handleImgFallback(this)">
+    function buildImageHtml(imgRaw) {
+      const raw = String(imgRaw || ``).trim();
+      if (!raw) return ``;
+      const items = raw.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean);
+      if (!items.length) return ``;
+      return `<div class="q-img-box" style="display:flex; flex-direction:column; gap:8px; align-items:center;">
+        ${items.map(it => buildSingleSmartImgTag(it, `Hình minh họa câu hỏi`, false)).join(``)}
       </div>`;
     }
 
     function handleImgFallback(imgEl) {
-      if (!imgEl || !imgEl.parentElement) return;
-      imgEl.parentElement.innerHTML = `<svg viewBox="0 0 260 140" width="260" height="140" aria-hidden="true" style="display:block;margin:0 auto;">
-        <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/></marker></defs>
-        <line x1="60" y1="95" x2="220" y2="95" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr)"/>
-        <line x1="60" y1="95" x2="60" y2="18" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr)"/>
-        <line x1="60" y1="95" x2="22" y2="128" stroke="var(--primary)" stroke-width="2" marker-end="url(#arr)"/>
-        <polygon points="95,80 165,80 190,48 120,48" fill="var(--svg-fill-tint)" stroke="var(--positive)" stroke-width="1.8"/>
-        <text x="225" y="99" font-size="12" fill="var(--on-surface-variant)">y</text>
-        <text x="64" y="20" font-size="12" fill="var(--on-surface-variant)">z</text>
-        <text x="14" y="132" font-size="12" fill="var(--on-surface-variant)">x</text>
-        <text x="64" y="108" font-size="11" fill="var(--on-surface-variant)">O</text>
-      </svg>`;
+      if (!imgEl) return;
+      const step = Number(imgEl.dataset.fbStep || 0);
+      const fb1 = imgEl.dataset.fb1 || ``;
+      const fb2 = imgEl.dataset.fb2 || ``;
+      if (step === 0 && fb1) {
+        imgEl.dataset.fbStep = `1`;
+        imgEl.src = fb1;
+        return;
+      }
+      if (step <= 1 && fb2) {
+        imgEl.dataset.fbStep = `2`;
+        imgEl.src = fb2;
+        return;
+      }
+      imgEl.onerror = null;
+      const origSrc = imgEl.src;
+      const box = document.createElement(`div`);
+      box.style.cssText = `padding:10px 12px; background:#fffbeb; border:1px dashed #f59e0b; border-radius:8px; font-size:0.8rem; color:#92400e; text-align:center; margin:4px 0;`;
+      box.innerHTML = `⚠️ Ảnh tải chậm do mạng. <button type="button" class="btn btn-secondary btn-sm" style="margin-left:6px; padding:2px 8px; min-height:26px; font-size:0.75rem;" onclick="retryBrokenImage(this, '${origSrc.replace(/'/g, ``)}')">🔄 Tải lại ảnh</button>`;
+      if (imgEl.parentNode) imgEl.parentNode.replaceChild(box, imgEl);
+    }
+
+    function retryBrokenImage(btnEl, url) {
+      const box = btnEl && btnEl.parentElement;
+      if (!box || !box.parentNode) return;
+      const sep = url.includes(`?`) ? `&` : `?`;
+      const img = document.createElement(`img`);
+      img.src = `${url}${sep}t=${Date.now()}`;
+      img.alt = `Hình minh họa`;
+      img.referrerPolicy = `no-referrer`;
+      img.style.cssText = `max-width:100%; height:auto; display:block; margin:0 auto; border-radius:8px;`;
+      box.parentNode.replaceChild(img, box);
     }
 
     // =========================================================================
@@ -3907,6 +4019,7 @@
               if (res.diemTruong) Object.assign(appState.diemTruong, res.diemTruong);
               if (res.quyTacTinhDiem) appState.quyTacTinhDiem = res.quyTacTinhDiem;
             if (Array.isArray(res.reviewAllowedRounds)) appState.reviewAllowedRounds = res.reviewAllowedRounds;
+            appState.makeupExam = res.makeupExam || null;
               currentSession = { role: `student`, taiKhoan: res.student.taiKhoan };
               openStudentPortal();
               await pollLiveFromCloud();
@@ -4011,6 +4124,7 @@
         }
       }
 
+      renderStudentMakeupCard();
       renderStudentSavedSeatCard();
 
       renderStudentScorebook(stu);
@@ -4465,9 +4579,9 @@
           const corrIdx = letters.indexOf(res.correctAns);
           const userOptText = (userIdx >= 0 && q.options && q.options[userIdx]) ? ` (${formatRichMathText(q.options[userIdx])})` : ``;
           const corrOptText = (corrIdx >= 0 && q.options && q.options[corrIdx]) ? ` (${formatRichMathText(q.options[corrIdx])})` : ``;
-          bodyDetail = `<div class="review-ans-row">
-            <span class="badge ${res.isCorrect ? `badge-emerald` : `badge-error`}">Em chọn: ${res.userAns}${userOptText}</span>
-            ${res.isCorrect ? `` : `<span class="badge badge-emerald">Đáp án đúng: ${res.correctAns}${corrOptText}</span>`}
+          bodyDetail = `<div class="review-ans-row" style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
+            <div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:${res.isCorrect ? `#ecfdf5` : `#fef2f2`}; color:${res.isCorrect ? `#065f46` : `#991b1b`}; border:1px solid ${res.isCorrect ? `#a7f3d0` : `#fecaca`};">Em chọn: <strong>${res.userAns}</strong>${userOptText}</div>
+            ${res.isCorrect ? `` : `<div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">Đáp án đúng: <strong>${res.correctAns}</strong>${corrOptText}</div>`}
           </div>`;
         } else {
           bodyDetail = `<div style="display:flex; flex-direction:column; gap:6px;">
@@ -5039,6 +5153,163 @@
     // =========================================================================
     // 6. EXAM ROOM & ANTI-CHEAT RUNTIME (BƯỚC 2: VÀO THI)
     // =========================================================================
+    function renderStudentMakeupCard() {
+      const card = document.getElementById(`stuMakeupExamCard`);
+      const titleEl = document.getElementById(`stuMakeupTitle`);
+      const durEl = document.getElementById(`stuMakeupDurBadge`);
+      const descEl = document.getElementById(`stuMakeupDesc`);
+      if (!card) return;
+      const mk = appState.makeupExam;
+      if (!mk || !mk.round) {
+        card.classList.add(`hidden`);
+        return;
+      }
+      card.classList.remove(`hidden`);
+      if (titleEl) titleEl.textContent = `Đợt thi bù: ${mk.round}`;
+      if (durEl) durEl.textContent = `${Number(mk.durationMin || 15)} phút`;
+      if (descEl) descEl.textContent = `Giáo viên đã mở riêng lượt kiểm tra bù cho em (không cần chọn ghế). Bấm nút bên dưới để vào làm bài ngay.`;
+    }
+
+    async function startMakeupExam() {
+      if (isStartingExamBusy) return;
+      const stu = getCurrentStudent();
+      const mk = appState.makeupExam;
+      if (!stu || !mk || !mk.round) {
+        showToast(`Chưa có lượt kiểm tra bù nào được mở cho em!`);
+        return;
+      }
+      const btn = document.getElementById(`btnStartMakeupExam`);
+      const overlay = document.getElementById(`seatConnectingOverlay`);
+      const ovTitle = document.getElementById(`seatConnectingTitle`);
+      const ovSub = document.getElementById(`seatConnectingSub`);
+      isStartingExamBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang tải đề kiểm tra bù...`; }
+      if (ovTitle) ovTitle.textContent = `⏳ Đang mở bài kiểm tra bù (${mk.round})...`;
+      if (ovSub) ovSub.textContent = `Em giữ nguyên màn hình chờ vài giây nhé.`;
+      if (overlay) overlay.classList.remove(`hidden`);
+
+      const targetRound = String(mk.round).trim();
+      const dealtAtStamp = Number(mk.dealtAt || mk.createdAt || 0);
+      let examCode = String(mk.examCode || ``).trim() || getActiveExamCodes()[0] || `12B2_01`;
+      let cloudSessionDraft = null;
+      let cloudReloginCount = 0;
+      let questions = null;
+      appState.round = targetRound;
+      try {
+        if (isCloudSyncEnabled()) {
+          const sessRes = await gasPost({
+            action: `enterExamSession`,
+            taiKhoan: stu.taiKhoan,
+            hoTen: stu.hoTen,
+            lop: stu.lop,
+            round: targetRound,
+            dealtAt: dealtAtStamp,
+            proposedExamCode: examCode,
+            seatId: `THI_BU`
+          });
+          if (sessRes && sessRes.status === `already_submitted`) {
+            showToast(sessRes.message || `⛔ Em đã hoàn thành bài kiểm tra bù này rồi!`, 6000);
+            return;
+          }
+          if (sessRes && sessRes.status === `relogin_pending`) {
+            showToast(sessRes.message || `⏳ Yêu cầu đăng nhập lại đã gửi tới giáo viên!`, 7000);
+            return;
+          }
+          if (sessRes && sessRes.status === `success`) {
+            if (sessRes.lockedExamCode) examCode = String(sessRes.lockedExamCode).trim();
+            cloudReloginCount = Number(sessRes.reloginCount || 0);
+            if (sessRes.reloginMode === `NEW_EXAM`) {
+              try { localStorage.removeItem(`phongthi_rt_${targetRound}_${dealtAtStamp}_${stu.taiKhoan}`); } catch (eRm) {}
+              cloudSessionDraft = null;
+            } else if (sessRes.draft) cloudSessionDraft = sessRes.draft;
+          }
+        }
+        const fetched = await fetchQuestionsByColAK(examCode, targetRound, true);
+        questions = fetched.questions;
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi tải đề kiểm tra bù, em bấm lại nhé!`);
+        return;
+      } finally {
+        isStartingExamBusy = false;
+        if (overlay) overlay.classList.add(`hidden`);
+        if (btn) { btn.disabled = false; btn.textContent = `🩺 Bắt đầu làm bài kiểm tra bù`; }
+      }
+      if (!questions || !questions.length) {
+        showToast(`Không tìm thấy câu hỏi cho mã đề ${examCode} (${targetRound}), em báo giáo viên nhé!`);
+        return;
+      }
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+
+      const examKey = `phongthi_rt_${targetRound}_${dealtAtStamp}_${stu.taiKhoan}`;
+      let restored = null;
+      try { restored = JSON.parse(localStorage.getItem(examKey) || `null`); } catch (e) {}
+      const nowMs = Date.now();
+      const totalSec = Math.max(60, Number(mk.durationMin || 15) * 60);
+      let startAtMs = (restored && restored.startAtMs) ? restored.startAtMs : nowMs;
+      const elapsed = Math.floor((nowMs - startAtMs) / 1000);
+      let timeLeftSec = Math.max(5, totalSec - elapsed);
+      let initMcq = Object.assign({}, (cloudSessionDraft && cloudSessionDraft.answersMcq) || {}, (restored && restored.answersMcq) || {});
+      let initTf = Object.assign({}, (cloudSessionDraft && cloudSessionDraft.answersTf) || {}, (restored && restored.answersTf) || {});
+      let initViolations = Math.max(Number((cloudSessionDraft && cloudSessionDraft.violations) || 0), Number((restored && restored.violations) || 0));
+      let initQIdx = Number((restored && restored.currentQuestionIdx) || (cloudSessionDraft && cloudSessionDraft.currentQuestionIdx) || 0);
+
+      activeExamRuntime = {
+        examKey,
+        round: targetRound,
+        examCode,
+        seatId: `THI_BU`,
+        questions,
+        currentQuestionIdx: Math.max(0, Math.min(questions.length - 1, initQIdx)),
+        answersMcq: initMcq,
+        answersTf: initTf,
+        startAtMs,
+        dealtAt: dealtAtStamp,
+        sharedEndAt: 0,
+        timeLeftSec,
+        appliedExtraMin: 0,
+        violations: initViolations,
+        reloginCount: cloudReloginCount,
+        draftDirty: false,
+        enteredFullscreen: Boolean(document.fullscreenElement || document.webkitFullscreenElement),
+        initW: window.innerWidth,
+        initH: window.innerHeight,
+        timerId: null
+      };
+      saveExamRuntimeSnapshot();
+      startCloudDraftSyncLoop();
+
+      const hCode = document.getElementById(`examHeaderCode`);
+      const hSeat = document.getElementById(`examHeaderSeat`);
+      const hStu = document.getElementById(`examHeaderStudent`);
+      const hWarn = document.getElementById(`examViolationBadge`);
+      const timerEl = document.getElementById(`examTimer`);
+      if (hCode) hCode.textContent = `Mã đề: ${examCode}`;
+      if (hSeat) hSeat.textContent = `Thi bù`;
+      if (hStu) hStu.textContent = `${stu.hoTen} (${stu.lop})`;
+      if (hWarn) hWarn.textContent = `Vi phạm: ${activeExamRuntime.violations}/3`;
+      if (timerEl) {
+        timerEl.textContent = `${String(Math.floor(timeLeftSec / 60)).padStart(2, `0`)}:${String(timeLeftSec % 60).padStart(2, `0`)}`;
+        timerEl.classList.remove(`urgent`);
+      }
+      switchView(`examView`);
+      applyExamWatermark(stu, `THI_BU`, examCode);
+      renderExamQuestions();
+
+      activeExamRuntime.timerId = setInterval(() => {
+        if (!activeExamRuntime) return;
+        activeExamRuntime.timeLeftSec = Math.max(0, activeExamRuntime.timeLeftSec - 1);
+        const m = String(Math.floor(activeExamRuntime.timeLeftSec / 60)).padStart(2, `0`);
+        const s = String(activeExamRuntime.timeLeftSec % 60).padStart(2, `0`);
+        if (timerEl) {
+          timerEl.textContent = `${m}:${s}`;
+          timerEl.classList.toggle(`urgent`, activeExamRuntime.timeLeftSec <= 120);
+        }
+        if (activeExamRuntime.timeLeftSec <= 0) {
+          finishAndSubmitExam(true, `⏰ Đã hết giờ kiểm tra bù — hệ thống đã tự động thu bài!`);
+        }
+      }, 1000);
+    }
+
     async function startSelectedExam() {
       if (isStartingExamBusy || isSelectingSeatBusy) return;
       const stu = getCurrentStudent();
@@ -5295,6 +5566,42 @@
       goToExamQuestion((activeExamRuntime.currentQuestionIdx || 0) + 1);
     }
 
+    let isReloadingExamQuestion = false;
+    async function reloadCurrentExamQuestion(btnEl) {
+      if (!activeExamRuntime || isReloadingExamQuestion) return;
+      const rt = activeExamRuntime;
+      const curIdx = Math.max(0, Math.min((rt.questions || []).length - 1, Number(rt.currentQuestionIdx || 0)));
+      isReloadingExamQuestion = true;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang tải...`; }
+      try {
+        // Nếu có mạng và câu hiện tại chưa đầy đủ hoặc bấm tải lại, nạp mới dữ liệu câu từ Sheet mà GIỮ NGUYÊN toàn bộ đáp án đã chọn
+        if (isCloudSyncEnabled()) {
+          try {
+            const fetched = await fetchQuestionsByColAK(rt.examCode, rt.round || appState.round, true);
+            if (fetched && Array.isArray(fetched.questions) && fetched.questions[curIdx]) {
+              rt.questions[curIdx] = fetched.questions[curIdx];
+            }
+          } catch (eFetch) {}
+        }
+        renderExamQuestions();
+        // Ép trình duyệt tải mới lại toàn bộ ảnh trong câu hiện tại với cache-buster ?t=...
+        const wrap = document.getElementById(`examQuestionsWrap`);
+        if (wrap) {
+          const ts = Date.now();
+          wrap.querySelectorAll(`img`).forEach(img => {
+            const raw = String(img.getAttribute(`src`) || ``).replace(/([?&])t=\d+/g, ``).replace(/[?&]$/, ``);
+            if (!raw) return;
+            img.dataset.fbStep = `0`;
+            img.src = raw + (raw.includes(`?`) ? `&` : `?`) + `t=` + ts;
+          });
+          renderMathInContainer(wrap);
+        }
+        showToast(`✅ Đã tải lại Câu ${curIdx + 1} (giữ nguyên đáp án em đã chọn)!`, 2600);
+      } finally {
+        isReloadingExamQuestion = false;
+      }
+    }
+
     function renderExamQuestions() {
       const wrap = document.getElementById(`examQuestionsWrap`);
       if (!wrap || !activeExamRuntime) return;
@@ -5325,6 +5632,7 @@
             <span class="badge badge-primary">Phần I • Câu ${q.id} (${curIdx + 1}/${total})</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <span class="field-hint">${chosen ? `Đã chọn: ${chosen}` : `Chưa trả lời`}</span>
+              <button type="button" class="btn-report-q" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="reloadCurrentExamQuestion(this)" title="Tải lại hình ảnh và công thức của câu này nếu mạng chậm">🔄 Tải lại câu</button>
               <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 1)">🚩 Báo lỗi</button>
             </div>
           </div>
@@ -5361,7 +5669,10 @@
           ${prominentWarnTop}
           <div class="q-header">
             <span class="badge badge-emerald">Phần II (Đúng/Sai • Độc lập từng ý) • Câu ${q.id} (${curIdx + 1}/${total})</span>
-            <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 2)">🚩 Báo lỗi</button>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn-report-q" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="reloadCurrentExamQuestion(this)" title="Tải lại hình ảnh và công thức của câu này nếu mạng chậm">🔄 Tải lại câu</button>
+              <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 2)">🚩 Báo lỗi</button>
+            </div>
           </div>
           <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
             <div style="font-size:0.8rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} (Đúng/Sai) cho giáo viên xử lý sau khi thi:</div>
@@ -7276,6 +7587,7 @@
       if (leftEl) leftEl.innerHTML = ALL_SEATS.slice(0, 24).map(makeAdmSeat).join(``);
       if (rightEl) rightEl.innerHTML = ALL_SEATS.slice(24, 48).map(makeAdmSeat).join(``);
       renderAdminReloginRequestsBar();
+      renderAdminMakeupActiveChips();
     }
 
     function renderAdminReloginRequestsBar() {
@@ -7338,6 +7650,150 @@
       } catch (e) {
         showToast(`⚠️ Lỗi mạng khi duyệt đăng nhập lại!`);
         if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    const selectedMakeupSet = new Set();
+
+    function toggleAdminMakeupPanel() {
+      const body = document.getElementById(`admMakeupPanelBody`);
+      if (!body) return;
+      const willShow = body.classList.contains(`hidden`);
+      body.classList.toggle(`hidden`, !willShow);
+      if (willShow) {
+        const sel = document.getElementById(`admMakeupRoundSel`);
+        if (sel) {
+          const rounds = (appState.availableRounds && appState.availableRounds.length) ? appState.availableRounds : [appState.round];
+          const curVal = sel.value || appState.round;
+          sel.innerHTML = rounds.map(r => `<option value="${r}">${r}</option>`).join(``);
+          if (rounds.includes(curVal)) sel.value = curVal;
+        }
+        renderAdminMakeupStudentList();
+      }
+    }
+
+    function renderAdminMakeupActiveChips() {
+      const wrap = document.getElementById(`admMakeupActiveChips`);
+      if (!wrap) return;
+      const list = Object.values(appState.makeupList || {});
+      if (list.length === 0) {
+        wrap.innerHTML = `<span class="field-hint" style="margin:0; font-size:0.76rem;">Hiện chưa có học sinh nào đang được mở kiểm tra bù.</span>`;
+        return;
+      }
+      wrap.innerHTML = list.map(m => {
+        const tk = String(m.taiKhoan || ``).toLowerCase();
+        return `<span style="display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; background:#ede9fe; border:1px solid #c4b5fd; font-size:0.78rem; font-weight:700; color:#4c1d95;">
+          <span>🩺 ${m.hoTen || tk} (${m.lop || ``}) • ${m.round} • ${m.durationMin || 15}p</span>
+          <button type="button" onclick="cancelAdminMakeupExam('${tk}')" style="border:none; background:transparent; color:#b91c1c; font-weight:800; cursor:pointer; padding:0 2px;" title="Hủy lượt kiểm tra bù">✕</button>
+        </span>`;
+      }).join(``);
+    }
+
+    function renderAdminMakeupStudentList() {
+      const wrap = document.getElementById(`admMakeupStuChecklist`);
+      const sel = document.getElementById(`admMakeupRoundSel`);
+      const onlyAbsChk = document.getElementById(`admMakeupOnlyAbsentChk`);
+      const qInp = document.getElementById(`admMakeupSearchInp`);
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      if (!wrap) return;
+
+      const targetRound = sel ? sel.value : appState.round;
+      const onlyAbs = onlyAbsChk ? onlyAbsChk.checked : true;
+      const q = qInp ? qInp.value.trim().toLowerCase() : ``;
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+
+      const submittedTks = new Set(
+        (appState.bangDiem || [])
+          .filter(b => String(b.round || ``).trim() === targetRound || String(b.round || ``).includes(targetRound))
+          .map(b => String(b.taiKhoan || ``).trim().toLowerCase())
+      );
+
+      const list = (appState.students || []).filter(s => {
+        if (clsFilter !== `ALL` && s.lop !== clsFilter) return false;
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        if (onlyAbs && submittedTks.has(tk)) return false;
+        if (q && !String(s.hoTen || ``).toLowerCase().includes(q) && !tk.includes(q)) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="field-hint" style="padding:8px;">Không có học sinh nào phù hợp bộ lọc (hoặc cả lớp đều đã làm đợt này).</div>`;
+      } else {
+        wrap.innerHTML = list.map(s => {
+          const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+          const checked = selectedMakeupSet.has(tk);
+          const hasSub = submittedTks.has(tk);
+          return `<label style="display:flex; align-items:center; gap:6px; padding:5px 7px; border-radius:7px; border:1px solid ${checked ? `#7c3aed` : `#e2e8f0`}; background:${checked ? `#f5f3ff` : `#fff`}; font-size:0.8rem; cursor:pointer;">
+            <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleMakeupStudentPick('${tk}', this.checked)">
+            <span><strong>${s.hoTen}</strong> <span style="color:#64748b;">(${s.lop})</span>${hasSub ? ` <span style="color:#059669; font-size:0.72rem;">• Đã thi</span>` : ``}</span>
+          </label>`;
+        }).join(``);
+      }
+      const cntEl = document.getElementById(`admMakeupSelectedCount`);
+      if (cntEl) cntEl.textContent = `Đã chọn ${selectedMakeupSet.size} học sinh`;
+    }
+
+    function toggleMakeupStudentPick(tk, isChecked) {
+      if (isChecked) selectedMakeupSet.add(tk);
+      else selectedMakeupSet.delete(tk);
+      const cntEl = document.getElementById(`admMakeupSelectedCount`);
+      if (cntEl) cntEl.textContent = `Đã chọn ${selectedMakeupSet.size} học sinh`;
+    }
+
+    async function submitAdminMakeupExam(btnEl) {
+      if (selectedMakeupSet.size === 0) {
+        showToast(`Thầy hãy tích chọn ít nhất 1 học sinh vắng cần kiểm tra bù!`);
+        return;
+      }
+      const sel = document.getElementById(`admMakeupRoundSel`);
+      const durEl = document.getElementById(`admMakeupDurInput`);
+      const targetRound = sel ? sel.value : appState.round;
+      const durMin = Math.max(1, Number((durEl && durEl.value) || 15));
+      const codes = (appState.examCatalog && appState.examCatalog[targetRound] && appState.examCatalog[targetRound].length)
+        ? appState.examCatalog[targetRound]
+        : getActiveExamCodes();
+
+      const stuPayload = Array.from(selectedMakeupSet).map(tk => {
+        const s = (appState.students || []).find(x => String(x.taiKhoan || ``).trim().toLowerCase() === tk);
+        return { taiKhoan: tk, hoTen: s ? s.hoTen : tk, lop: s ? s.lop : `` };
+      });
+
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang mở kiểm tra bù...`; }
+      try {
+        const res = await gasPost({
+          action: `assignMakeupExam`,
+          round: targetRound,
+          durationMin: durMin,
+          examCodes: codes,
+          students: stuPayload
+        });
+        if (res && res.status === `success`) {
+          if (res.makeupList) appState.makeupList = res.makeupList;
+          selectedMakeupSet.clear();
+          renderAdminMakeupActiveChips();
+          renderAdminMakeupStudentList();
+          showToast(res.message || `🩺 Đã mở kiểm tra bù cho ${stuPayload.length} học sinh!`, 5500);
+        } else {
+          showToast(`⚠️ ${(res && res.message) ? res.message : `Chưa mở được — kiểm tra đã triển khai Code-v12.gs.txt phiên bản mới chưa!`}`, 6500);
+        }
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi mở kiểm tra bù!`);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = `🩺 Mở kiểm tra bù cho HS đã chọn`; }
+      }
+    }
+
+    async function cancelAdminMakeupExam(tk) {
+      if (!confirm(`Hủy lượt kiểm tra bù của học sinh ${tk}?`)) return;
+      try {
+        const res = await gasPost({ action: `cancelMakeupExam`, taiKhoan: tk });
+        if (res && res.status === `success`) {
+          if (res.makeupList) appState.makeupList = res.makeupList;
+          renderAdminMakeupActiveChips();
+          showToast(`Đã hủy lượt kiểm tra bù của ${tk}`);
+        }
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi hủy kiểm tra bù!`);
       }
     }
 
