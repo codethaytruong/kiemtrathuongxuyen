@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v10] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v11] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2539,6 +2539,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input id="admSearchGradebook" type="search" class="field-input" style="max-width:220px; min-height:38px;" placeholder="Tìm học sinh..." oninput="renderAdminGradebook()">
+          <button type="button" class="btn btn-primary btn-sm" onclick="roundGradebookTxToHalf(this)">🎯 Làm tròn 0,5 cột TX1/TX2</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="exportGradebookCsv()">Xuất CSV Sổ điểm</button>
         </div>
       </div>
@@ -4048,11 +4049,10 @@
       const aggregate = (arr, colName) => {
         if (!arr.length) return null;
         const rule = (appState.quyTacTinhDiem && appState.quyTacTinhDiem[colName]) || appState.gradingRule || `CaoNhat`;
-        if (rule === `TrungBinh05`) {
-          const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
-          return Math.round(avg * 2) / 2;
-        }
-        return Math.max(...arr);
+        const raw = (rule === `TrungBinh05` || rule === `TrungBinh` || rule === `TrungBinh01`)
+          ? (arr.reduce((a, b) => a + b, 0) / arr.length)
+          : Math.max(...arr);
+        return Math.min(10, Math.max(0, Math.round((raw + 1e-9) * 2) / 2));
       };
 
       const pickTx = (dtKey, bucketArr) => {
@@ -4236,6 +4236,71 @@
       document.getElementById(`newStuTK`).value = ``;
       renderAdminAll();
       showToast(`Đã bổ sung tài khoản ${taiKhoan} (${hoTen} - ${lop})`);
+    }
+
+    async function roundGradebookTxToHalf(btnEl) {
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const list = (appState.students || []).filter(s => clsFilter === `ALL` || s.lop === clsFilter);
+      const tx1Items = [];
+      const tx2Items = [];
+
+      list.forEach(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        const idSafe = s.taiKhoan.replace(/[^a-zA-Z0-9_-]/g, `_`);
+        const inp1 = document.getElementById(`gb_tx1_${idSafe}`);
+        const inp2 = document.getElementById(`gb_tx2_${idSafe}`);
+        const checkInp = (inp, targetArr) => {
+          if (!inp || String(inp.value || ``).trim() === ``) return;
+          const v = Number(String(inp.value).replace(`,`, `.`));
+          if (!Number.isFinite(v) || v < 0 || v > 10) return;
+          const rHalf = Math.min(10, Math.max(0, Math.round((v + 1e-9) * 2) / 2));
+          if (Math.abs(v - rHalf) > 0.001) {
+            targetArr.push({ taiKhoan: tk, hoTen: s.hoTen, lop: s.lop, score: rHalf, rounds: [] });
+          }
+        };
+        checkInp(inp1, tx1Items);
+        checkInp(inp2, tx2Items);
+      });
+
+      const totalChanges = tx1Items.length + tx2Items.length;
+      if (totalChanges === 0) {
+        showToast(`✅ Tất cả điểm TX1/TX2 đang hiển thị đều đã tròn 0,5 sẵn rồi!`);
+        return;
+      }
+      if (!confirm(`Làm tròn đến 0,5 và lưu lên Google Sheet cho ${totalChanges} ô điểm lẻ (TX1: ${tx1Items.length} ô, TX2: ${tx2Items.length} ô)?`)) return;
+
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang làm tròn...`; }
+      try {
+        if (!appState.diemTruong) appState.diemTruong = {};
+        const applyLocal = (arr, colKey) => {
+          arr.forEach(it => {
+            const cur = appState.diemTruong[it.taiKhoan] || { taiKhoan: it.taiKhoan, hoTen: it.hoTen, lop: it.lop };
+            cur[colKey] = it.score;
+            appState.diemTruong[it.taiKhoan] = cur;
+          });
+        };
+        applyLocal(tx1Items, `TX1_HK1`);
+        applyLocal(tx2Items, `TX2_HK1`);
+
+        if (isCloudSyncEnabled()) {
+          if (tx1Items.length > 0) {
+            const res1 = await gasPost({ action: `batchCommitToDiemTruong`, targetCol: `TX1_HK1`, items: tx1Items });
+            if (res1 && res1.diemTruong) appState.diemTruong = Object.assign({}, appState.diemTruong, res1.diemTruong);
+          }
+          if (tx2Items.length > 0) {
+            const res2 = await gasPost({ action: `batchCommitToDiemTruong`, targetCol: `TX2_HK1`, items: tx2Items });
+            if (res2 && res2.diemTruong) appState.diemTruong = Object.assign({}, appState.diemTruong, res2.diemTruong);
+          }
+        }
+        await persistState();
+        renderAdminGradebook();
+        showToast(`🎯 Đã làm tròn 0,5 và lưu lên Sổ điểm cho ${totalChanges} ô điểm lẻ!`);
+      } catch (e) {
+        showToast(`⚠️ Lỗi kết nối khi lưu điểm làm tròn, thầy thử bấm lại nhé!`);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = `🎯 Làm tròn 0,5 cột TX1/TX2`; }
+      }
     }
 
     function exportGradebookCsv() {
