@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v15] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v19] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1751,6 +1751,174 @@
       border-color: #ea580c;
       color: #ffffff;
     }
+
+    /* === ADMIN 4-STEP CLASSROOM COCKPIT REDESIGN (v16) === */
+    .adm-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 820px) {
+      .adm-stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+    .adm-step-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      transition: all 0.18s ease;
+    }
+    .adm-step-pill.active {
+      border-color: #2563eb;
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.14);
+    }
+    .adm-step-pill.done {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .adm-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .adm-step-pill.active .adm-step-num { background: #2563eb; color: #ffffff; }
+    .adm-step-pill.done .adm-step-num { background: #10b981; color: #ffffff; }
+    .adm-step-meta { display: flex; flex-direction: column; min-width: 0; }
+    .adm-step-title { font-size: 0.82rem; font-weight: 800; color: #0f172a; line-height: 1.2; }
+    .adm-step-sub { font-size: 0.72rem; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    .adm-step-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .adm-step-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .adm-step-card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .adm-class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .adm-class-card {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .adm-class-card:hover {
+      border-color: #3b82f6;
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+    .adm-class-card.selected {
+      border-color: #2563eb;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+    }
+    .adm-class-card.selected .adm-cc-sub,
+    .adm-class-card.selected .adm-cc-meta { color: rgba(255,255,255,0.88) !important; }
+    .adm-cc-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .adm-cc-name { font-size: 1.05rem; font-weight: 800; }
+    .adm-cc-sub { font-size: 0.76rem; color: #475569; font-weight: 600; }
+    .adm-cc-meta { font-size: 0.72rem; color: #64748b; }
+
+    .adm-notif-hub {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .adm-notif-hub.has-alerts {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 35%);
+    }
+    .adm-notif-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .adm-notif-section {
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+    .adm-notif-violations { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .adm-notif-errors { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .adm-notif-ok {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .adm-deal-hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #bfdbfe;
+      margin-bottom: 12px;
+    }
+    .adm-secondary-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+    }
   </style>
 </head>
 <body>
@@ -2215,239 +2383,312 @@
       </div>
     </header>
 
-    <!-- Admin Control Deck -->
-    <div class="adm-control-card">
-      <!-- Collapsible GAS URL Configuration Drawer -->
-      <div id="admGasDrawer" class="adm-gas-drawer hidden">
-        <span style="font-size:0.8rem; font-weight:700; color:#334155;">🔗 Apps Script Web App:</span>
-        <input id="admGasUrlInput" type="url" class="field-input" style="flex:1 1 320px; min-height:38px; font-size:0.82rem;" placeholder="https://script.google.com/macros/s/.../exec">
-        <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrlFromInput('admGasUrlInput')">Kết nối &amp; Đồng bộ 2 chiều</button>
-      </div>
-
-      <!-- Zone 1: Exam Assignment -->
-      <div class="adm-section-head">
-        <div class="adm-section-title">🎯 1. Thiết lập Đợt thi &amp; Lớp áp dụng</div>
-        <div id="admSyncNotice" class="field-hint" style="margin:0; font-size:0.78rem;">Kho đề: đã đồng bộ với Google Drive &amp; Google Sheet.</div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(210px,100%), 1fr)); gap:14px; align-items:end;">
-        <div class="field-group">
-          <label class="field-label" for="admRoundSelect">Đợt thi / Nhóm đề (Cột K)</label>
-          <select id="admRoundSelect" class="field-select" onchange="changeAdminRound(this.value)">
-            <option value="Kiểm tra chương II">Kiểm tra chương II</option>
-            <option value="Chính thức">Chính thức</option>
-            <option value="Gỡ điểm lần 1">Gỡ điểm lần 1</option>
-            <option value="Gỡ điểm lần 2">Gỡ điểm lần 2</option>
-          </select>
-        </div>
-
-        <div class="field-group">
-          <label class="field-label" for="admClassFilter">Lớp được phép thi (HocSinh)</label>
-          <select id="admClassFilter" class="field-select" onchange="changeAdminClass(this.value)">
-            <option value="ALL">Tất cả lớp (123 HS)</option>
-            <option value="12A5">Lớp 12A5 (44 HS)</option>
-            <option value="11A9">Lớp 11A9 (35 HS)</option>
-            <option value="11A4">Lớp 11A4 (44 HS)</option>
-          </select>
-        </div>
-
-
-      </div>
-
-      <div class="adm-action-bar">
-        <div class="adm-action-group">
-          <button type="button" class="btn btn-primary" id="btnSaveAndApplySheet" onclick="saveAndApplyToSheet()">💾 Lưu và áp dụng</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="assignCurrentClassExam()">📌 Ấn định cho lớp này</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="unassignCurrentClassExam()">✖ Hủy ấn định</button>
-        </div>
-        <div class="adm-action-group">
-          <button type="button" class="btn btn-emerald btn-sm" id="btnLoadDrive" onclick="loadQuestionsFromDrive()">📂 Nạp đề Drive</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
-        </div>
-      </div>
-
-      <!-- Active Classes Multi-Monitor Strip -->
-      <div id="admAssignedClassesBar" class="adm-live-strip">
-        <span style="font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:#475569;">📡 Đang mở song song:</span>
-        <div id="admAssignedPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-      </div>
-
-      <!-- Zone 2: Schedule & Duration -->
-      <div class="adm-schedule-panel">
-        <div class="field-group">
-          <label class="field-label" for="admDurationInput">⏱ Thời gian làm bài (phút)</label>
-          <input id="admDurationInput" type="number" min="1" max="180" value="15" class="field-input" style="min-height:40px;">
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="admOpenTime">⏰ Hẹn giờ mở thi</label>
-          <input id="admOpenTime" type="datetime-local" class="field-input" style="min-height:40px;">
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="admCloseTime">🔒 Hẹn giờ đóng thi (tự thu bài)</label>
-          <input id="admCloseTime" type="datetime-local" class="field-input" style="min-height:40px;">
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" style="min-height:40px;" onclick="saveExamSchedule()">💾 Lưu hẹn giờ</button>
-          <button type="button" class="btn btn-secondary btn-sm" style="min-height:40px;" onclick="clearExamSchedule()">Xóa giờ hẹn</button>
-        </div>
-      </div>
+    <!-- Collapsible GAS URL Configuration Drawer -->
+    <div id="admGasDrawer" class="adm-gas-drawer hidden" style="margin-bottom:12px; background:#fff; padding:10px 14px; border-radius:12px; border:1px solid #cbd5e1;">
+      <span style="font-size:0.8rem; font-weight:700; color:#334155;">🔗 Apps Script Web App:</span>
+      <input id="admGasUrlInput" type="url" class="field-input" style="flex:1 1 320px; min-height:38px; font-size:0.82rem;" placeholder="https://script.google.com/macros/s/.../exec">
+      <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrlFromInput('admGasUrlInput')">Kết nối &amp; Đồng bộ 2 chiều</button>
     </div>
 
-    <!-- Executive KPI Summary -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">👥 Sĩ số lớp đang xem</div>
-        <div class="kpi-value" id="admKpiTotal">0</div>
-      </div>
-      <div class="kpi-card kpi-amber">
-        <div class="kpi-label">🪑 Đang làm bài / Giữ ghế</div>
-        <div class="kpi-value" style="color:#4f46e5;" id="admKpiActive">0</div>
-      </div>
-      <div class="kpi-card kpi-emerald">
-        <div class="kpi-label">✅ Đã nộp bài (đợt này)</div>
-        <div class="kpi-value" style="color:#059669;" id="admKpiSubmitted">0</div>
-      </div>
-      <div class="kpi-card kpi-rose">
-        <div class="kpi-label">⚠️ Cảnh báo thoát màn hình</div>
-        <div class="kpi-value" style="color:#dc2626;" id="admKpiWarnings">0</div>
-      </div>
-    </div>
-
-    <!-- Segmented Admin Navigation Tabs -->
-    <div class="tab-strip" role="tablist">
-      <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">🪑 1. Sơ đồ ghế &amp; Mã đề</button>
-      <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">📊 2. Bảng điểm &amp; Giám sát</button>
+    <!-- Segmented Admin Navigation Tabs (Đặt gọn trên cùng: Tab 1 là Phòng thi 4 bước) -->
+    <div class="tab-strip" role="tablist" style="margin-bottom:14px;">
+      <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">🏫 1. Phòng thi (4 Bước)</button>
+      <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">📊 2. Bảng điểm &amp; Chốt điểm</button>
       <button type="button" class="tab-btn" id="tabBtnPreview" onclick="switchAdminTab('preview')">📄 3. Xem thử &amp; Tạo đề</button>
-      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">👥 4. Tài khoản học sinh</button>
+      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">👥 4. Tài khoản HS</button>
       <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">📒 5. Sổ điểm HK1/HK2</button>
-      <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề thi <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
-      <button type="button" class="tab-btn" id="tabBtnConfide" onclick="switchAdminTab('confide')">💌 7. Tâm sự &amp; Minh chứng <span id="admConfideBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
+      <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
+      <button type="button" class="tab-btn" id="tabBtnConfide" onclick="switchAdminTab('confide')">💌 7. Tâm sự <span id="admConfideBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
     </div>
 
-    <!-- Tab 1: 4x6 Seating Matrix + Per-Class Seat Viewer Before Dealing Exams -->
-    <div id="admTabMatrix" class="classroom-wrapper">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:12px;">
-        <div>
-          <h3 style="font-size:1.1rem;">Sơ đồ chỗ ngồi từng lớp &amp; Ma trận rải đề (4 cột × 6 hàng × 2 dãy)</h3>
-          <p class="field-hint">Chọn lớp bên dưới để kiểm tra vị trí ghế học sinh đã lưu trước khi rải đề. Khi đã rải đề, bấm vào bất kỳ ghế nào để xoay mã đề.</p>
+    <!-- Tab 1: PHÒNG THI 4 BƯỚC (Vào lớp -> Chọn kỳ thi -> Đợi HS vô ghế -> Rải đề & Trung tâm thông báo) -->
+    <div id="admTabMatrix" class="classroom-wrapper" style="background:transparent; border:none; padding:0; box-shadow:none;">
+      <!-- Thanh tiến trình 4 bước trực quan -->
+      <div class="adm-stepper" id="admFlowStepper">
+        <div class="adm-step-pill active" id="admStepPill1">
+          <span class="adm-step-num">1</span>
+          <div class="adm-step-meta">
+            <span class="adm-step-title">🏫 Vào lớp</span>
+            <span class="adm-step-sub" id="admStepSub1">Chọn lớp cần coi thi</span>
+          </div>
         </div>
-        <div style="display:flex; gap:var(--space-sm); flex-wrap:wrap; align-items:center;">
-          <span id="admSeatPhaseBadge" class="badge badge-warning">📝 Đang cho HS chọn / cập nhật vị trí</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminSeatsFromCloud()">🔄 Tải lại ghế</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="allowStudentsUpdateSeats()">🔓 Cho cập nhật lại vị trí</button>
-          <button type="button" class="btn btn-emerald btn-sm" id="btnConfirmDealExams" onclick="confirmSeatsAndDealExams()">✅ Xác nhận vị trí &amp; Rải đề thi</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btnShuffleDealtExams" onclick="shuffleDealtExamCodes()" title="Đảo ngẫu nhiên lại toàn bộ mã đề so le cho các ghế trước khi mở khóa phòng thi">🔀 Đảo đề</button>
-          <button type="button" class="btn btn-danger btn-sm" id="btnForceStopExam" onclick="forceStopClassExam(this)" title="Thu bài trước giờ ngay lập tức cho tất cả học sinh lớp đang thi">🛑 Thu bài cả lớp</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnReleaseSession" onclick="unassignCurrentClassExam()" title="Nhả ấn định phòng thi về ban đầu nhưng vẫn giữ nguyên ghế đã lưu của học sinh">⏹ Nhả ấn định</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnResetSeats" onclick="resetAllSeatsInteractive(this)">Xóa toàn bộ ghế</button>
+        <div class="adm-step-pill" id="admStepPill2">
+          <span class="adm-step-num">2</span>
+          <div class="adm-step-meta">
+            <span class="adm-step-title">📝 Chọn kỳ thi</span>
+            <span class="adm-step-sub" id="admStepSub2">Đợt thi &amp; thời gian</span>
+          </div>
+        </div>
+        <div class="adm-step-pill" id="admStepPill3">
+          <span class="adm-step-num">3</span>
+          <div class="adm-step-meta">
+            <span class="adm-step-title">🪑 Đợi HS vô ghế</span>
+            <span class="adm-step-sub" id="admStepSub3">Theo dõi chỗ ngồi</span>
+          </div>
+        </div>
+        <div class="adm-step-pill" id="admStepPill4">
+          <span class="adm-step-num">4</span>
+          <div class="adm-step-meta">
+            <span class="adm-step-title">🚀 Rải đề &amp; Giám sát</span>
+            <span class="adm-step-sub" id="admStepSub4">Bắt đầu &amp; thông báo</span>
+          </div>
         </div>
       </div>
 
-      <!-- Bộ chọn nhanh xem ghế của từng lớp trước khi rải đề -->
-      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div style="font-size:0.8rem; font-weight:800; color:#334155; text-transform:uppercase; letter-spacing:0.03em;">👀 Xem ghế đã lưu theo từng lớp (trước &amp; sau khi rải đề)</div>
-          <div id="admSeatSummaryBar" style="font-size:0.82rem; font-weight:700; color:#4f46e5;"></div>
+      <!-- BƯỚC 1: VÀO LỚP (DANH SÁCH THẺ LỚP TRỰC QUAN) -->
+      <div class="adm-step-card" id="admStep1Card">
+        <div class="adm-step-card-head">
+          <div class="adm-step-card-title">
+            <span class="badge badge-primary">Bước 1</span>
+            <span>🏫 Vào lớp — Chọn lớp học để điều hành phòng thi</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="admSyncNotice" class="field-hint" style="margin:0; font-size:0.76rem;">Kho đề: đã đồng bộ với Google Drive &amp; Sheet.</span>
+            <select id="admClassFilter" class="field-select" style="width:auto; min-height:32px; padding:3px 10px; font-size:0.8rem;" onchange="changeAdminClass(this.value)">
+              <option value="ALL">Tất cả lớp (123 HS)</option>
+              <option value="12A5">Lớp 12A5 (44 HS)</option>
+              <option value="11A9">Lớp 11A9 (35 HS)</option>
+              <option value="11A4">Lớp 11A4 (44 HS)</option>
+            </select>
+          </div>
         </div>
-        <div id="admMatrixClassPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-        <div id="admMissingSeatsWrap" class="hidden" style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:0.8rem; color:#9a3412;"></div>
-        <div class="adm-seat-legend" id="admSeatLegend">
+        <div id="admClassCardsGrid" class="adm-class-grid"></div>
+        <div id="admAssignedClassesBar" class="adm-live-strip" style="margin-top:10px; margin-bottom:0;">
+          <span style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:#475569;">📡 Đang mở song song:</span>
+          <div id="admAssignedPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+      </div>
+
+      <!-- BƯỚC 2: CHỌN KỲ THI & THỜI GIAN CHO LỚP ĐÃ VÀO -->
+      <div class="adm-step-card" id="admStep2Card">
+        <div class="adm-step-card-head">
+          <div class="adm-step-card-title">
+            <span class="badge badge-primary">Bước 2</span>
+            <span>📝 Chọn kỳ thi &amp; Mở phòng cho học sinh vào ghế</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-emerald btn-sm" id="btnLoadDrive" onclick="loadQuestionsFromDrive()">📂 Nạp đề Drive</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleExamLock" onclick="toggleExamOpenState()">Đang mở thi</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:minmax(220px, 2fr) minmax(110px, 0.8fr) auto; gap:12px; align-items:end;">
+          <div class="field-group" style="margin:0;">
+            <label class="field-label" for="admRoundSelect">Đợt thi / Nhóm đề (Cột K)</label>
+            <select id="admRoundSelect" class="field-select" onchange="changeAdminRound(this.value)">
+              <option value="Kiểm tra chương II">Kiểm tra chương II</option>
+              <option value="Chính thức">Chính thức</option>
+              <option value="Gỡ điểm lần 1">Gỡ điểm lần 1</option>
+              <option value="Gỡ điểm lần 2">Gỡ điểm lần 2</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin:0;">
+            <label class="field-label" for="admDurationInput">⏱ Phút làm bài</label>
+            <input id="admDurationInput" type="number" min="1" max="180" value="15" class="field-input" style="min-height:42px; text-align:center; font-weight:800;">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btnSaveAndApplySheet" style="min-height:42px;" onclick="saveAndApplyToSheet()">💾 Lưu &amp; Mở phòng cho HS vào ghế</button>
+          </div>
+        </div>
+        <details style="margin-top:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
+          <summary style="cursor:pointer; font-size:0.8rem; font-weight:700; color:#475569;">⚙️ Tùy chọn nâng cao: Hẹn giờ tự động mở/đóng &amp; Ấn định/Hủy ấn định lớp</summary>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; align-items:end; margin-top:10px;">
+            <div class="field-group" style="margin:0;">
+              <label class="field-label" for="admOpenTime">⏰ Hẹn giờ mở thi</label>
+              <input id="admOpenTime" type="datetime-local" class="field-input" style="min-height:38px;">
+            </div>
+            <div class="field-group" style="margin:0;">
+              <label class="field-label" for="admCloseTime">🔒 Hẹn giờ đóng thi (tự thu bài)</label>
+              <input id="admCloseTime" type="datetime-local" class="field-input" style="min-height:38px;">
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" style="min-height:38px;" onclick="saveExamSchedule()">💾 Lưu hẹn giờ</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px;" onclick="clearExamSchedule()">Xóa giờ hẹn</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px;" onclick="assignCurrentClassExam()">📌 Ấn định lớp</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px;" onclick="unassignCurrentClassExam()">✖ Hủy ấn định</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- BƯỚC 3 & 4: ĐỢI HỌC SINH VÔ GHẾ → RẢI ĐỀ → TRUNG TÂM THÔNG BÁO KỲ THI & SƠ ĐỒ PHÒNG THI -->
+      <div class="adm-step-card" id="admStep34Card">
+        <!-- KPI thu gọn 1 hàng ngay trong phòng thi -->
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi-card" style="padding:10px 12px;">
+            <div class="kpi-label">👥 Sĩ số lớp</div>
+            <div class="kpi-value" style="font-size:1.35rem;" id="admKpiTotal">0</div>
+          </div>
+          <div class="kpi-card kpi-amber" style="padding:10px 12px;">
+            <div class="kpi-label">🪑 Đã vô ghế / Đang thi</div>
+            <div class="kpi-value" style="color:#4f46e5; font-size:1.35rem;" id="admKpiActive">0</div>
+          </div>
+          <div class="kpi-card kpi-emerald" style="padding:10px 12px;">
+            <div class="kpi-label">✅ Đã nộp bài</div>
+            <div class="kpi-value" style="color:#059669; font-size:1.35rem;" id="admKpiSubmitted">0</div>
+          </div>
+          <div class="kpi-card kpi-rose" style="padding:10px 12px;">
+            <div class="kpi-label">⚠️ Cảnh báo vi phạm</div>
+            <div class="kpi-value" style="color:#dc2626; font-size:1.35rem;" id="admKpiWarnings">0</div>
+          </div>
+        </div>
+
+        <!-- Thanh thao tác chính Bước 3 -> Bước 4 -->
+        <div class="adm-deal-hero-bar">
+          <div style="display:flex; flex-direction:column; gap:4px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="badge badge-primary">Bước 3 → 4</span>
+              <span id="admSeatPhaseBadge" class="badge badge-warning">📝 Đang cho HS chọn / cập nhật vị trí</span>
+              <span id="admSeatSummaryBar" style="font-size:0.84rem; font-weight:800; color:#1d4ed8;"></span>
+            </div>
+            <div class="field-hint" style="margin:0; font-size:0.78rem;">Đợi các em ngồi đủ ghế xanh lá rồi bấm <strong>✅ Xác nhận vị trí &amp; Rải đề thi</strong> để bắt đầu tính giờ chung cả lớp.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminSeatsFromCloud()">🔄 Tải lại ghế</button>
+            <button type="button" class="btn btn-emerald" id="btnConfirmDealExams" style="font-weight:800; box-shadow:0 4px 12px rgba(16,185,129,0.28);" onclick="confirmSeatsAndDealExams()">✅ Xác nhận vị trí &amp; Rải đề thi</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnShuffleDealtExams" onclick="shuffleDealtExamCodes()" title="Đảo ngẫu nhiên lại toàn bộ mã đề so le cho các ghế">🔀 Đảo đề</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnForceStopExam" onclick="forceStopClassExam(this)" title="Thu bài trước giờ ngay lập tức cho tất cả học sinh lớp đang thi">🛑 Thu bài cả lớp</button>
+          </div>
+        </div>
+
+        <!-- Thanh công cụ phụ (tránh bấm nhầm) -->
+        <div class="adm-secondary-tools">
+          <span style="font-size:0.74rem; font-weight:700; color:#64748b; margin-right:4px;">Công cụ ghế:</span>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:28px; font-size:0.76rem;" onclick="allowStudentsUpdateSeats()">🔓 Cho HS đổi lại chỗ</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:28px; font-size:0.76rem;" id="btnReleaseSession" onclick="unassignCurrentClassExam()">⏹ Nhả ấn định</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:28px; font-size:0.76rem;" id="btnResetSeats" onclick="resetAllSeatsInteractive(this)">🗑️ Xóa toàn bộ ghế</button>
+          <div id="admMatrixClassPills" class="hidden"></div>
+        </div>
+
+        <!-- 🔔 TRUNG TÂM THÔNG BÁO KỲ THI HỢP NHẤT (MỌI THÔNG BÁO ĐỀU NẰM TRONG NÀY) -->
+        <div id="admExamNotifHub" class="adm-notif-hub">
+          <div class="adm-notif-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.88rem; font-weight:800; color:#0f172a;">🔔 TRUNG TÂM THÔNG BÁO KỲ THI</span>
+              <span id="admNotifTotalBadge" class="badge badge-emerald" style="font-size:0.74rem;">Ổn định</span>
+            </div>
+            <span style="font-size:0.75rem; color:#64748b;">Tự động gom: Xin đăng nhập lại • Vi phạm thoát màn hình • Báo lỗi đề • HS chưa vào ghế • Thi bù</span>
+          </div>
+
+          <div id="admNotifAllClear" class="adm-notif-ok">✅ Phòng thi ổn định — chưa có yêu cầu đăng nhập lại, cảnh báo thoát màn hình hay báo lỗi đề mới.</div>
+
+          <!-- 1. Yêu cầu đăng nhập lại chờ thầy duyệt -->
+          <div id="admReloginRequestsBar" class="hidden" style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:10px; padding:10px 12px; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span style="font-size:0.82rem; font-weight:800; color:#c2410c;">🔔 YÊU CẦU ĐĂNG NHẬP LẠI PHÒNG THI (CHỜ THẦY DUYỆT):</span>
+              <span id="admReloginReqCount" class="badge badge-warning">0 HS</span>
+            </div>
+            <div id="admReloginRequestsList" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+
+          <!-- 2. Cảnh báo học sinh thoát màn hình / vi phạm -->
+          <div id="admNotifViolationsBox" class="adm-notif-section adm-notif-violations hidden">
+            <div style="font-weight:800; margin-bottom:4px;">⚠️ HỌC SINH ĐANG CÓ CẢNH BÁO THOÁT MÀN HÌNH / VI PHẠM:</div>
+            <div id="admNotifViolationsList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+
+          <!-- 3. Báo lỗi câu hỏi mới từ học sinh -->
+          <div id="admNotifErrorsBox" class="adm-notif-section adm-notif-errors hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <span style="font-weight:800;">🚩 BÁO LỖI ĐỀ THI CHƯA XỬ LÝ:</span>
+              <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px; min-height:26px; font-size:0.74rem;" onclick="switchAdminTab('errors')">Mở Tab Báo lỗi →</button>
+            </div>
+            <div id="admNotifErrorsList" style="display:flex; flex-direction:column; gap:4px;"></div>
+          </div>
+
+          <!-- 4. Danh sách học sinh chưa chọn ghế -->
+          <div id="admMissingSeatsWrap" class="hidden" style="margin-top:8px; padding:8px 10px; background:#fff7ed; border:1px dashed #fb923c; border-radius:8px; font-size:0.8rem; color:#9a3412;"></div>
+        </div>
+
+        <!-- Thanh điều khiển trực tiếp trong giờ thi: Thu bài 1 em & Gia hạn thêm thời gian -->
+        <div id="admLiveExamControlBar" class="hidden" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span style="font-size:0.78rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.02em;">📥 Thu bài 1 em:</span>
+            <select id="admSingleStopSelect" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; min-width:210px; max-width:280px;">
+              <option value="">-- Chọn học sinh cần thu bài --</option>
+            </select>
+            <button type="button" class="btn btn-danger btn-sm" id="btnForceStopSingle" onclick="forceStopSingleStudent(this)" title="Thu bài trước giờ riêng cho học sinh đang chọn">📥 Thu bài HS này</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <span style="font-size:0.78rem; font-weight:800; color:#0369a1; text-transform:uppercase; letter-spacing:0.02em;">⏱ Gia hạn giờ thi:</span>
+            <span id="admExtendBadge" class="badge badge-info" style="font-size:0.76rem;">15 phút</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(5)">+5p</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(10)">+10p</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(15)">+15p</button>
+            <input id="admExtendMinInput" type="number" min="1" max="120" value="5" class="field-input" style="width:62px; min-height:32px; padding:4px 6px; text-align:center; font-weight:700;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExtendExamTime" onclick="extendClassExamTime()">⏱ Gia hạn</button>
+          </div>
+        </div>
+
+        <!-- Thanh thao tác nhanh khi bấm trực tiếp vào 1 ghế Đang thi trên sơ đồ -->
+        <div id="admSeatQuickBar" class="hidden" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div id="admSeatQuickInfo" style="font-size:0.86rem; font-weight:700; color:#1e3a8a;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-danger btn-sm" id="btnQuickStopSeat">📥 Thu bài ngay em này</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnQuickRotateSeat">🔄 Đổi mã đề ghế</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminSeatQuickBar()">✕ Đóng</button>
+          </div>
+        </div>
+
+        <!-- KHUNG MỞ KIỂM TRA BÙ & CHUYỂN ĐIỂM THI BÙ SANG SỔ ĐIỂM -->
+        <div style="background:#f5f3ff; border:1.5px solid #ddd6fe; border-radius:12px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <span style="font-size:0.84rem; font-weight:800; color:#5b21b6; text-transform:uppercase;">🩺 Kiểm tra bù cho học sinh vắng (không ảnh hưởng cả lớp)</span>
+              <div class="field-hint" style="margin:2px 0 0; font-size:0.76rem; color:#6d28d9;">Mở riêng cho các em vắng &amp; chuyển điểm thi bù trực tiếp sang Sổ điểm ngay tại đây.</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" style="border-color:#c4b5fd; color:#5b21b6;" onclick="toggleAdminMakeupPanel()">🩺 Mở / Thu gọn danh sách vắng</button>
+          </div>
+          <div id="admMakeupActiveChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+          <div id="admMakeupSubmittedBox" class="hidden" style="margin-top:10px; padding:10px 12px; background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:10px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span style="font-size:0.82rem; font-weight:800; color:#065f46;">📥 BÀI THI BÙ ĐÃ NỘP — CHUYỂN SANG SỔ ĐIỂM (LÀM TRÒN 0,5):</span>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <label style="font-size:0.78rem; font-weight:700; color:#065f46;">Cột đích:</label>
+                <select id="admMakeupCommitCol" class="field-select" style="width:auto; min-height:30px; padding:3px 8px; font-size:0.8rem;">
+                  <option value="TX1_HK1">TX1 (HK1)</option>
+                  <option value="TX2_HK1">TX2 (HK1)</option>
+                  <option value="TX3_HK1">TX3 (HK1)</option>
+                  <option value="TX4_HK1">TX4 (HK1)</option>
+                  <option value="GK1">GK1 (HK1)</option>
+                  <option value="CK1">CK1 (HK1)</option>
+                  <option value="TX1_HK2">TX1 (HK2)</option>
+                  <option value="TX2_HK2">TX2 (HK2)</option>
+                  <option value="TX3_HK2">TX3 (HK2)</option>
+                  <option value="TX4_HK2">TX4 (HK2)</option>
+                  <option value="GK2">GK2 (HK2)</option>
+                  <option value="CK2">CK2 (HK2)</option>
+                </select>
+                <button type="button" class="btn btn-emerald btn-sm" id="btnCommitAllMakeup" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="commitMakeupRowsToGradebook(null, this)">✅ Chuyển tất cả sang Sổ điểm</button>
+              </div>
+            </div>
+            <div id="admMakeupSubmittedList" style="display:flex; flex-direction:column; gap:6px;"></div>
+          </div>
+          <div id="admMakeupPanelBody" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #c4b5fd; display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Đợt thi bù:</label>
+              <select id="admMakeupRoundSel" class="field-select" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.84rem;" onchange="renderAdminMakeupStudentList()"></select>
+              <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Thời gian (phút):</label>
+              <input id="admMakeupDurInput" type="number" min="1" max="120" value="15" class="field-input" style="width:76px; min-height:34px; padding:4px 8px; text-align:center; font-weight:700;">
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.8rem; font-weight:700; color:#4c1d95; cursor:pointer;">
+                <input id="admMakeupOnlyAbsentChk" type="checkbox" checked onchange="renderAdminMakeupStudentList()"> Chỉ hiện HS chưa có điểm đợt này (vắng)
+              </label>
+              <input id="admMakeupSearchInp" type="search" class="field-input" style="max-width:200px; min-height:34px; padding:4px 8px; font-size:0.82rem;" placeholder="Tìm tên HS vắng..." oninput="renderAdminMakeupStudentList()">
+            </div>
+            <div id="admMakeupStuChecklist" style="max-height:200px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; background:#fff; border:1px solid #e9d5ff; border-radius:8px; padding:8px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="admMakeupSelectedCount" style="font-size:0.8rem; font-weight:700; color:#5b21b6;">Đã chọn 0 học sinh</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnAssignMakeup" style="background:#7c3aed; border-color:#7c3aed;" onclick="submitAdminMakeupExam(this)">🩺 Mở kiểm tra bù cho HS đã chọn</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chú thích màu ghế gọn 1 dòng -->
+        <div class="adm-seat-legend" id="admSeatLegend" style="margin-bottom:10px;">
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#dcfce7; border:2px solid #16a34a;"></span>Đã lưu chỗ (<strong id="admLegSaved">0</strong>)</span>
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#fff7ed; border:2px dashed #f97316;"></span>Chưa có lưu (<strong id="admLegEmpty">48</strong>)</span>
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#dbeafe; border:2px solid #2563eb;"></span>Đang thi</span>
           <span class="adm-legend-item"><span class="adm-legend-swatch" style="background:#fee2e2; border:2px solid #dc2626;"></span>Cảnh báo thoát</span>
         </div>
-      </div>
-
-      <!-- Thanh điều khiển trực tiếp trong giờ thi: Thu bài 1 em & Gia hạn thêm thời gian -->
-      <div id="admLiveExamControlBar" class="hidden" style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:10px 12px; margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-          <span style="font-size:0.78rem; font-weight:800; color:#92400e; text-transform:uppercase; letter-spacing:0.02em;">📥 Thu bài 1 em:</span>
-          <select id="admSingleStopSelect" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; min-width:210px; max-width:280px;">
-            <option value="">-- Chọn học sinh cần thu bài --</option>
-          </select>
-          <button type="button" class="btn btn-danger btn-sm" id="btnForceStopSingle" onclick="forceStopSingleStudent(this)" title="Thu bài trước giờ riêng cho học sinh đang chọn (không ảnh hưởng các bạn khác)">📥 Thu bài HS này</button>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-          <span style="font-size:0.78rem; font-weight:800; color:#0369a1; text-transform:uppercase; letter-spacing:0.02em;">⏱ Gia hạn giờ thi:</span>
-          <span id="admExtendBadge" class="badge badge-info" style="font-size:0.76rem;">15 phút</span>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(5)" title="Cộng thêm 5 phút cho bài thi lớp này">+5p</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(10)" title="Cộng thêm 10 phút cho bài thi lớp này">+10p</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="extendClassExamTime(15)" title="Cộng thêm 15 phút cho bài thi lớp này">+15p</button>
-          <input id="admExtendMinInput" type="number" min="1" max="120" value="5" class="field-input" style="width:62px; min-height:32px; padding:4px 6px; text-align:center; font-weight:700;" title="Số phút muốn gia hạn thêm">
-          <button type="button" class="btn btn-primary btn-sm" id="btnExtendExamTime" onclick="extendClassExamTime()" title="Cộng thêm số phút đã nhập vào thời gian làm bài (tự cập nhật cho HS đang thi)">⏱ Gia hạn</button>
-        </div>
-      </div>
-
-      <!-- Thanh thao tác nhanh khi bấm trực tiếp vào 1 ghế Đang thi trên sơ đồ -->
-      <div id="admSeatQuickBar" class="hidden" style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-        <div id="admSeatQuickInfo" style="font-size:0.86rem; font-weight:700; color:#1e3a8a;"></div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-danger btn-sm" id="btnQuickStopSeat">📥 Thu bài ngay em này</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnQuickRotateSeat">🔄 Đổi mã đề ghế</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminSeatQuickBar()">✕ Đóng</button>
-        </div>
-      </div>
-
-      <!-- KHUNG MỞ KIỂM TRA BÙ CHO HỌC SINH VẮNG (KHÔNG ẢNH HƯỞNG CẢ LỚP) -->
-      <div style="background:#f5f3ff; border:1.5px solid #ddd6fe; border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <span style="font-size:0.84rem; font-weight:800; color:#5b21b6; text-transform:uppercase;">🩺 Mở Kiểm tra bù cho học sinh vắng (không mở cả lớp)</span>
-            <div class="field-hint" style="margin:2px 0 0; font-size:0.76rem; color:#6d28d9;">Chọn riêng các em bị vắng, chọn đợt thi &amp; thời gian — máy các em sẽ tự hiện nút làm bù mà không cần chọn ghế.</div>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" style="border-color:#c4b5fd; color:#5b21b6;" onclick="toggleAdminMakeupPanel()">🩺 Mở / Thu gọn bảng kiểm tra bù</button>
-        </div>
-        <div id="admMakeupActiveChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
-        <div id="admMakeupSubmittedBox" class="hidden" style="margin-top:10px; padding:10px 12px; background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:10px;">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-            <span style="font-size:0.82rem; font-weight:800; color:#065f46;">📥 BÀI THI BÙ ĐÃ NỘP — CHUYỂN SANG SỔ ĐIỂM (LÀM TRÒN 0,5):</span>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-              <label style="font-size:0.78rem; font-weight:700; color:#065f46;">Cột đích:</label>
-              <select id="admMakeupCommitCol" class="field-select" style="width:auto; min-height:30px; padding:3px 8px; font-size:0.8rem;">
-                <option value="TX1_HK1">TX1 (HK1)</option>
-                <option value="TX2_HK1">TX2 (HK1)</option>
-                <option value="TX3_HK1">TX3 (HK1)</option>
-                <option value="TX4_HK1">TX4 (HK1)</option>
-                <option value="GK1">GK1 (HK1)</option>
-                <option value="CK1">CK1 (HK1)</option>
-                <option value="TX1_HK2">TX1 (HK2)</option>
-                <option value="TX2_HK2">TX2 (HK2)</option>
-                <option value="TX3_HK2">TX3 (HK2)</option>
-                <option value="TX4_HK2">TX4 (HK2)</option>
-                <option value="GK2">GK2 (HK2)</option>
-                <option value="CK2">CK2 (HK2)</option>
-              </select>
-              <button type="button" class="btn btn-emerald btn-sm" id="btnCommitAllMakeup" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="commitMakeupRowsToGradebook(null, this)">✅ Chuyển tất cả sang Sổ điểm</button>
-            </div>
-          </div>
-          <div id="admMakeupSubmittedList" style="display:flex; flex-direction:column; gap:6px;"></div>
-        </div>
-        <div id="admMakeupPanelBody" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #c4b5fd; display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Đợt thi bù:</label>
-            <select id="admMakeupRoundSel" class="field-select" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.84rem;" onchange="renderAdminMakeupStudentList()"></select>
-            <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Thời gian (phút):</label>
-            <input id="admMakeupDurInput" type="number" min="1" max="120" value="15" class="field-input" style="width:76px; min-height:34px; padding:4px 8px; text-align:center; font-weight:700;">
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.8rem; font-weight:700; color:#4c1d95; cursor:pointer;">
-              <input id="admMakeupOnlyAbsentChk" type="checkbox" checked onchange="renderAdminMakeupStudentList()"> Chỉ hiện HS chưa có điểm đợt này (vắng)
-            </label>
-            <input id="admMakeupSearchInp" type="search" class="field-input" style="max-width:200px; min-height:34px; padding:4px 8px; font-size:0.82rem;" placeholder="Tìm tên HS vắng..." oninput="renderAdminMakeupStudentList()">
-          </div>
-          <div id="admMakeupStuChecklist" style="max-height:200px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:6px; background:#fff; border:1px solid #e9d5ff; border-radius:8px; padding:8px;"></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="admMakeupSelectedCount" style="font-size:0.8rem; font-weight:700; color:#5b21b6;">Đã chọn 0 học sinh</span>
-            <button type="button" class="btn btn-primary btn-sm" id="btnAssignMakeup" style="background:#7c3aed; border-color:#7c3aed;" onclick="submitAdminMakeupExam(this)">🩺 Mở kiểm tra bù cho HS đã chọn</button>
-          </div>
-        </div>
-      </div>
-      <div id="admReloginRequestsBar" class="hidden" style="background:#fff7ed; border:1.5px solid #fdba74; border-radius:12px; padding:12px; margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <span style="font-size:0.84rem; font-weight:800; color:#c2410c;">🔔 YÊU CẦU ĐĂNG NHẬP LẠI PHÒNG THI (CHỜ THẦY DUYỆT):</span>
-          <span id="admReloginReqCount" class="badge badge-warning">0 HS</span>
-        </div>
-        <div id="admReloginRequestsList" style="display:flex; flex-direction:column; gap:8px;"></div>
-      </div>
       <div class="board-banner" id="admBoardBanner">BẢNG LỚP &amp; BÀN GIÁO VIÊN (CHẾ ĐỘ QUẢN TRỊ — XEM GHẾ &amp; MÃ ĐỀ)</div>
 
       <div class="aisles-container">
@@ -2460,6 +2701,7 @@
           <div class="aisle-title">DÃY BÊN PHẢI (4 NGANG × 6 DỌC)</div>
           <div class="seat-grid-4x6" id="admRightAisle"></div>
         </div>
+      </div>
       </div>
     </div>
 
@@ -4541,9 +4783,37 @@
       return allowed.some(r => String(r || ``).trim() === target);
     }
 
-    function evaluateQuestionResult(q, answersMcq, answersTf) {
+    function normalizeShortAnswer(val) {
+      return String(val === null || val === undefined ? `` : val)
+        .trim()
+        .replace(/\s+/g, ``)
+        .replace(/,/g, `.`)
+        .replace(/−/g, `-`)
+        .toLowerCase();
+    }
+
+    function isShortAnswerMatch(userVal, correctVal) {
+      const uNorm = normalizeShortAnswer(userVal);
+      if (!uNorm) return false;
+      const candidates = String(correctVal === null || correctVal === undefined ? `` : correctVal)
+        .split(/[;|]/)
+        .map(s => normalizeShortAnswer(s))
+        .filter(Boolean);
+      if (!candidates.length) return false;
+      const uNum = Number(uNorm);
+      const uIsNum = uNorm !== `` && Number.isFinite(uNum);
+      for (const cNorm of candidates) {
+        if (uNorm === cNorm) return true;
+        const cNum = Number(cNorm);
+        if (uIsNum && cNorm !== `` && Number.isFinite(cNum) && Math.abs(uNum - cNum) <= 1e-6) return true;
+      }
+      return false;
+    }
+
+    function evaluateQuestionResult(q, answersMcq, answersTf, answersShort) {
       const mcqMap = answersMcq || {};
       const tfMap = answersTf || {};
+      const shortMap = answersShort || {};
       if (q.type === 1) {
         const userAns = String(mcqMap[q.id] || ``).trim().toUpperCase();
         const correctAns = String(q.answer || ``).trim().toUpperCase();
@@ -4551,6 +4821,15 @@
           isCorrect: Boolean(userAns && userAns === correctAns),
           userAns: userAns || `Bỏ trống`,
           correctAns
+        };
+      }
+      if (q.type === 3) {
+        const rawUser = String(shortMap[q.id] || ``).trim();
+        const rawCorrect = String(q.answer || ``).trim();
+        return {
+          isCorrect: isShortAnswerMatch(rawUser, rawCorrect),
+          userAns: rawUser || `Bỏ trống`,
+          correctAns: rawCorrect
         };
       }
       const userArr = tfMap[q.id] || [`-`, `-`, `-`, `-`];
@@ -4579,7 +4858,7 @@
       const tfLetters = [`a`, `b`, `c`, `d`];
       const evaluated = reviewData.questions.map(q => ({
         q,
-        res: evaluateQuestionResult(q, reviewData.answersMcq, reviewData.answersTf)
+        res: evaluateQuestionResult(q, reviewData.answersMcq, reviewData.answersTf, reviewData.answersShort)
       }));
       const wrongList = evaluated.filter(item => !item.res.isCorrect);
       const targetList = (mode === `wrong`) ? wrongList : evaluated;
@@ -4596,7 +4875,7 @@
         const cardCls = res.isCorrect ? `is-correct` : `is-wrong`;
         const statusBadge = res.isCorrect
           ? `<span class="badge badge-emerald">✓ Đúng</span>`
-          : (q.type === 1
+          : ((q.type === 1 || q.type === 3)
               ? `<span class="badge badge-error">✕ Sai</span>`
               : `<span class="badge badge-error">✕ Đúng ${res.matches}/4 ý</span>`);
 
@@ -4609,6 +4888,11 @@
           bodyDetail = `<div class="review-ans-row" style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
             <div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:${res.isCorrect ? `#ecfdf5` : `#fef2f2`}; color:${res.isCorrect ? `#065f46` : `#991b1b`}; border:1px solid ${res.isCorrect ? `#a7f3d0` : `#fecaca`};">Em chọn: <strong>${res.userAns}</strong>${userOptText}</div>
             ${res.isCorrect ? `` : `<div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">Đáp án đúng: <strong>${res.correctAns}</strong>${corrOptText}</div>`}
+          </div>`;
+        } else if (q.type === 3) {
+          bodyDetail = `<div class="review-ans-row" style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
+            <div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:${res.isCorrect ? `#ecfdf5` : `#fef2f2`}; color:${res.isCorrect ? `#065f46` : `#991b1b`}; border:1px solid ${res.isCorrect ? `#a7f3d0` : `#fecaca`};">Em điền: <strong class="mono">${res.userAns}</strong></div>
+            ${res.isCorrect ? `` : `<div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">Đáp án đúng: <strong class="mono">${res.correctAns}</strong></div>`}
           </div>`;
         } else {
           bodyDetail = `<div style="display:flex; flex-direction:column; gap:6px;">
@@ -4633,7 +4917,7 @@
 
         return `<div class="review-q-card ${cardCls}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong style="font-size:0.9rem;">Câu ${q.id} ${q.type === 2 ? `(Đúng/Sai)` : `(Trắc nghiệm)`}</strong>
+            <strong style="font-size:0.9rem;">Câu ${q.id} ${q.type === 3 ? `(Trả lời ngắn)` : (q.type === 2 ? `(Đúng/Sai)` : `(Trắc nghiệm)`)}</strong>
             <div style="display:flex; align-items:center; gap:6px;">
               ${statusBadge}
               <button type="button" class="btn-report-q" id="btnRevRep_${pfx}_${q.id}" onclick="toggleReviewReportDrawer('${pfx}_${q.id}')">🚩 Báo lỗi</button>
@@ -4666,7 +4950,7 @@
       if (!panel || !reviewData) return;
 
       const totalQ = (reviewData.questions || []).length;
-      const wrongCount = (reviewData.questions || []).filter(q => !evaluateQuestionResult(q, reviewData.answersMcq, reviewData.answersTf).isCorrect).length;
+      const wrongCount = (reviewData.questions || []).filter(q => !evaluateQuestionResult(q, reviewData.answersMcq, reviewData.answersTf, reviewData.answersShort).isCorrect).length;
 
       const rEl = document.getElementById(`postSubRound`);
       const hEl = document.getElementById(`postSubHeadline`);
@@ -4802,7 +5086,7 @@
         try { ansObj = JSON.parse(record.chiTiet); } catch (e) {}
       }
       if (!ansObj && cached) {
-        ansObj = { mcq: cached.answersMcq || {}, tf: cached.answersTf || {} };
+        ansObj = { mcq: cached.answersMcq || {}, tf: cached.answersTf || {}, short: cached.answersShort || {} };
       }
 
       let qs = (cached && Array.isArray(cached.questions) && cached.questions.length > 0 && (!cached.round || cached.round === record.round))
@@ -4824,10 +5108,11 @@
         questions: qs,
         answersMcq: (ansObj && ansObj.mcq) ? ansObj.mcq : {},
         answersTf: (ansObj && ansObj.tf) ? ansObj.tf : {},
-        hasUserAnswers: Boolean(ansObj && (Object.keys(ansObj.mcq || {}).length > 0 || Object.keys(ansObj.tf || {}).length > 0))
+        answersShort: (ansObj && ansObj.short) ? ansObj.short : {},
+        hasUserAnswers: Boolean(ansObj && (Object.keys(ansObj.mcq || {}).length > 0 || Object.keys(ansObj.tf || {}).length > 0 || Object.keys(ansObj.short || {}).length > 0))
       };
 
-      const wrongCount = qs.filter(q => !evaluateQuestionResult(q, activeDrawerReview.answersMcq, activeDrawerReview.answersTf).isCorrect).length;
+      const wrongCount = qs.filter(q => !evaluateQuestionResult(q, activeDrawerReview.answersMcq, activeDrawerReview.answersTf, activeDrawerReview.answersShort).isCorrect).length;
       const btnW = document.getElementById(`btnRevFilterWrong`);
       const btnA = document.getElementById(`btnRevFilterAll`);
       if (btnW) btnW.textContent = `❌ Chỉ câu sai (${wrongCount})`;
@@ -4996,17 +5281,20 @@
 
       const phase = getSeatPhaseForClass(stu.lop);
       const isDealt = (phase === `DA_RAI_DE`);
+      const canPickLate = isDealt && !confirmedSeat && isLateSeatAllowedForStudent(stu);
 
-      // Trường hợp 1: Học sinh đang chạm chọn 1 ghế mới (chỉ cho lưu/đổi khi GV chưa chốt rải đề)
-      if (!isDealt && draftSeatId && draftSeatId !== confirmedSeat) {
+      // Trường hợp 1: Học sinh đang chạm chọn 1 ghế mới (khi chưa rải đề HOẶC được GV cấp quyền vào muộn)
+      if ((!isDealt || canPickLate) && draftSeatId && draftSeatId !== confirmedSeat) {
         confirmBox.classList.remove(`hidden`);
         confirmTitle.textContent = confirmedSeat
           ? `Đổi từ ghế ${confirmedSeat} sang ghế ${draftSeatId}`
-          : `Em đang chọn ghế ${draftSeatId}`;
-        confirmDesc.textContent = `Kiểm tra đúng bàn em đang ngồi rồi bấm nút bên dưới để lưu lên hệ thống.`;
+          : (canPickLate ? `🔓 Vào muộn — Em đang chọn ghế ${draftSeatId}` : `Em đang chọn ghế ${draftSeatId}`);
+        confirmDesc.textContent = canPickLate
+          ? `Giáo viên đã cấp quyền vào muộn cho em. Bấm nút bên dưới để lưu ghế ${draftSeatId}, sau đó vào thi cùng lớp ngay!`
+          : `Kiểm tra đúng bàn em đang ngồi rồi bấm nút bên dưới để lưu lên hệ thống.`;
         if (btnStep1) {
           btnStep1.classList.remove(`hidden`);
-          btnStep1.textContent = confirmedSeat ? `💾 Cập nhật sang ghế ${draftSeatId}` : `💾 Lưu chỗ ngồi ${draftSeatId}`;
+          btnStep1.textContent = confirmedSeat ? `💾 Cập nhật sang ghế ${draftSeatId}` : (canPickLate ? `💾 Lưu ghế ${draftSeatId} & Vào thi cùng lớp` : `💾 Lưu chỗ ngồi ${draftSeatId}`);
         }
         return;
       }
@@ -5032,6 +5320,15 @@
       const cfg = findClassConfig(lop);
       const map = (cfg && cfg.soDoGhe) ? cfg.soDoGhe : (appState.seatCodes || {});
       return (map && map._seatPhase === `DA_RAI_DE`) ? `DA_RAI_DE` : `CHON_CHO`;
+    }
+
+    function isLateSeatAllowedForStudent(stu) {
+      if (!stu || !stu.lop || !stu.taiKhoan) return false;
+      const cfg = findClassConfig(stu.lop);
+      const lateMap = (cfg && cfg.soDoGhe && cfg.soDoGhe._lateAllowed) ? cfg.soDoGhe._lateAllowed : null;
+      if (!lateMap || typeof lateMap !== `object`) return false;
+      const tk = String(stu.taiKhoan).trim().toLowerCase();
+      return Boolean(lateMap[tk]);
     }
 
     function renderStudentSavedSeatCard() {
@@ -5070,10 +5367,21 @@
           if (btnView) { btnView.className = `btn btn-secondary btn-sm`; btnView.textContent = `✏️ Đổi / Cập nhật lại chỗ ngồi`; }
         }
       } else {
+        const lateAllowed = isDealt && isLateSeatAllowedForStudent(stu);
         if (txtEl) txtEl.textContent = `Chưa lưu vị trí bàn ngồi`;
-        if (badgeEl) { badgeEl.className = `badge badge-warning`; badgeEl.textContent = `Chưa chọn chỗ`; }
-        if (subEl) subEl.textContent = `Em mở sơ đồ lớp, chạm đúng bàn đang ngồi rồi bấm Lưu chỗ ngồi trước khi vào thi ở Bước 2.`;
-        if (btnView) { btnView.className = `btn btn-primary btn-sm`; btnView.textContent = `🪑 Mở sơ đồ chọn & lưu chỗ ngồi`; }
+        if (lateAllowed) {
+          if (badgeEl) { badgeEl.className = `badge badge-emerald`; badgeEl.textContent = `🔓 Được cấp quyền vào muộn`; }
+          if (subEl) subEl.textContent = `Giáo viên đã cấp quyền riêng cho em chọn ghế sau khi rải đề. Em mở sơ đồ, chọn 1 ghế trống, lưu lại rồi bấm "Bước 2: Vào phòng thi" ngay!`;
+          if (btnView) { btnView.className = `btn btn-emerald btn-sm`; btnView.textContent = `🔓 Chọn ghế trống & Vào thi cùng lớp`; }
+        } else if (isDealt) {
+          if (badgeEl) { badgeEl.className = `badge badge-error`; badgeEl.textContent = `🔒 Lớp đã rải đề`; }
+          if (subEl) subEl.textContent = `Lớp đã rải đề thi xong nhưng em chưa lưu chỗ. Em báo giáo viên bấm "Cấp quyền vào muộn" cho em để vào thi cùng lớp nhé!`;
+          if (btnView) { btnView.className = `btn btn-secondary btn-sm`; btnView.textContent = `🗺 Xem sơ đồ phòng thi`; }
+        } else {
+          if (badgeEl) { badgeEl.className = `badge badge-warning`; badgeEl.textContent = `Chưa chọn chỗ`; }
+          if (subEl) subEl.textContent = `Em mở sơ đồ lớp, chạm đúng bàn đang ngồi rồi bấm Lưu chỗ ngồi trước khi vào thi ở Bước 2.`;
+          if (btnView) { btnView.className = `btn btn-primary btn-sm`; btnView.textContent = `🪑 Mở sơ đồ chọn & lưu chỗ ngồi`; }
+        }
       }
     }
 
@@ -5083,8 +5391,13 @@
       const stu = getCurrentStudent();
       if (!stu) return;
       if (getSeatPhaseForClass(stu.lop) === `DA_RAI_DE`) {
-        showToast(`Giáo viên đã xác nhận vị trí & rải đề xong — không thể tự đổi ghế nữa!`);
-        return;
+        const alreadySeated = Boolean(getSavedSeatForStudent(stu));
+        if (alreadySeated || !isLateSeatAllowedForStudent(stu)) {
+          showToast(alreadySeated
+            ? `Giáo viên đã xác nhận vị trí & rải đề xong — không thể tự đổi ghế nữa!`
+            : `Lớp đã rải đề — em báo giáo viên bấm "Cấp quyền vào muộn" để em chọn ghế và vào thi cùng lớp nhé!`);
+          return;
+        }
       }
       const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
       if (roundLocks[seatId] && roundLocks[seatId].taiKhoan !== stu.taiKhoan) {
@@ -5283,6 +5596,7 @@
       let timeLeftSec = Math.max(5, totalSec - elapsed);
       let initMcq = Object.assign({}, (cloudSessionDraft && cloudSessionDraft.answersMcq) || {}, (restored && restored.answersMcq) || {});
       let initTf = Object.assign({}, (cloudSessionDraft && cloudSessionDraft.answersTf) || {}, (restored && restored.answersTf) || {});
+      let initShort = Object.assign({}, (cloudSessionDraft && cloudSessionDraft.answersShort) || {}, (restored && restored.answersShort) || {});
       let initViolations = Math.max(Number((cloudSessionDraft && cloudSessionDraft.violations) || 0), Number((restored && restored.violations) || 0));
       let initQIdx = Number((restored && restored.currentQuestionIdx) || (cloudSessionDraft && cloudSessionDraft.currentQuestionIdx) || 0);
 
@@ -5295,6 +5609,7 @@
         currentQuestionIdx: Math.max(0, Math.min(questions.length - 1, initQIdx)),
         answersMcq: initMcq,
         answersTf: initTf,
+        answersShort: initShort,
         startAtMs,
         dealtAt: dealtAtStamp,
         sharedEndAt: 0,
@@ -5472,6 +5787,7 @@
       let initViolations = 0;
       let initMcq = {};
       let initTf = {};
+      let initShort = {};
       let startAtMs = nowMs;
 
       let initReloginCount = cloudReloginCount;
@@ -5481,6 +5797,7 @@
       if (cloudSessionDraft && cloudSessionDraft.examCode === examCode) {
         initMcq = Object.assign({}, cloudSessionDraft.answersMcq || {});
         initTf = Object.assign({}, cloudSessionDraft.answersTf || {});
+        initShort = Object.assign({}, cloudSessionDraft.answersShort || {});
         initViolations = Math.max(initViolations, Number(cloudSessionDraft.violations || 0));
         initQIdx = Number(cloudSessionDraft.currentQuestionIdx || 0);
       }
@@ -5494,10 +5811,12 @@
         }
         initMcq = Object.assign({}, initMcq, restored.answersMcq || {});
         initTf = Object.assign({}, initTf, restored.answersTf || {});
-        initViolations = Math.max(initViolations, Number(restored.violations || 0) + 1);
+        initShort = Object.assign({}, initShort, restored.answersShort || {});
+        initViolations = isCloudRelogin ? 0 : Math.min(2, Math.max(initViolations, Number(restored.violations || 0) + 1));
         initReloginCount = Math.max(initReloginCount, Number(restored.reloginCount || 0) + (isCloudRelogin ? 0 : 1));
         if (typeof restored.currentQuestionIdx === `number`) initQIdx = restored.currentQuestionIdx;
       }
+      if (isCloudRelogin) initViolations = 0;
 
       activeExamRuntime = {
         examKey,
@@ -5508,6 +5827,7 @@
         currentQuestionIdx: Math.max(0, Math.min(questions.length - 1, initQIdx)),
         answersMcq: initMcq,
         answersTf: initTf,
+        answersShort: initShort,
         startAtMs,
         dealtAt: dealtAtStamp,
         sharedEndAt,
@@ -5515,6 +5835,7 @@
         appliedExtraMin: Number((liveCfg && liveCfg.soDoGhe && liveCfg.soDoGhe._extraTimeMin) || 0),
         violations: initViolations,
         reloginCount: initReloginCount,
+        isReloginSession: Boolean(isCloudRelogin || initReloginCount > 0),
         draftDirty: false,
         enteredFullscreen: Boolean(document.fullscreenElement || document.webkitFullscreenElement),
         initW: window.innerWidth,
@@ -5705,6 +6026,41 @@
           </div>
           ${prominentWarnBottom}
         </article>`;
+      } else if (q.type === 3) {
+        const curShort = String((activeExamRuntime.answersShort && activeExamRuntime.answersShort[q.id]) || ``);
+        const safeVal = curShort.replace(/"/g, `&quot;`);
+        cardHtml = `<article class="question-card" id="qcard-${q.id}">
+          ${prominentWarnTop}
+          <div class="q-header">
+            <span class="badge badge-primary" style="background:#f3e8ff; color:#6b21a8;">Phần III (Trả lời ngắn) • Câu ${q.id} (${curIdx + 1}/${total})</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="field-hint" id="shortHint_${q.id}">${curShort.trim() ? `Đã điền: ${curShort.trim()}` : `Chưa điền`}</span>
+              <button type="button" class="btn-report-q" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="reloadCurrentExamQuestion(this)" title="Tải lại hình ảnh và công thức của câu này nếu mạng chậm">🔄 Tải lại câu</button>
+              <button type="button" class="btn-report-q" id="btnRepQ_${q.id}" onclick="toggleQuestionReportBox(${q.id}, 3)">🚩 Báo lỗi</button>
+            </div>
+          </div>
+          <div id="repBoxQ_${q.id}" class="q-report-drawer hidden">
+            <div style="font-size:0.8rem; font-weight:700; color:#9a3412;">Báo lỗi Câu ${q.id} (Trả lời ngắn) cho giáo viên xử lý sau khi thi:</div>
+            <div class="q-report-chips">
+              <button type="button" class="q-report-chip active" onclick="pickReportReason(${q.id}, 'Đề sai / thiếu dữ kiện', this)">Đề sai / thiếu dữ kiện</button>
+              <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Đáp án chưa rõ định dạng', this)">Đáp án chưa rõ định dạng</button>
+              <button type="button" class="q-report-chip" onclick="pickReportReason(${q.id}, 'Lỗi ảnh / công thức', this)">Lỗi ảnh / công thức</button>
+            </div>
+            <input id="repNoteQ_${q.id}" type="text" class="field-input" style="min-height:38px; font-size:0.85rem;" placeholder="Ghi chú thêm (không bắt buộc)...">
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="submitQuestionErrorReport(${q.id}, 3)">Gửi báo lỗi</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleQuestionReportBox(${q.id}, 3)">Đóng</button>
+            </div>
+          </div>
+          <div class="q-title">${formatRichMathText(q.text)}</div>
+          ${buildImageHtml(q.imgId)}
+          <div style="margin-top:12px; padding:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px;">
+            <label for="shortAnsInp_${q.id}" style="display:block; font-size:0.84rem; font-weight:800; color:#334155; margin-bottom:6px;">✏️ Nhập đáp án trả lời ngắn của em:</label>
+            <input id="shortAnsInp_${q.id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="field-input mono" style="font-size:1.15rem; font-weight:800; min-height:48px; text-align:center; border-color:#7c3aed; background:#ffffff;" placeholder="VD: 12 hoặc -3,5 hoặc 2.5" value="${safeVal}" oninput="inputShortAnswer(${q.id}, this.value)">
+            <div class="field-hint" style="margin:6px 0 0; font-size:0.78rem; color:#475569;">Chấp nhận cả dấu chấm (<code>.</code>) và dấu phẩy (<code>,</code>) cho số thập phân. Hệ thống tự lưu ngay khi em gõ.</div>
+          </div>
+          ${prominentWarnBottom}
+        </article>`;
       } else {
         const tfState = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
         cardHtml = `<article class="question-card" id="qcard-${q.id}">
@@ -5804,6 +6160,9 @@
         let cls = ``;
         if (q.type === 1) {
           if (activeExamRuntime.answersMcq[q.id]) { cls = `done`; doneCount++; }
+        } else if (q.type === 3) {
+          const sVal = String((activeExamRuntime.answersShort && activeExamRuntime.answersShort[q.id]) || ``).trim();
+          if (sVal.length > 0) { cls = `done`; doneCount++; }
         } else {
           const arr = activeExamRuntime.answersTf[q.id] || [`-`, `-`, `-`, `-`];
           const filled = arr.filter(v => v === `Đ` || v === `S`).length;
@@ -5829,6 +6188,18 @@
         const hint = card.querySelector(`.field-hint`);
         if (hint) hint.textContent = `Đã chọn: ${key}`;
       }
+      renderExamQuickNav();
+    }
+
+    function inputShortAnswer(qId, val) {
+      if (!activeExamRuntime) return;
+      if (!activeExamRuntime.answersShort) activeExamRuntime.answersShort = {};
+      const cleaned = String(val === null || val === undefined ? `` : val);
+      if (cleaned.trim()) activeExamRuntime.answersShort[qId] = cleaned;
+      else delete activeExamRuntime.answersShort[qId];
+      saveExamRuntimeSnapshot();
+      const hint = document.getElementById(`shortHint_${qId}`);
+      if (hint) hint.textContent = cleaned.trim() ? `Đã điền: ${cleaned.trim()}` : `Chưa điền`;
       renderExamQuickNav();
     }
 
@@ -5885,6 +6256,13 @@
             rawScore += 0.5;
             correctItems++;
           }
+        } else if (q.type === 3) {
+          maxRawScore += 0.5;
+          const uShort = (rt.answersShort && rt.answersShort[q.id]) || ``;
+          if (isShortAnswerMatch(uShort, q.answer)) {
+            rawScore += 0.5;
+            correctItems++;
+          }
         } else {
           maxRawScore += 1.0;
           const userArr = rt.answersTf[q.id] || [`-`, `-`, `-`, `-`];
@@ -5915,7 +6293,7 @@
         score: Number(totalScore.toFixed(2)),
         violations: rt.violations,
         reloginCount: Number(rt.reloginCount || 0),
-        answers: { mcq: rt.answersMcq, tf: rt.answersTf }
+        answers: { mcq: rt.answersMcq, tf: rt.answersTf, short: rt.answersShort || {} }
       });
 
       // Hết phiên thi (thu bài tự động) -> tự động trả trạng thái học sinh về bình thường ("SanSang" như cũ), giữ nguyên ghế đã lưu
@@ -5951,7 +6329,8 @@
             score: Number(totalScore.toFixed(2)),
             violations: rt.violations,
             reloginCount: Number(rt.reloginCount || 0),
-            chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf })
+            isReloginSubmit: Boolean(rt.isReloginSession || Number(rt.reloginCount || 0) > 0),
+            chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf, short: rt.answersShort || {} })
           });
           if (resSub && Array.isArray(resSub.bangDiem)) appState.bangDiem = resSub.bangDiem;
           if (resSub && resSub.classConfigs) {
@@ -5971,7 +6350,7 @@
       }
 
       const submittedReviewPayload = {
-        round: appState.round,
+        round: rt.round || appState.round,
         examCode: rt.examCode,
         seatId: rt.seatId,
         score: Number(totalScore.toFixed(2)),
@@ -5980,7 +6359,8 @@
         autoSubmitted: Boolean(autoSubmitted),
         questions: rt.questions,
         answersMcq: rt.answersMcq || {},
-        answersTf: rt.answersTf || {}
+        answersTf: rt.answersTf || {},
+        answersShort: rt.answersShort || {}
       };
       try {
         localStorage.setItem(`phongthi_rev_${stu.taiKhoan}_${rt.examCode}`, JSON.stringify(submittedReviewPayload));
@@ -6166,7 +6546,8 @@
       if (!rt) return 0;
       const mcqCnt = Object.keys(rt.answersMcq || {}).length;
       const tfCnt = Object.values(rt.answersTf || {}).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length;
-      return mcqCnt + tfCnt;
+      const shortCnt = Object.values(rt.answersShort || {}).filter(v => String(v || ``).trim().length > 0).length;
+      return mcqCnt + tfCnt + shortCnt;
     }
 
     async function syncExamDraftToCloud(forceSync) {
@@ -6195,7 +6576,8 @@
           violations: Number(rt.violations || 0),
           currentQuestionIdx: Number(rt.currentQuestionIdx || 0),
           answersMcq: rt.answersMcq || {},
-          answersTf: rt.answersTf || {}
+          answersTf: rt.answersTf || {},
+          answersShort: rt.answersShort || {}
         });
         if (res && res.status === `success`) {
           if (activeExamRuntime && activeExamRuntime === rt) {
@@ -6234,7 +6616,8 @@
           reloginCount: Number(activeExamRuntime.reloginCount || 0),
           currentQuestionIdx: Number(activeExamRuntime.currentQuestionIdx || 0),
           answersMcq: activeExamRuntime.answersMcq,
-          answersTf: activeExamRuntime.answersTf
+          answersTf: activeExamRuntime.answersTf,
+          answersShort: activeExamRuntime.answersShort || {}
         }));
       } catch (e) {}
       // Đồng bộ nhanh ngẫu nhiên sau 3–6 giây khi có thay đổi đáp án (tránh nghẽn khi nhiều em bấm cùng lúc)
@@ -6439,6 +6822,179 @@
       if (tab === `errors`) renderAdminErrors();
     }
 
+    function selectAdminClassCard(lop) {
+      const sel = document.getElementById(`admClassFilter`);
+      if (sel) sel.value = lop;
+      changeAdminClass(lop);
+    }
+
+    function renderAdminClassCardsAndStepper() {
+      const grid = document.getElementById(`admClassCardsGrid`);
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const activeCls = clsFilterEl ? clsFilterEl.value : (appState.activeClass || `ALL`);
+      const cfgs = appState.classConfigs || {};
+
+      // Gom danh sách tất cả các lớp từ HocSinh
+      const classCounts = {};
+      (appState.students || []).forEach(s => {
+        const c = String(s.lop || ``).trim();
+        if (c) classCounts[c] = (classCounts[c] || 0) + 1;
+      });
+      const classList = Object.keys(classCounts).sort();
+
+      if (grid) {
+        const cardsHtml = classList.map(lop => {
+          const isSel = (activeCls === lop);
+          const cfg = findClassConfig(lop);
+          const phase = getSeatPhaseForClass(lop);
+          const lockKey = `${(cfg && cfg.nhomDe) || appState.round}__${lop}`;
+          const locks = (appState.seatLocks && appState.seatLocks[lockKey]) || {};
+          const seatedCount = Object.values(locks).filter(l => l && l.taiKhoan).length;
+
+          let statusBadge = `<span class="badge badge-neutral" style="font-size:0.7rem;">⚪ Sẵn sàng</span>`;
+          let subLine = `Bấm để vào lớp`;
+          if (cfg) {
+            if (cfg.trangThai === `DONG`) {
+              statusBadge = `<span class="badge badge-warning" style="font-size:0.7rem;">🔒 Đang khóa</span>`;
+            } else if (phase === `DA_RAI_DE`) {
+              statusBadge = `<span class="badge badge-emerald" style="font-size:0.7rem;">🟢 Đã rải đề</span>`;
+            } else {
+              statusBadge = `<span class="badge badge-info" style="font-size:0.7rem;">🪑 Chờ HS vô ghế</span>`;
+            }
+            subLine = `${cfg.nhomDe || appState.round} (${cfg.thoiGian || 15}p)`;
+          }
+          if (isSel) {
+            statusBadge = `<span style="font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.22); color:#fff;">${cfg ? (phase === `DA_RAI_DE` ? `🟢 Đã rải đề` : `🪑 Chờ vô ghế`) : `✓ Đang chọn`}</span>`;
+          }
+
+          return `<button type="button" class="adm-class-card ${isSel ? `selected` : ``}" onclick="selectAdminClassCard('${lop}')">
+            <div class="adm-cc-top">
+              <span class="adm-cc-name">Lớp ${lop}</span>
+              ${statusBadge}
+            </div>
+            <div class="adm-cc-sub">${subLine}</div>
+            <div class="adm-cc-meta">👥 ${classCounts[lop]} HS • 🪑 ${seatedCount} ghế đã lưu</div>
+          </button>`;
+        }).join(``);
+        grid.innerHTML = cardsHtml || `<div class="field-hint">Chưa có danh sách lớp từ bảng HocSinh.</div>`;
+      }
+
+      // Cập nhật trạng thái 4 bước trên Stepper
+      const p1 = document.getElementById(`admStepPill1`);
+      const p2 = document.getElementById(`admStepPill2`);
+      const p3 = document.getElementById(`admStepPill3`);
+      const p4 = document.getElementById(`admStepPill4`);
+      const s1 = document.getElementById(`admStepSub1`);
+      const s2 = document.getElementById(`admStepSub2`);
+      const s3 = document.getElementById(`admStepSub3`);
+      const s4 = document.getElementById(`admStepSub4`);
+
+      const hasClass = Boolean(activeCls && activeCls !== `ALL`);
+      const curCfg = hasClass ? findClassConfig(activeCls) : null;
+      const curPhase = hasClass ? getSeatPhaseForClass(activeCls) : `CHON_CHO`;
+      const isDealt = Boolean(curCfg && curPhase === `DA_RAI_DE`);
+
+      const setPill = (el, state) => {
+        if (!el) return;
+        el.classList.remove(`active`, `done`);
+        if (state) el.classList.add(state);
+      };
+
+      if (!hasClass) {
+        setPill(p1, `active`); setPill(p2, ``); setPill(p3, ``); setPill(p4, ``);
+        if (s1) s1.textContent = `Chọn 1 lớp bên dưới`;
+        if (s2) s2.textContent = `Chờ chọn lớp`;
+        if (s3) s3.textContent = `Chờ mở phòng`;
+        if (s4) s4.textContent = `Chờ rải đề`;
+      } else if (!curCfg) {
+        setPill(p1, `done`); setPill(p2, `active`); setPill(p3, ``); setPill(p4, ``);
+        if (s1) s1.textContent = `Đã vào Lớp ${activeCls}`;
+        if (s2) s2.textContent = `Chọn đợt thi & bấm Lưu`;
+        if (s3) s3.textContent = `Chưa mở phòng`;
+        if (s4) s4.textContent = `Chờ rải đề`;
+      } else if (!isDealt) {
+        setPill(p1, `done`); setPill(p2, `done`); setPill(p3, `active`); setPill(p4, ``);
+        if (s1) s1.textContent = `Đã vào Lớp ${activeCls}`;
+        if (s2) s2.textContent = `${curCfg.nhomDe || appState.round} (${curCfg.thoiGian || 15}p)`;
+        if (s3) s3.textContent = `HS đang chọn ghế...`;
+        if (s4) s4.textContent = `Sẵn sàng rải đề`;
+      } else {
+        setPill(p1, `done`); setPill(p2, `done`); setPill(p3, `done`); setPill(p4, `active`);
+        if (s1) s1.textContent = `Lớp ${activeCls}`;
+        if (s2) s2.textContent = `${curCfg.nhomDe || appState.round} (${curCfg.thoiGian || 15}p)`;
+        if (s3) s3.textContent = `Đã chốt vị trí`;
+        if (s4) s4.textContent = curCfg.trangThai === `DONG` ? `Đã rải đề (Đang khóa)` : `🟢 Đang thi trực tiếp`;
+      }
+    }
+
+    function renderAdminExamNotifHub() {
+      const hub = document.getElementById(`admExamNotifHub`);
+      const totalBadge = document.getElementById(`admNotifTotalBadge`);
+      const allClear = document.getElementById(`admNotifAllClear`);
+      const violBox = document.getElementById(`admNotifViolationsBox`);
+      const violList = document.getElementById(`admNotifViolationsList`);
+      const errBox = document.getElementById(`admNotifErrorsBox`);
+      const errList = document.getElementById(`admNotifErrorsList`);
+      const reloginBar = document.getElementById(`admReloginRequestsBar`);
+      const missingWrap = document.getElementById(`admMissingSeatsWrap`);
+      if (!hub) return;
+
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const roundLocks = appState.seatLocks[getActiveSeatLockKey()] || {};
+
+      // 1. Cảnh báo thoát màn hình trực tiếp từ sơ đồ ghế
+      const violators = Object.entries(roundLocks)
+        .filter(([seat, l]) => l && l.violations > 0 && (clsFilter === `ALL` || l.lop === clsFilter))
+        .map(([seat, l]) => ({ seat, hoTen: l.hoTen, lop: l.lop, violations: l.violations, status: l.status }));
+
+      if (violBox && violList) {
+        if (violators.length > 0) {
+          violBox.classList.remove(`hidden`);
+          violList.innerHTML = violators.map(v => `<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#ffffff; border:1px solid #fca5a5; font-size:0.78rem; font-weight:700; color:#b91c1c;">⚠️ ${v.hoTen} (${v.seat}) — Thoát ${v.violations} lần</span>`).join(``);
+        } else {
+          violBox.classList.add(`hidden`);
+          violList.innerHTML = ``;
+        }
+      }
+
+      // 2. Báo lỗi đề thi chưa xử lý
+      const pendingErrors = (Array.isArray(appState.errorReports) ? appState.errorReports : [])
+        .filter(r => r.status === `ChoXuLy` && (clsFilter === `ALL` || !r.lop || r.lop === clsFilter))
+        .slice(0, 5);
+
+      if (errBox && errList) {
+        if (pendingErrors.length > 0) {
+          errBox.classList.remove(`hidden`);
+          errList.innerHTML = pendingErrors.map(e => `<div style="background:#ffffff; border:1px solid #bfdbfe; border-radius:7px; padding:5px 8px; font-size:0.78rem;"><strong>Câu ${e.cau || `?`} (${e.examCode || ``})</strong> — ${e.hoTen || ``} (${e.lop || ``}): <span style="color:#1e3a8a;">${e.reason || ``}${e.note ? ` • ${e.note}` : ``}</span></div>`).join(``);
+        } else {
+          errBox.classList.add(`hidden`);
+          errList.innerHTML = ``;
+        }
+      }
+
+      // 3. Đếm tổng thông báo đang cần chú ý
+      const reloginCount = (reloginBar && !reloginBar.classList.contains(`hidden`))
+        ? Number((document.getElementById(`admReloginReqCount`) || {}).textContent?.replace(/\D/g, ``) || 1) : 0;
+      const hasMissing = Boolean(missingWrap && !missingWrap.classList.contains(`hidden`) && missingWrap.textContent.trim().length > 0);
+      const alertCount = reloginCount + violators.length + pendingErrors.length;
+
+      hub.classList.toggle(`has-alerts`, alertCount > 0);
+      if (allClear) allClear.classList.toggle(`hidden`, alertCount > 0 || hasMissing);
+      if (totalBadge) {
+        if (alertCount > 0) {
+          totalBadge.className = `badge badge-error`;
+          totalBadge.textContent = `${alertCount} thông báo cần chú ý`;
+        } else if (hasMissing) {
+          totalBadge.className = `badge badge-warning`;
+          totalBadge.textContent = `Đang chờ HS vào ghế`;
+        } else {
+          totalBadge.className = `badge badge-emerald`;
+          totalBadge.textContent = `Ổn định`;
+        }
+      }
+    }
+
     function renderAdminAll() {
       const clsFilterEl = document.getElementById(`admClassFilter`);
       const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
@@ -6479,6 +7035,8 @@
       renderAssignedClassSwitchers();
       renderAdminErrors();
       renderAdminConfessions();
+      renderAdminClassCardsAndStepper();
+      renderAdminExamNotifHub();
       const phBadge = document.getElementById(`admSeatPhaseBadge`);
       if (phBadge) {
         const curPhase = getSeatPhaseForClass(appState.activeClass);
@@ -6513,6 +7071,57 @@
       await persistState();
       renderAdminAll();
       showToast(`🔓 Đã mở cho học sinh lớp ${lop} kiểm tra và cập nhật lại vị trí bàn ngồi!`);
+    }
+
+    async function toggleLateSeatPermission(lop, tkOrAll, hoTen, allowFlag, btnEl) {
+      const cfg = findClassConfig(lop);
+      if (!cfg || !cfg.soDoGhe) {
+        showToast(`Lớp ${lop} chưa được ấn định phòng thi!`);
+        return;
+      }
+      if (!cfg.soDoGhe._lateAllowed || typeof cfg.soDoGhe._lateAllowed !== `object`) {
+        cfg.soDoGhe._lateAllowed = {};
+      }
+      const nowMs = Date.now();
+      let affectedText = hoTen || tkOrAll;
+      if (tkOrAll === `__ALL__`) {
+        const clsStudents = (appState.students || []).filter(s => s.lop === lop);
+        const seatMap = (appState.seatLocks && appState.seatLocks[`${cfg.nhomDe || appState.round}__${lop}`]) || {};
+        const seatedTks = new Set(Object.values(seatMap).map(l => String((l && l.taiKhoan) || ``).toLowerCase()));
+        let cnt = 0;
+        clsStudents.forEach(s => {
+          const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+          if (tk && !seatedTks.has(tk)) {
+            cfg.soDoGhe._lateAllowed[tk] = { grantedAt: nowMs, hoTen: s.hoTen || tk };
+            cnt++;
+          }
+        });
+        affectedText = `${cnt} học sinh chưa vào ghế`;
+      } else {
+        const tk = String(tkOrAll || ``).trim().toLowerCase();
+        if (!tk) return;
+        if (allowFlag) cfg.soDoGhe._lateAllowed[tk] = { grantedAt: nowMs, hoTen: hoTen || tk };
+        else delete cfg.soDoGhe._lateAllowed[tk];
+      }
+
+      if (btnEl) btnEl.disabled = true;
+      try {
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost(Object.assign({ action: `assignClassConfig`, lopApDung: lop }, cfg)).catch(() => null);
+          if (!res || res.status !== `success`) {
+            showToast(`⚠️ Chưa lưu được quyền vào muộn lên Google Sheet, thầy bấm lại nhé!`);
+            return;
+          }
+          if (res.classConfigs) mergeCloudConfigs(res, lop);
+        }
+        await persistState();
+        renderAdminAll();
+        showToast(allowFlag
+          ? `🔓 Đã cấp quyền vào ghế & thi cùng lớp ${lop} cho ${affectedText}!`
+          : `🔒 Đã thu hồi quyền vào muộn của ${affectedText}.`, 5000);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
     }
 
     async function confirmSeatsAndDealExams() {
@@ -7598,9 +8207,33 @@
       if (missWrap) {
         if (viewClass && viewClass !== `ALL` && missingStudents.length > 0) {
           missWrap.classList.remove(`hidden`);
-          const previewNames = missingStudents.slice(0, 12).map(s => s.hoTen).join(`, `);
-          const extra = missingStudents.length > 12 ? ` và ${missingStudents.length - 12} HS khác` : ``;
-          missWrap.innerHTML = `<strong>⚠️ Chưa lưu chỗ (${missingStudents.length} HS):</strong> ${previewNames}${extra}`;
+          if (isDealt) {
+            const lateMap = (cfgView && cfgView.soDoGhe && cfgView.soDoGhe._lateAllowed) ? cfgView.soDoGhe._lateAllowed : {};
+            const chipsHtml = missingStudents.map(s => {
+              const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+              const safeName = String(s.hoTen || tk).replace(/'/g, `\'`);
+              const isGranted = Boolean(lateMap[tk]);
+              if (isGranted) {
+                return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#dcfce7; border:1px solid #86efac; color:#166534; font-size:0.76rem; font-weight:700;">
+                  <span>✅ ${s.hoTen} (Đã cấp quyền)</span>
+                  <button type="button" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', false, this)" style="border:none; background:transparent; color:#b91c1c; font-weight:800; cursor:pointer; padding:0 2px;" title="Thu hồi quyền vào muộn">✕</button>
+                </span>`;
+              }
+              return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #fdba74; color:#9a3412; font-size:0.76rem; font-weight:700;">
+                <span>${s.hoTen}</span>
+                <button type="button" class="btn btn-emerald btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem;" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', true, this)">🔓 Cấp quyền vào thi cùng</button>
+              </span>`;
+            }).join(``);
+            missWrap.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+              <strong>⚠️ Chưa vào ghế sau khi rải đề (${missingStudents.length} HS) — Cấp quyền riêng để vào ghế &amp; thi cùng lớp:</strong>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem;" onclick="toggleLateSeatPermission('${viewClass}', '__ALL__', '', true, this)">🔓 Cấp quyền tất cả (${missingStudents.length} HS)</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:140px; overflow-y:auto;">${chipsHtml}</div>`;
+          } else {
+            const previewNames = missingStudents.slice(0, 12).map(s => s.hoTen).join(`, `);
+            const extra = missingStudents.length > 12 ? ` và ${missingStudents.length - 12} HS khác` : ``;
+            missWrap.innerHTML = `<strong>⚠️ Chưa lưu chỗ (${missingStudents.length} HS):</strong> ${previewNames}${extra}`;
+          }
         } else if (viewClass && viewClass !== `ALL` && clsStudents.length > 0) {
           missWrap.classList.remove(`hidden`);
           missWrap.innerHTML = `<span style="color:#059669; font-weight:700;">✅ 100% học sinh lớp ${viewClass} (${clsStudents.length}/${clsStudents.length}) đã lưu vị trí chỗ ngồi!</span>`;
@@ -9108,14 +9741,14 @@
       container.innerHTML = qs.map(q => `
         <div style="padding:var(--space-md); border:1px solid var(--outline-variant); border-radius:var(--rounded); background:var(--background);">
           <div style="display:flex; justify-content:space-between; gap:var(--space-sm); margin-bottom:6px;">
-            <span class="badge badge-primary">Câu ${q.id} (${q.type === 1 ? `Trắc nghiệm` : `Đúng/Sai`})</span>
+            <span class="badge badge-primary">Câu ${q.id} (${q.type === 3 ? `Trả lời ngắn` : (q.type === 1 ? `Trắc nghiệm` : `Đúng/Sai`)})</span>
             <span class="badge badge-emerald mono">Đáp án: ${q.answer || ``}</span>
           </div>
           <div style="margin-bottom:8px;">${formatRichMathText(q.text)}</div>
           ${buildImageHtml(q.imgId)}
-          <ul style="margin:6px 0; padding-left:1.25rem; font-size:0.875rem;">
+          ${q.type === 3 ? `` : `<ul style="margin:6px 0; padding-left:1.25rem; font-size:0.875rem;">
             ${(q.options || []).filter(Boolean).map((o, i) => `<li><strong>${q.type === 1 ? [`A`,`B`,`C`,`D`][i] : [`a`,`b`,`c`,`d`][i]}:</strong> ${formatRichMathText(o)}</li>`).join(``)}
-          </ul>
+          </ul>`}
           ${q.sol ? `<div class="field-hint">Giải thích: ${formatRichMathText(q.sol)}</div>` : ``}
         </div>
       `).join(``);
