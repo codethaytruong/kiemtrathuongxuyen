@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v19] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v20] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1919,6 +1919,80 @@
       border: 1px dashed #cbd5e1;
       border-radius: 10px;
     }
+
+    /* === CLASS-FIRST WORKSPACE (v20) === */
+    .adm-hub-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    .adm-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .adm-hub-class-tile {
+      text-align: left;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .adm-hub-class-tile:hover {
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.14);
+    }
+    .adm-hub-tile-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .adm-hub-tile-name { font-size: 1.25rem; font-weight: 800; color: #0f172a; }
+    .adm-hub-tile-stats { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.76rem; color: #475569; font-weight: 600; }
+    .adm-hub-tile-foot {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #2563eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .adm-ws-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.22);
+    }
+    .adm-ws-quick-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .adm-ws-qpill {
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .adm-ws-qpill:hover { background: rgba(255,255,255,0.24); }
+    .adm-ws-qpill.active { background: #ffffff; color: #1e3a8a; border-color: #ffffff; }
   </style>
 </head>
 <body>
@@ -2390,74 +2464,93 @@
       <button type="button" class="btn btn-primary btn-sm" onclick="saveGasUrlFromInput('admGasUrlInput')">Kết nối &amp; Đồng bộ 2 chiều</button>
     </div>
 
-    <!-- Segmented Admin Navigation Tabs (Đặt gọn trên cùng: Tab 1 là Phòng thi 4 bước) -->
-    <div class="tab-strip" role="tablist" style="margin-bottom:14px;">
-      <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">🏫 1. Phòng thi (4 Bước)</button>
-      <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">📊 2. Bảng điểm &amp; Chốt điểm</button>
-      <button type="button" class="tab-btn" id="tabBtnPreview" onclick="switchAdminTab('preview')">📄 3. Xem thử &amp; Tạo đề</button>
-      <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">👥 4. Tài khoản HS</button>
-      <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">📒 5. Sổ điểm HK1/HK2</button>
-      <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
-      <button type="button" class="tab-btn" id="tabBtnConfide" onclick="switchAdminTab('confide')">💌 7. Tâm sự <span id="admConfideBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
+    <!-- Dropdown đồng bộ ngầm để giữ tương thích 100% với mọi hàm lọc theo lớp -->
+    <select id="admClassFilter" class="hidden" onchange="changeAdminClass(this.value)">
+      <option value="ALL">Tất cả lớp</option>
+      <option value="12A5">Lớp 12A5</option>
+      <option value="11A9">Lớp 11A9</option>
+      <option value="11A4">Lớp 11A4</option>
+    </select>
+
+    <!-- ================= SẢNH CHỌN LỚP (MÀN HÌNH CHÍNH KHI VÀO ADMIN) ================= -->
+    <div id="admClassHubScreen" class="adm-hub-card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h3 style="margin:0; font-size:1.18rem; font-weight:800; color:#0f172a;">🏫 Chọn lớp để vào không gian quản trị riêng</h3>
+          <p class="field-hint" style="margin:4px 0 0; font-size:0.82rem;">Bấm vào bất kỳ lớp nào (VD: <strong>11A4</strong>) để mở đầy đủ: tạo &amp; xem đề thi, sơ đồ ghế, rải đề, thông báo kỳ thi, bài đã làm, cập nhật sổ điểm và danh sách học sinh của riêng lớp đó.</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="admSyncNotice" class="field-hint" style="margin:0; font-size:0.76rem;">Kho đề: đã đồng bộ với Google Drive &amp; Sheet.</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="enterAdminClassWorkspace('ALL')">🌐 Xem tổng hợp tất cả lớp</button>
+        </div>
+      </div>
+
+      <div id="admClassCardsGrid" class="adm-hub-grid"></div>
+
+      <div id="admAssignedClassesBar" class="adm-live-strip" style="margin-top:14px; margin-bottom:0;">
+        <span style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:#475569;">📡 Đang mở thi song song:</span>
+        <div id="admAssignedPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
     </div>
 
-    <!-- Tab 1: PHÒNG THI 4 BƯỚC (Vào lớp -> Chọn kỳ thi -> Đợi HS vô ghế -> Rải đề & Trung tâm thông báo) -->
-    <div id="admTabMatrix" class="classroom-wrapper" style="background:transparent; border:none; padding:0; box-shadow:none;">
-      <!-- Thanh tiến trình 4 bước trực quan -->
-      <div class="adm-stepper" id="admFlowStepper">
-        <div class="adm-step-pill active" id="admStepPill1">
-          <span class="adm-step-num">1</span>
-          <div class="adm-step-meta">
-            <span class="adm-step-title">🏫 Vào lớp</span>
-            <span class="adm-step-sub" id="admStepSub1">Chọn lớp cần coi thi</span>
+    <!-- ================= KHÔNG GIAN LÀM VIỆC RIÊNG CỦA TỪNG LỚP ================= -->
+    <div id="admClassWorkspace" class="hidden">
+      <!-- Banner Lớp đang làm việc + Chuyển lớp nhanh -->
+      <div class="adm-ws-banner">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#ffffff; border:1px solid rgba(255,255,255,0.35); font-weight:800;" onclick="exitAdminClassWorkspace()">⬅ Danh sách lớp</button>
+          <div>
+            <div id="admWsClassTitle" style="font-size:1.15rem; font-weight:800; line-height:1.2;">🏫 Lớp 11A4</div>
+            <div id="admWsClassSub" style="font-size:0.78rem; opacity:0.9;">Mọi tab bên dưới đang lọc riêng cho lớp này</div>
           </div>
         </div>
-        <div class="adm-step-pill" id="admStepPill2">
-          <span class="adm-step-num">2</span>
-          <div class="adm-step-meta">
-            <span class="adm-step-title">📝 Chọn kỳ thi</span>
-            <span class="adm-step-sub" id="admStepSub2">Đợt thi &amp; thời gian</span>
-          </div>
-        </div>
-        <div class="adm-step-pill" id="admStepPill3">
-          <span class="adm-step-num">3</span>
-          <div class="adm-step-meta">
-            <span class="adm-step-title">🪑 Đợi HS vô ghế</span>
-            <span class="adm-step-sub" id="admStepSub3">Theo dõi chỗ ngồi</span>
-          </div>
-        </div>
-        <div class="adm-step-pill" id="admStepPill4">
-          <span class="adm-step-num">4</span>
-          <div class="adm-step-meta">
-            <span class="adm-step-title">🚀 Rải đề &amp; Giám sát</span>
-            <span class="adm-step-sub" id="admStepSub4">Bắt đầu &amp; thông báo</span>
-          </div>
-        </div>
+        <div class="adm-ws-quick-pills" id="admWsQuickSwitch"></div>
       </div>
 
-      <!-- BƯỚC 1: VÀO LỚP (DANH SÁCH THẺ LỚP TRỰC QUAN) -->
-      <div class="adm-step-card" id="admStep1Card">
-        <div class="adm-step-card-head">
-          <div class="adm-step-card-title">
-            <span class="badge badge-primary">Bước 1</span>
-            <span>🏫 Vào lớp — Chọn lớp học để điều hành phòng thi</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="admSyncNotice" class="field-hint" style="margin:0; font-size:0.76rem;">Kho đề: đã đồng bộ với Google Drive &amp; Sheet.</span>
-            <select id="admClassFilter" class="field-select" style="width:auto; min-height:32px; padding:3px 10px; font-size:0.8rem;" onchange="changeAdminClass(this.value)">
-              <option value="ALL">Tất cả lớp (123 HS)</option>
-              <option value="12A5">Lớp 12A5 (44 HS)</option>
-              <option value="11A9">Lớp 11A9 (35 HS)</option>
-              <option value="11A4">Lớp 11A4 (44 HS)</option>
-            </select>
-          </div>
-        </div>
-        <div id="admClassCardsGrid" class="adm-class-grid"></div>
-        <div id="admAssignedClassesBar" class="adm-live-strip" style="margin-top:10px; margin-bottom:0;">
-          <span style="font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; color:#475569;">📡 Đang mở song song:</span>
-          <div id="admAssignedPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-        </div>
+      <!-- Toàn bộ 7 tính năng nằm riêng bên trong không gian của lớp đã chọn -->
+      <div class="tab-strip" role="tablist" style="margin-bottom:14px;">
+        <button type="button" class="tab-btn active" id="tabBtnMatrix" onclick="switchAdminTab('matrix')">🪑 1. Phòng thi &amp; Ghế</button>
+        <button type="button" class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">📊 2. Bài đã làm &amp; Chốt Sổ điểm</button>
+        <button type="button" class="tab-btn" id="tabBtnPreview" onclick="switchAdminTab('preview')">📄 3. Tạo &amp; Xem đề thi</button>
+        <button type="button" class="tab-btn" id="tabBtnGradebook" onclick="switchAdminTab('gradebook')">📒 4. Sổ điểm HK1/HK2</button>
+        <button type="button" class="tab-btn" id="tabBtnStudents" onclick="switchAdminTab('students')">👥 5. Học sinh lớp</button>
+        <button type="button" class="tab-btn" id="tabBtnErrors" onclick="switchAdminTab('errors')">🚩 6. Báo lỗi đề <span id="admErrorBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
+        <button type="button" class="tab-btn" id="tabBtnConfide" onclick="switchAdminTab('confide')">💌 7. Tâm sự <span id="admConfideBadge" class="badge badge-error hidden" style="margin-left:4px; padding:1px 6px; font-size:0.7rem;">0</span></button>
       </div>
+
+      <!-- Tab 1: PHÒNG THI CỦA LỚP (Chọn kỳ thi -> Đợi HS vô ghế -> Rải đề & Trung tâm thông báo) -->
+      <div id="admTabMatrix" class="classroom-wrapper" style="background:transparent; border:none; padding:0; box-shadow:none;">
+        <!-- Thanh tiến trình 4 bước trực quan -->
+        <div class="adm-stepper" id="admFlowStepper">
+          <div class="adm-step-pill done" id="admStepPill1" style="cursor:pointer;" onclick="exitAdminClassWorkspace()" title="Bấm để chọn lớp khác">
+            <span class="adm-step-num">✓</span>
+            <div class="adm-step-meta">
+              <span class="adm-step-title">🏫 Vào lớp</span>
+              <span class="adm-step-sub" id="admStepSub1">Đã vào lớp</span>
+            </div>
+          </div>
+          <div class="adm-step-pill" id="admStepPill2">
+            <span class="adm-step-num">2</span>
+            <div class="adm-step-meta">
+              <span class="adm-step-title">📝 Chọn kỳ thi</span>
+              <span class="adm-step-sub" id="admStepSub2">Đợt thi &amp; thời gian</span>
+            </div>
+          </div>
+          <div class="adm-step-pill" id="admStepPill3">
+            <span class="adm-step-num">3</span>
+            <div class="adm-step-meta">
+              <span class="adm-step-title">🪑 Đợi HS vô ghế</span>
+              <span class="adm-step-sub" id="admStepSub3">Theo dõi chỗ ngồi</span>
+            </div>
+          </div>
+          <div class="adm-step-pill" id="admStepPill4">
+            <span class="adm-step-num">4</span>
+            <div class="adm-step-meta">
+              <span class="adm-step-title">🚀 Rải đề &amp; Giám sát</span>
+              <span class="adm-step-sub" id="admStepSub4">Bắt đầu &amp; thông báo</span>
+            </div>
+          </div>
+        </div>
 
       <!-- BƯỚC 2: CHỌN KỲ THI & THỜI GIAN CHO LỚP ĐÃ VÀO -->
       <div class="adm-step-card" id="admStep2Card">
@@ -2914,6 +3007,7 @@
       </div>
       <div id="admConfideList" style="display:flex; flex-direction:column; gap:12px;"></div>
     </div>
+    </div><!-- /#admClassWorkspace -->
   </section>
 
   <!-- ================= 5. TV / PROJECTOR MODE (ZERO EXAM CODES!) ================= -->
@@ -6794,11 +6888,55 @@
       }
     }
 
+    let adminInClassWorkspace = false;
+
+    function syncAdminClassFilterOptions() {
+      const sel = document.getElementById(`admClassFilter`);
+      if (!sel) return;
+      const classSet = new Set();
+      (appState.students || []).forEach(s => {
+        const c = String(s.lop || ``).trim();
+        if (c) classSet.add(c);
+      });
+      const sorted = Array.from(classSet).sort();
+      const curVal = sel.value || appState.activeClass || `ALL`;
+      sel.innerHTML = `<option value="ALL">Tất cả lớp</option>` + sorted.map(c => `<option value="${c}">Lớp ${c}</option>`).join(``);
+      if (curVal === `ALL` || sorted.includes(curVal)) sel.value = curVal;
+    }
+
     function openAdminDashboard() {
       switchView(`adminView`);
+      syncAdminClassFilterOptions();
       syncAdminDropdowns();
+      updateAdminHubVisibility();
       switchAdminTab(adminActiveTab);
       renderAdminAll();
+    }
+
+    function updateAdminHubVisibility() {
+      const hub = document.getElementById(`admClassHubScreen`);
+      const ws = document.getElementById(`admClassWorkspace`);
+      if (hub) hub.classList.toggle(`hidden`, adminInClassWorkspace);
+      if (ws) ws.classList.toggle(`hidden`, !adminInClassWorkspace);
+    }
+
+    function enterAdminClassWorkspace(lop) {
+      adminInClassWorkspace = true;
+      syncAdminClassFilterOptions();
+      const sel = document.getElementById(`admClassFilter`);
+      if (sel) sel.value = lop;
+      // Tự điền sẵn tên lớp vào ô thêm học sinh mới trong Tab Học sinh
+      const newStuLop = document.getElementById(`newStuLop`);
+      if (newStuLop) newStuLop.value = (lop && lop !== `ALL`) ? lop : ``;
+      updateAdminHubVisibility();
+      changeAdminClass(lop);
+      switchAdminTab(adminActiveTab || `matrix`);
+    }
+
+    function exitAdminClassWorkspace() {
+      adminInClassWorkspace = false;
+      updateAdminHubVisibility();
+      renderAdminClassCardsAndStepper();
     }
 
     function switchAdminTab(tab) {
@@ -6820,21 +6958,20 @@
       });
       if (tab === `preview`) renderAdminPreview();
       if (tab === `errors`) renderAdminErrors();
+      if (tab === `confide`) renderAdminConfessions();
     }
 
     function selectAdminClassCard(lop) {
-      const sel = document.getElementById(`admClassFilter`);
-      if (sel) sel.value = lop;
-      changeAdminClass(lop);
+      enterAdminClassWorkspace(lop);
     }
 
     function renderAdminClassCardsAndStepper() {
+      syncAdminClassFilterOptions();
       const grid = document.getElementById(`admClassCardsGrid`);
       const clsFilterEl = document.getElementById(`admClassFilter`);
       const activeCls = clsFilterEl ? clsFilterEl.value : (appState.activeClass || `ALL`);
       const cfgs = appState.classConfigs || {};
 
-      // Gom danh sách tất cả các lớp từ HocSinh
       const classCounts = {};
       (appState.students || []).forEach(s => {
         const c = String(s.lop || ``).trim();
@@ -6842,41 +6979,72 @@
       });
       const classList = Object.keys(classCounts).sort();
 
+      // 1. Render các thẻ lớp lớn ở Sảnh chọn lớp (#admClassHubScreen)
       if (grid) {
         const cardsHtml = classList.map(lop => {
-          const isSel = (activeCls === lop);
           const cfg = findClassConfig(lop);
           const phase = getSeatPhaseForClass(lop);
           const lockKey = `${(cfg && cfg.nhomDe) || appState.round}__${lop}`;
           const locks = (appState.seatLocks && appState.seatLocks[lockKey]) || {};
           const seatedCount = Object.values(locks).filter(l => l && l.taiKhoan).length;
+          const pendingResults = (appState.bangDiem || []).filter(b => b.lop === lop).length;
+          const pendingErrs = (appState.errorReports || []).filter(e => e.status === `ChoXuLy` && e.lop === lop).length;
 
-          let statusBadge = `<span class="badge badge-neutral" style="font-size:0.7rem;">⚪ Sẵn sàng</span>`;
-          let subLine = `Bấm để vào lớp`;
+          let statusBadge = `<span class="badge badge-neutral" style="font-size:0.72rem;">⚪ Sẵn sàng</span>`;
+          let examLine = `Chưa mở phòng thi`;
           if (cfg) {
             if (cfg.trangThai === `DONG`) {
-              statusBadge = `<span class="badge badge-warning" style="font-size:0.7rem;">🔒 Đang khóa</span>`;
+              statusBadge = `<span class="badge badge-warning" style="font-size:0.72rem;">🔒 Đang khóa</span>`;
             } else if (phase === `DA_RAI_DE`) {
-              statusBadge = `<span class="badge badge-emerald" style="font-size:0.7rem;">🟢 Đã rải đề</span>`;
+              statusBadge = `<span class="badge badge-emerald" style="font-size:0.72rem;">🟢 Đang thi • Đã rải đề</span>`;
             } else {
-              statusBadge = `<span class="badge badge-info" style="font-size:0.7rem;">🪑 Chờ HS vô ghế</span>`;
+              statusBadge = `<span class="badge badge-info" style="font-size:0.72rem;">🪑 Chờ HS vô ghế</span>`;
             }
-            subLine = `${cfg.nhomDe || appState.round} (${cfg.thoiGian || 15}p)`;
-          }
-          if (isSel) {
-            statusBadge = `<span style="font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,0.22); color:#fff;">${cfg ? (phase === `DA_RAI_DE` ? `🟢 Đã rải đề` : `🪑 Chờ vô ghế`) : `✓ Đang chọn`}</span>`;
+            examLine = `📝 ${cfg.nhomDe || appState.round} (${cfg.thoiGian || 15}p)`;
           }
 
-          return `<button type="button" class="adm-class-card ${isSel ? `selected` : ``}" onclick="selectAdminClassCard('${lop}')">
-            <div class="adm-cc-top">
-              <span class="adm-cc-name">Lớp ${lop}</span>
+          return `<button type="button" class="adm-hub-class-tile" onclick="enterAdminClassWorkspace('${lop}')">
+            <div class="adm-hub-tile-head">
+              <span class="adm-hub-tile-name">🏫 Lớp ${lop}</span>
               ${statusBadge}
             </div>
-            <div class="adm-cc-sub">${subLine}</div>
-            <div class="adm-cc-meta">👥 ${classCounts[lop]} HS • 🪑 ${seatedCount} ghế đã lưu</div>
+            <div style="font-size:0.8rem; font-weight:700; color:#334155;">${examLine}</div>
+            <div class="adm-hub-tile-stats">
+              <span>👥 ${classCounts[lop]} HS</span>
+              <span>•</span>
+              <span>🪑 ${seatedCount} ghế</span>
+              ${pendingResults > 0 ? `<span>•</span><span style="color:#059669;">📊 ${pendingResults} bài chờ chốt</span>` : ``}
+              ${pendingErrs > 0 ? `<span>•</span><span style="color:#dc2626;">🚩 ${pendingErrs} báo lỗi</span>` : ``}
+            </div>
+            <div class="adm-hub-tile-foot">
+              <span>Phòng thi • Tạo đề • Sổ điểm • Bài làm</span>
+              <span>Vào lớp →</span>
+            </div>
           </button>`;
         }).join(``);
         grid.innerHTML = cardsHtml || `<div class="field-hint">Chưa có danh sách lớp từ bảng HocSinh.</div>`;
+      }
+
+      // 2. Cập nhật Banner Không gian lớp đang mở + Thanh chuyển lớp nhanh
+      const wsTitle = document.getElementById(`admWsClassTitle`);
+      const wsSub = document.getElementById(`admWsClassSub`);
+      const wsQuick = document.getElementById(`admWsQuickSwitch`);
+      if (wsTitle) {
+        wsTitle.textContent = (activeCls && activeCls !== `ALL`)
+          ? `🏫 KHÔNG GIAN LỚP ${activeCls} (${classCounts[activeCls] || 0} học sinh)`
+          : `🌐 TỔNG HỢP TẤT CẢ CÁC LỚP (${(appState.students || []).length} học sinh)`;
+      }
+      if (wsSub) {
+        const cfgCur = (activeCls && activeCls !== `ALL`) ? findClassConfig(activeCls) : null;
+        wsSub.textContent = (activeCls && activeCls !== `ALL`)
+          ? (cfgCur
+              ? `Đợt thi đang ấn định: ${cfgCur.nhomDe} (${cfgCur.thoiGian || 15} phút) • Mọi tab bên dưới hiển thị riêng cho lớp ${activeCls}`
+              : `Mọi tính năng (Tạo đề, Sơ đồ ghế, Bài đã làm, Sổ điểm, Học sinh, Báo lỗi) đang lọc riêng cho lớp ${activeCls}`)
+          : `Đang xem dữ liệu gộp của tất cả các lớp — chọn 1 lớp cụ thể để mở phòng thi và rải đề.`;
+      }
+      if (wsQuick) {
+        wsQuick.innerHTML = classList.map(lop => `<button type="button" class="adm-ws-qpill ${activeCls === lop ? `active` : ``}" onclick="enterAdminClassWorkspace('${lop}')">${lop}</button>`).join(``)
+          + `<button type="button" class="adm-ws-qpill ${activeCls === `ALL` ? `active` : ``}" onclick="enterAdminClassWorkspace('ALL')">Tất cả</button>`;
       }
 
       // Cập nhật trạng thái 4 bước trên Stepper
@@ -7793,8 +7961,11 @@
       }
       if (!listEl) return;
 
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
       const fVal = filterEl ? filterEl.value : `ALL`;
       const filtered = all.filter(c => {
+        if (clsFilter !== `ALL` && c.lop && c.lop !== clsFilter) return false;
         if (fVal === `Moi`) return c.status !== `DaXem`;
         if (fVal === `DaXem`) return c.status === `DaXem`;
         return true;
@@ -7971,8 +8142,11 @@
       }
       if (!listEl) return;
 
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
       const filterVal = filterEl ? filterEl.value : `ALL`;
       const filtered = all.filter(r => {
+        if (clsFilter !== `ALL` && r.lop && r.lop !== clsFilter) return false;
         if (filterVal === `ChoXuLy`) return r.status === `ChoXuLy`;
         if (filterVal === `DaCongDiem`) return r.status === `DaCongDiem`;
         if (filterVal === `DaXuLy`) return r.status !== `ChoXuLy` && r.status !== `DaCongDiem`;
@@ -8992,9 +9166,12 @@
     }
 
     async function switchMonitoredClass(lop) {
+      adminInClassWorkspace = true;
       appState.activeClass = lop;
       applyClassConfigToWorkspace(lop);
+      syncAdminClassFilterOptions();
       syncAdminDropdowns();
+      updateAdminHubVisibility();
       renderAssignedClassSwitchers();
       if (isCloudSyncEnabled()) {
         await pollLiveFromCloud();
