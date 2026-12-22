@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v13] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v14] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2719,11 +2719,11 @@
   </section>
 
     <div id="examWatermarkOverlay" class="exam-watermark hidden" aria-hidden="true"></div>
-  <div id="examPrivacyCurtain" class="exam-privacy-curtain hidden" onclick="hidePrivacyCurtain()">
+  <div id="examPrivacyCurtain" class="exam-privacy-curtain hidden" onclick="hidePrivacyCurtain(event)">
     <div style="font-size:2.5rem;">🔒</div>
     <h2 style="color:#f8fafc; font-size:1.35rem;">Nội dung bài thi đang được che bảo vệ</h2>
-    <p style="color:#94a3b8; max-width:44ch; margin:0;">Hệ thống tự động ẩn đề khi phát hiện rời màn hình hoặc thao tác chụp ảnh. Chạm vào đây để quay lại làm bài.</p>
-    <button type="button" class="btn btn-primary" onclick="hidePrivacyCurtain()">Quay lại làm bài</button>
+    <p style="color:#94a3b8; max-width:44ch; margin:0;">Hệ thống tự động ẩn đề khi phát hiện rời màn hình hoặc thao tác chụp ảnh. Chạm nút bên dưới để quay lại làm bài (và bật lại toàn màn hình).</p>
+    <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); hidePrivacyCurtain(event)">Quay lại làm bài</button>
   </div>
 
   <div id="toastBanner" class="toast-bar hidden" role="status"></div>
@@ -5182,6 +5182,8 @@
       const overlay = document.getElementById(`seatConnectingOverlay`);
       const ovTitle = document.getElementById(`seatConnectingTitle`);
       const ovSub = document.getElementById(`seatConnectingSub`);
+      // Kích hoạt Fullscreen NGAY LẬP TỨC trong sự kiện bấm nút (trước khi await mạng để trình duyệt không chặn)
+      tryEnterFullscreenSync();
       isStartingExamBusy = true;
       if (btn) { btn.disabled = true; btn.textContent = `⏳ Đang tải đề kiểm tra bù...`; }
       if (ovTitle) ovTitle.textContent = `⏳ Đang mở bài kiểm tra bù (${mk.round})...`;
@@ -5208,10 +5210,12 @@
             seatId: `THI_BU`
           });
           if (sessRes && sessRes.status === `already_submitted`) {
+            exitFullscreenSafely();
             showToast(sessRes.message || `⛔ Em đã hoàn thành bài kiểm tra bù này rồi!`, 6000);
             return;
           }
           if (sessRes && sessRes.status === `relogin_pending`) {
+            exitFullscreenSafely();
             showToast(sessRes.message || `⏳ Yêu cầu đăng nhập lại đã gửi tới giáo viên!`, 7000);
             return;
           }
@@ -5227,6 +5231,7 @@
         const fetched = await fetchQuestionsByColAK(examCode, targetRound, true);
         questions = fetched.questions;
       } catch (e) {
+        exitFullscreenSafely();
         showToast(`⚠️ Lỗi mạng khi tải đề kiểm tra bù, em bấm lại nhé!`);
         return;
       } finally {
@@ -5235,10 +5240,11 @@
         if (btn) { btn.disabled = false; btn.textContent = `🩺 Bắt đầu làm bài kiểm tra bù`; }
       }
       if (!questions || !questions.length) {
+        exitFullscreenSafely();
         showToast(`Không tìm thấy câu hỏi cho mã đề ${examCode} (${targetRound}), em báo giáo viên nhé!`);
         return;
       }
-      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      if (!isInFullscreen()) tryEnterFullscreenSync();
 
       const examKey = `phongthi_rt_${targetRound}_${dealtAtStamp}_${stu.taiKhoan}`;
       let restored = null;
@@ -5294,6 +5300,7 @@
       switchView(`examView`);
       applyExamWatermark(stu, `THI_BU`, examCode);
       renderExamQuestions();
+      verifyExamFullscreenAfterEnter();
 
       activeExamRuntime.timerId = setInterval(() => {
         if (!activeExamRuntime) return;
@@ -5332,6 +5339,8 @@
       const ovTitle = document.getElementById(`seatConnectingTitle`);
       const ovSub = document.getElementById(`seatConnectingSub`);
       const btn2 = document.getElementById(`btnStartExamStep2`);
+      // Kích hoạt Fullscreen NGAY LẬP TỨC trong sự kiện bấm nút (trước khi await mạng để Chrome/Edge/Android không chặn)
+      tryEnterFullscreenSync();
       isStartingExamBusy = true;
       if (btn2) { btn2.disabled = true; btn2.textContent = `⏳ Đang tải đề thi...`; }
       if (ovTitle) ovTitle.textContent = `⏳ Chờ kết nối tải đề thi (Ghế ${selectedSeatPending})...`;
@@ -5363,10 +5372,12 @@
               seatId: selectedSeatPending
             });
             if (sessRes && sessRes.status === `already_submitted`) {
+              exitFullscreenSafely();
               showToast(sessRes.message || `⛔ Em đã nộp bài trong phiên thi này rồi! Không thể vào thi lại lần 2.`, 6000);
               return;
             }
             if (sessRes && sessRes.status === `relogin_pending`) {
+              exitFullscreenSafely();
               showToast(sessRes.message || `⏳ Yêu cầu đăng nhập lại đã gửi tới giáo viên! Em chờ thầy bấm duyệt rồi bấm Vào thi lại nhé.`, 8000);
               return;
             }
@@ -5388,6 +5399,7 @@
         const fetched = await fetchQuestionsByColAK(examCode, targetRound, true);
         questions = fetched.questions;
       } catch (e) {
+        exitFullscreenSafely();
         showToast(`⚠ Lỗi tải đề do mạng chậm, em bấm "Bước 2: Bắt đầu vào thi" lại nhé!`);
         return;
       } finally {
@@ -5396,12 +5408,13 @@
         if (btn2) { btn2.disabled = false; btn2.textContent = `🚀 Bước 2: Bắt đầu vào thi`; }
       }
       if (!questions || !questions.length) {
+        exitFullscreenSafely();
         showToast(`Không tìm thấy câu hỏi cho mã đề ${examCode}, em báo giáo viên nhé!`);
         return;
       }
 
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
+      if (!isInFullscreen()) {
+        tryEnterFullscreenSync();
       }
 
       const examKey = `phongthi_rt_${targetRound}_${dealtAtStamp}_${stu.taiKhoan}`;
@@ -5420,6 +5433,7 @@
       if (sharedEndAt > 0) {
         const secShared = Math.floor((sharedEndAt - nowMs) / 1000);
         if (secShared <= 0) {
+          exitFullscreenSafely();
           showToast(`⛔ Đã hết thời gian làm bài chung của lớp!`);
           refreshStudentScheduleUI();
           return;
@@ -5526,6 +5540,7 @@
       switchView(`examView`);
       applyExamWatermark(stu, selectedSeatPending, examCode);
       renderExamQuestions();
+      verifyExamFullscreenAfterEnter();
 
       activeExamRuntime.timerId = setInterval(() => {
         if (!activeExamRuntime) return;
@@ -6014,11 +6029,73 @@
       if (exView) exView.classList.add(`blurred-shield`);
     }
 
-    function hidePrivacyCurtain() {
+    function isFullscreenSupported() {
+      const el = document.documentElement;
+      const hasApi = Boolean(el && (el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen));
+      const enabledFlag = (document.fullscreenEnabled !== undefined) ? document.fullscreenEnabled
+        : (document.webkitFullscreenEnabled !== undefined) ? document.webkitFullscreenEnabled
+        : (document.mozFullScreenEnabled !== undefined) ? document.mozFullScreenEnabled : true;
+      return Boolean(hasApi && enabledFlag);
+    }
+
+    function isInFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    }
+
+    function tryEnterFullscreenSync() {
+      if (!isFullscreenSupported() || isInFullscreen()) return false;
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (!req) return false;
+      try {
+        const ret = req.call(el);
+        if (ret && typeof ret.then === `function`) {
+          ret.then(() => {
+            if (activeExamRuntime) activeExamRuntime.enteredFullscreen = true;
+            const fsPrompt = document.getElementById(`examFsPrompt`);
+            if (fsPrompt) fsPrompt.classList.add(`hidden`);
+          }).catch(() => {});
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function exitFullscreenSafely() {
+      if (!isInFullscreen()) return;
+      const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+      if (ex) {
+        try { Promise.resolve(ex.call(document)).catch(() => {}); } catch (e) {}
+      }
+    }
+
+    function verifyExamFullscreenAfterEnter() {
+      setTimeout(() => {
+        if (!activeExamRuntime) return;
+        const fsPrompt = document.getElementById(`examFsPrompt`);
+        if (isInFullscreen()) {
+          activeExamRuntime.enteredFullscreen = true;
+          if (fsPrompt) fsPrompt.classList.add(`hidden`);
+        } else if (isFullscreenSupported()) {
+          if (fsPrompt) {
+            const sp = fsPrompt.querySelector(`span`);
+            if (sp) sp.textContent = `⚠ Chế độ toàn màn hình chưa được bật. Em bấm nút bên cạnh để vào toàn màn hình ngay!`;
+            fsPrompt.classList.remove(`hidden`);
+          }
+        }
+      }, 380);
+    }
+
+    function hidePrivacyCurtain(evt) {
+      if (evt && evt.stopPropagation) evt.stopPropagation();
       const curtain = document.getElementById(`examPrivacyCurtain`);
       const exView = document.getElementById(`examView`);
       if (curtain) curtain.classList.add(`hidden`);
       if (exView) exView.classList.remove(`blurred-shield`);
+      if (activeExamRuntime && isFullscreenSupported() && !isInFullscreen()) {
+        tryEnterFullscreenSync();
+      }
     }
 
     let cloudDraftPeriodicTimer = null;
@@ -6144,14 +6221,23 @@
     }
 
     function reenterFullscreen() {
+      if (!isFullscreenSupported()) {
+        const fsPrompt = document.getElementById(`examFsPrompt`);
+        if (fsPrompt) fsPrompt.classList.add(`hidden`);
+        return;
+      }
       const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
       if (req) {
-        Promise.resolve(req.call(el)).then(() => {
-          const fsPrompt = document.getElementById(`examFsPrompt`);
-          if (fsPrompt) fsPrompt.classList.add(`hidden`);
-          if (activeExamRuntime) activeExamRuntime.enteredFullscreen = true;
-        }).catch(() => {});
+        try {
+          Promise.resolve(req.call(el)).then(() => {
+            const fsPrompt = document.getElementById(`examFsPrompt`);
+            if (fsPrompt) fsPrompt.classList.add(`hidden`);
+            if (activeExamRuntime) activeExamRuntime.enteredFullscreen = true;
+          }).catch(() => {
+            showToast(`⚠️ Trình duyệt không cho bật toàn màn hình tự động, em bấm lại nút "Vào lại toàn màn hình" nhé.`);
+          });
+        } catch (e) {}
       }
     }
 
@@ -6173,19 +6259,25 @@
 
     function onFullscreenExitCheck() {
       if (!activeExamRuntime) return;
-      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const isFs = isInFullscreen();
       const fsPrompt = document.getElementById(`examFsPrompt`);
       if (isFs) {
         activeExamRuntime.enteredFullscreen = true;
         if (fsPrompt) fsPrompt.classList.add(`hidden`);
       } else if (activeExamRuntime.enteredFullscreen) {
-        if (fsPrompt) fsPrompt.classList.remove(`hidden`);
+        if (fsPrompt) {
+          const sp = fsPrompt.querySelector(`span`);
+          if (sp) sp.textContent = `⚠ Em vừa thoát chế độ toàn màn hình. Bấm nút bên cạnh để quay lại ngay!`;
+          fsPrompt.classList.remove(`hidden`);
+        }
         saveExamRuntimeSnapshot();
         recordAntiCheatViolation(`thoát chế độ toàn màn hình (Fullscreen)`);
       }
     }
     document.addEventListener(`fullscreenchange`, onFullscreenExitCheck);
     document.addEventListener(`webkitfullscreenchange`, onFullscreenExitCheck);
+    document.addEventListener(`mozfullscreenchange`, onFullscreenExitCheck);
+    document.addEventListener(`MSFullscreenChange`, onFullscreenExitCheck);
 
     // Chống chia đôi màn hình / cửa sổ nổi (Split-screen / Floating window)
     let splitCheckTimer = null;
@@ -6208,12 +6300,12 @@
       }, 450);
     });
 
-    // Chặn sao chép đề, menu chuột phải và phím tắt DevTools / in trang
-    [`copy`, `cut`, `paste`, `contextmenu`].forEach(evt => {
+    // Chặn sao chép đề, kéo thả ảnh/chữ, menu chuột phải và phím tắt DevTools / in trang / chụp màn hình
+    [`copy`, `cut`, `paste`, `contextmenu`, `dragstart`].forEach(evt => {
       document.addEventListener(evt, e => {
         if (activeExamRuntime) {
           e.preventDefault();
-          showToast(`Không được phép sao chép hoặc mở menu trong khi làm bài!`);
+          if (evt !== `dragstart`) showToast(`Không được phép sao chép hoặc mở menu trong khi làm bài!`);
         }
       });
     });
@@ -6222,16 +6314,23 @@
       if (!activeExamRuntime) return;
       const key = (e.key || ``).toLowerCase();
       const isDevTools = key === `f12` || (e.ctrlKey && e.shiftKey && [`i`, `j`, `c`].includes(key)) || (e.ctrlKey && key === `u`);
-      const isCopyPrint = (e.ctrlKey || e.metaKey) && [`c`, `v`, `x`, `p`, `s`, `a`].includes(key);
+      const isScreenshotKey = key === `printscreen` || e.keyCode === 44 || (e.shiftKey && e.metaKey && [`s`, `3`, `4`, `5`].includes(key));
+      const isPrintPage = (e.ctrlKey || e.metaKey) && key === `p`;
+      const isCopySave = (e.ctrlKey || e.metaKey) && [`c`, `v`, `x`, `s`, `a`].includes(key);
       if (isDevTools) {
         e.preventDefault();
         saveExamRuntimeSnapshot();
         recordAntiCheatViolation(`mở công cụ kiểm tra mã nguồn (DevTools)`);
-      } else if (isCopyPrint || key === `printscreen` || (e.shiftKey && e.metaKey && [`s`,`3`,`4`,`5`].includes(key))) {
+      } else if (isScreenshotKey || isPrintPage) {
         e.preventDefault();
         showPrivacyCurtain();
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(``).catch(() => {}); }
-        showToast(`Đã che màn hình và khóa thao tác sao chép / chụp ảnh trong giờ thi.`);
+        recordAntiCheatViolation(isPrintPage ? `thao tác in / xuất PDF đề thi` : `thao tác chụp màn hình`);
+      } else if (isCopySave) {
+        e.preventDefault();
+        showPrivacyCurtain();
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(``).catch(() => {}); }
+        showToast(`Đã che màn hình và khóa thao tác sao chép / lưu trang trong giờ thi.`);
       }
     });
 
@@ -6439,7 +6538,7 @@
         if (isCloudSyncEnabled()) {
           const res = await gasPost(Object.assign({ action: `assignClassConfig`, lopApDung: lop }, cfg)).catch(() => null);
           if (!res || res.status !== `success`) {
-            showToast(`⚠️ Chưa gửi được lệnh thu bài lên Google Sheet (${(res && res.message) || 'lỗi mạng'}) — thầy bấm lại giúp em nhé!`);
+            showToast(`⚠️ Chưa gửi được lệnh rải đề lên Google Sheet (${(res && res.message) || 'lỗi mạng'}) — thầy bấm lại giúp em nhé!`);
             return;
           }
           if (res.classConfigs) mergeCloudConfigs(res, lop);
@@ -8937,17 +9036,15 @@
     function closeTvProjector() {
       clearInterval(tvTimerInterval);
       tvTimerInterval = null;
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+      exitFullscreenSafely();
       openAdminDashboard();
     }
 
     function toggleTvFullscreen() {
-      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
+      if (!isInFullscreen()) {
+        tryEnterFullscreenSync();
+      } else {
+        exitFullscreenSafely();
       }
     }
 
