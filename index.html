@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v14] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v15] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2399,6 +2399,30 @@
           <button type="button" class="btn btn-secondary btn-sm" style="border-color:#c4b5fd; color:#5b21b6;" onclick="toggleAdminMakeupPanel()">🩺 Mở / Thu gọn bảng kiểm tra bù</button>
         </div>
         <div id="admMakeupActiveChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+        <div id="admMakeupSubmittedBox" class="hidden" style="margin-top:10px; padding:10px 12px; background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:10px;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <span style="font-size:0.82rem; font-weight:800; color:#065f46;">📥 BÀI THI BÙ ĐÃ NỘP — CHUYỂN SANG SỔ ĐIỂM (LÀM TRÒN 0,5):</span>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <label style="font-size:0.78rem; font-weight:700; color:#065f46;">Cột đích:</label>
+              <select id="admMakeupCommitCol" class="field-select" style="width:auto; min-height:30px; padding:3px 8px; font-size:0.8rem;">
+                <option value="TX1_HK1">TX1 (HK1)</option>
+                <option value="TX2_HK1">TX2 (HK1)</option>
+                <option value="TX3_HK1">TX3 (HK1)</option>
+                <option value="TX4_HK1">TX4 (HK1)</option>
+                <option value="GK1">GK1 (HK1)</option>
+                <option value="CK1">CK1 (HK1)</option>
+                <option value="TX1_HK2">TX1 (HK2)</option>
+                <option value="TX2_HK2">TX2 (HK2)</option>
+                <option value="TX3_HK2">TX3 (HK2)</option>
+                <option value="TX4_HK2">TX4 (HK2)</option>
+                <option value="GK2">GK2 (HK2)</option>
+                <option value="CK2">CK2 (HK2)</option>
+              </select>
+              <button type="button" class="btn btn-emerald btn-sm" id="btnCommitAllMakeup" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="commitMakeupRowsToGradebook(null, this)">✅ Chuyển tất cả sang Sổ điểm</button>
+            </div>
+          </div>
+          <div id="admMakeupSubmittedList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
         <div id="admMakeupPanelBody" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #c4b5fd; display:flex; flex-direction:column; gap:10px;">
           <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
             <label style="font-size:0.8rem; font-weight:700; color:#4c1d95;">Đợt thi bù:</label>
@@ -2451,7 +2475,10 @@
       <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:10px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
           <span style="font-size:0.8rem; font-weight:800; color:#065f46; text-transform:uppercase;">✅ Chốt 1, 2 hoặc nhiều bài vào 1 cột Sổ điểm:</span>
-          <div style="display:flex; gap:6px; align-items:center;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#5b21b6; background:#f5f3ff; border:1px solid #c4b5fd; padding:3px 9px; border-radius:999px; cursor:pointer;">
+              <input id="admResultsOnlyMakeupChk" type="checkbox" onchange="renderAdminResults()"> 🩺 Chỉ hiện bài thi bù
+            </label>
             <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="selectAllCommitRounds(true)">☑ Chọn tất cả</button>
             <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="selectAllCommitRounds(false)">☐ Bỏ chọn</button>
           </div>
@@ -7772,6 +7799,7 @@
     }
 
     function renderAdminMakeupActiveChips() {
+      renderAdminMakeupSubmittedBox();
       const wrap = document.getElementById(`admMakeupActiveChips`);
       if (!wrap) return;
       const list = Object.values(appState.makeupList || {});
@@ -7893,6 +7921,148 @@
         }
       } catch (e) {
         showToast(`⚠️ Lỗi mạng khi hủy kiểm tra bù!`);
+      }
+    }
+
+    function renderAdminMakeupSubmittedBox() {
+      const box = document.getElementById(`admMakeupSubmittedBox`);
+      const listEl = document.getElementById(`admMakeupSubmittedList`);
+      const colSel = document.getElementById(`admMakeupCommitCol`);
+      if (!box || !listEl) return;
+
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const makeupRows = (appState.bangDiem || [])
+        .map((r, idx) => ({ r, idx }))
+        .filter(({ r }) => {
+          if (String(r.seatId || ``).trim().toUpperCase() !== `THI_BU`) return false;
+          if (clsFilter !== `ALL` && r.lop !== clsFilter) return false;
+          return true;
+        });
+
+      if (colSel && !colSel.dataset.userChanged) {
+        const defCol = appState.targetCol || `TX1_HK1`;
+        if (Array.from(colSel.options).some(o => o.value === defCol)) colSel.value = defCol;
+        colSel.onchange = () => { colSel.dataset.userChanged = `1`; };
+      }
+
+      if (!makeupRows.length) {
+        box.classList.add(`hidden`);
+        listEl.innerHTML = ``;
+        return;
+      }
+      box.classList.remove(`hidden`);
+      listEl.innerHTML = makeupRows.map(({ r, idx }) => {
+        const rawSc = (r.adjustedScore !== undefined && r.adjustedScore !== null && !isNaN(Number(r.adjustedScore)))
+          ? Number(r.adjustedScore) : Number(r.score || 0);
+        const halfSc = Math.min(10, Math.max(0, Math.round((rawSc + 1e-9) * 2) / 2));
+        return `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#ffffff; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:0.82rem;">
+            <span class="badge badge-primary" style="background:#ede9fe; color:#5b21b6; font-size:0.72rem;">🩺 Thi bù</span>
+            <strong>${r.hoTen}</strong>
+            <span style="color:#64748b;">(${r.lop})</span>
+            <span class="mono" style="font-size:0.76rem; color:#475569;">${r.round} • ${r.examCode}</span>
+            <span class="badge badge-emerald" style="font-size:0.76rem;">Điểm gốc: ${rawSc.toFixed(2)} → Sổ điểm: ${halfSc.toFixed(1)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-emerald btn-sm" style="padding:4px 10px; min-height:30px; font-size:0.76rem;" onclick="commitMakeupRowsToGradebook(${idx}, this)">📥 Chuyển sang Sổ điểm</button>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px; min-height:30px; font-size:0.76rem;" onclick="deleteAdminBangDiemRow(${idx}, this)" title="Xóa bài thi bù này">🗑️</button>
+          </div>
+        </div>`;
+      }).join(``);
+    }
+
+    async function commitMakeupRowsToGradebook(singleIdx, btnEl, overrideCol) {
+      const colSel = document.getElementById(`admMakeupCommitCol`);
+      const targetCol = overrideCol || (colSel ? colSel.value : (appState.targetCol || `TX1_HK1`));
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+
+      let targetRows = [];
+      if (singleIdx !== null && singleIdx !== undefined) {
+        const row = appState.bangDiem && appState.bangDiem[singleIdx];
+        if (!row) {
+          showToast(`Không tìm thấy bài thi để chuyển sang Sổ điểm!`);
+          return;
+        }
+        targetRows = [{ r: row, idx: singleIdx }];
+      } else {
+        targetRows = (appState.bangDiem || [])
+          .map((r, idx) => ({ r, idx }))
+          .filter(({ r }) => String(r.seatId || ``).trim().toUpperCase() === `THI_BU` && (clsFilter === `ALL` || r.lop === clsFilter));
+      }
+
+      if (!targetRows.length) {
+        showToast(`Chưa có bài thi bù nào đã nộp để chuyển sang Sổ điểm!`);
+        return;
+      }
+
+      const byStu = {};
+      targetRows.forEach(({ r, idx }) => {
+        const inp = document.getElementById(`admResScore_${idx}`);
+        let rawSc = (r.adjustedScore !== undefined && r.adjustedScore !== null && !isNaN(Number(r.adjustedScore)))
+          ? Number(r.adjustedScore) : Number(r.score || 0);
+        if (inp && Number.isFinite(Number(inp.value))) rawSc = Number(inp.value);
+        const tk = String(r.taiKhoan || ``).trim().toLowerCase();
+        if (!byStu[tk]) byStu[tk] = { taiKhoan: tk, hoTen: r.hoTen, lop: r.lop, scores: [], rounds: [] };
+        byStu[tk].scores.push(rawSc);
+        const rd = String(r.round || ``).trim();
+        if (rd && !byStu[tk].rounds.includes(rd)) byStu[tk].rounds.push(rd);
+      });
+
+      const items = Object.values(byStu).map(entry => {
+        const best = Math.max(...entry.scores);
+        const roundedHalf = Math.min(10, Math.max(0, Math.round((best + 1e-9) * 2) / 2));
+        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: roundedHalf, rounds: entry.rounds };
+      });
+
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        const origTxt = btnEl.textContent;
+        btnEl.dataset.origTxt = origTxt;
+        btnEl.textContent = `⚠️ Bấm lại: Chuyển ${items.length} HS → ${targetCol}`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.textContent = btnEl.dataset.origTxt || origTxt;
+          }
+        }, 4500);
+        return;
+      }
+
+      const origTxt = (btnEl && btnEl.dataset.origTxt) || `📥 Chuyển sang Sổ điểm`;
+      if (btnEl) { btnEl.dataset.armed = `false`; btnEl.disabled = true; btnEl.textContent = `⏳ Đang chuyển...`; }
+      try {
+        if (!appState.diemTruong) appState.diemTruong = {};
+        items.forEach(it => {
+          const cur = appState.diemTruong[it.taiKhoan] || { taiKhoan: it.taiKhoan, hoTen: it.hoTen, lop: it.lop };
+          cur[targetCol] = it.score;
+          appState.diemTruong[it.taiKhoan] = cur;
+        });
+
+        const committedPairSet = new Set();
+        items.forEach(it => (it.rounds || []).forEach(rd => committedPairSet.add(`${it.taiKhoan}||${rd}`)));
+        appState.bangDiem = (appState.bangDiem || []).filter(b => {
+          const k = `${String(b.taiKhoan || ``).toLowerCase()}||${String(b.round || ``).trim()}`;
+          return !committedPairSet.has(k);
+        });
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `batchCommitToDiemTruong`,
+            targetCol: targetCol,
+            items: items
+          }).catch(() => null);
+          if (res && res.diemTruong) appState.diemTruong = res.diemTruong;
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+        }
+        await persistState();
+        renderAdminGradebook();
+        renderAdminResults();
+        renderAdminMakeupActiveChips();
+        showToast(`✅ Đã chuyển ${items.length} điểm thi bù (làm tròn 0,5) vào cột ${targetCol} của Sổ điểm!`, 5500);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
       }
     }
 
@@ -8565,6 +8735,7 @@
     }
 
     function renderAdminResults() {
+      renderAdminMakeupSubmittedBox();
       const tbody = document.getElementById(`admResultsBody`);
       const qInput = document.getElementById(`admSearchResult`);
       const clsFilterEl = document.getElementById(`admClassFilter`);
@@ -8619,10 +8790,13 @@
 
       const q = qInput ? qInput.value.trim().toLowerCase() : ``;
       const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const onlyMakeupChk = document.getElementById(`admResultsOnlyMakeupChk`);
+      const onlyMakeup = Boolean(onlyMakeupChk && onlyMakeupChk.checked);
 
       const indexedRows = (appState.bangDiem || []).map((r, idx) => ({ r, idx })).filter(({ r }) => {
         if (clsFilter !== `ALL` && r.lop !== clsFilter) return false;
-        if (selectedCommitRounds.size > 0 && !selectedCommitRounds.has(String(r.round || ``).trim())) return false;
+        if (onlyMakeup && String(r.seatId || ``).trim().toUpperCase() !== `THI_BU`) return false;
+        if (!onlyMakeup && selectedCommitRounds.size > 0 && !selectedCommitRounds.has(String(r.round || ``).trim())) return false;
         if (q && !String(r.hoTen || ``).toLowerCase().includes(q) && !String(r.taiKhoan || ``).toLowerCase().includes(q)) return false;
         return true;
       });
@@ -8652,7 +8826,7 @@
           <td>${r.lop}</td>
           <td><strong>${r.hoTen}</strong></td>
           <td class="mono">${r.taiKhoan}</td>
-          <td class="mono">${r.seatId} / ${r.examCode}</td>
+          <td class="mono">${String(r.seatId || ``).trim().toUpperCase() === `THI_BU` ? `<span class="badge badge-primary" style="background:#ede9fe; color:#5b21b6; font-size:0.72rem;">🩺 Thi bù</span>` : r.seatId} / ${r.examCode}</td>
           <td><span class="badge badge-neutral tabular" style="font-weight:700;">${rawSc.toFixed(2)} đ</span></td>
           <td>
             <div style="display:flex; align-items:center; gap:3px; flex-wrap:nowrap;">
@@ -8672,6 +8846,7 @@
           </td>
           <td>
             <div style="display:flex; gap:4px; flex-wrap:nowrap;">
+              <button type="button" class="btn btn-emerald btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.76rem;" onclick="commitMakeupRowsToGradebook(${idx}, this, (document.getElementById('admCommitTargetCol')||{}).value)" title="Chuyển riêng bài này sang cột Sổ điểm đang chọn (làm tròn 0,5)">📥 Sổ điểm</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="unlockStudentForRetake('${r.taiKhoan}', '${r.round}')">Mở thi lại</button>
               <button type="button" class="btn btn-danger btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.76rem;" onclick="deleteAdminBangDiemRow(${idx}, this)" title="Xóa bài thi thừa / trùng khỏi BangDiem">🗑️ Xóa</button>
             </div>
