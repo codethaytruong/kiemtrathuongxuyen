@@ -2751,7 +2751,7 @@
                   <option value="GK2">GK2 (HK2)</option>
                   <option value="CK2">CK2 (HK2)</option>
                 </select>
-                <button type="button" class="btn btn-emerald btn-sm" id="btnCommitAllMakeup" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="commitMakeupRowsToGradebook(null, this)">✅ Chuyển tất cả sang Sổ điểm</button>
+                <button type="button" class="btn btn-emerald btn-sm" id="btnCommitAllMakeup" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="commitAllMakeupItemsToGradebook(this, 'admMakeupCommitCol')">✅ Chuyển tất cả sang Sổ điểm</button>
               </div>
             </div>
             <div id="admMakeupSubmittedList" style="display:flex; flex-direction:column; gap:6px;"></div>
@@ -2829,7 +2829,7 @@
               <option value="TrungBinh05">⚖️ Trung bình (làm tròn 0,5)</option>
             </select>
             <span style="font-size:0.8rem; color:#065f46; font-weight:700;">→ lưu vào cột:</span>
-            <select id="admCommitTargetCol" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; width:auto;" onchange="updateCommitSummaryText()">
+            <select id="admCommitTargetCol" class="field-select" style="min-height:34px; padding:4px 10px; font-size:0.84rem; width:auto;" onchange="updateCommitSummaryText(); renderAdminMakeupSubmittedBox();">
               <option value="TX1_HK1">TX1 (HK1)</option>
               <option value="TX2_HK1">TX2 (HK1)</option>
               <option value="TX3_HK1">TX3 (HK1)</option>
@@ -2847,6 +2847,16 @@
           </div>
           <button type="button" class="btn btn-emerald btn-sm" id="btnCommitScoresToGb" onclick="commitFilteredExamScoresToGradebook(this)">✅ Chốt &amp; Lưu sang Sổ điểm</button>
         </div>
+      </div>
+      <div id="admResultsMakeupFromHsBox" class="hidden" style="background:#f5f3ff; border:1.5px solid #c4b5fd; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div>
+            <span style="font-size:0.84rem; font-weight:800; color:#5b21b6; text-transform:uppercase;">🩺 Học sinh đã thi bù (từ BangDiem &amp; cột THI_BU trong HocSinh)</span>
+            <div class="field-hint" style="margin:2px 0 0; font-size:0.76rem; color:#6d28d9;">Xem điểm, chỉnh sửa trực tiếp và cập nhật thẳng vào cột Sổ điểm đang chọn ở trên (tự làm tròn 0,5).</div>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="commitAllMakeupItemsToGradebook(this, 'admCommitTargetCol')">✅ Cập nhật tất cả thi bù → Sổ điểm</button>
+        </div>
+        <div id="admResultsMakeupFromHsList" style="display:flex; flex-direction:column; gap:6px;"></div>
       </div>
       <div style="background:#eef2ff; border:1px solid #c7d2fe; border-radius:12px; padding:12px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
@@ -4618,7 +4628,7 @@
       const q = qEl ? qEl.value.trim().toLowerCase() : ``;
 
       const list = appState.students.filter(s => {
-        if (clsFilter !== `ALL` && s.lop !== clsFilter) return false;
+        if (clsFilter !== `ALL` && normalizeClassKey(s.lop) !== normalizeClassKey(clsFilter)) return false;
         if (q && !s.hoTen.toLowerCase().includes(q) && !s.taiKhoan.toLowerCase().includes(q)) return false;
         return true;
       });
@@ -6989,6 +6999,7 @@
           const seatedCount = Object.values(locks).filter(l => l && l.taiKhoan).length;
           const pendingResults = (appState.bangDiem || []).filter(b => b.lop === lop).length;
           const pendingErrs = (appState.errorReports || []).filter(e => e.status === `ChoXuLy` && e.lop === lop).length;
+          const makeupCnt = collectAdminMakeupSubmittedItems(lop).length;
 
           let statusBadge = `<span class="badge badge-neutral" style="font-size:0.72rem;">⚪ Sẵn sàng</span>`;
           let examLine = `Chưa mở phòng thi`;
@@ -8731,52 +8742,398 @@
       }
     }
 
-    function renderAdminMakeupSubmittedBox() {
-      const box = document.getElementById(`admMakeupSubmittedBox`);
-      const listEl = document.getElementById(`admMakeupSubmittedList`);
-      const colSel = document.getElementById(`admMakeupCommitCol`);
-      if (!box || !listEl) return;
+    const makeupScoreDrafts = {};
 
-      const clsFilterEl = document.getElementById(`admClassFilter`);
-      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
-      const makeupRows = (appState.bangDiem || [])
-        .map((r, idx) => ({ r, idx }))
-        .filter(({ r }) => {
-          if (String(r.seatId || ``).trim().toUpperCase() !== `THI_BU`) return false;
-          if (clsFilter !== `ALL` && r.lop !== clsFilter) return false;
-          return true;
-        });
+    function getMakeupDraftKey(item) {
+      return `${String(item.taiKhoan || ``).trim().toLowerCase()}||${item.source === `bangDiem` ? `bd_${item.bdIdx}` : `hs`}`;
+    }
 
-      if (colSel && !colSel.dataset.userChanged) {
-        const defCol = appState.targetCol || `TX1_HK1`;
-        if (Array.from(colSel.options).some(o => o.value === defCol)) colSel.value = defCol;
-        colSel.onchange = () => { colSel.dataset.userChanged = `1`; };
-      }
+    function collectAdminMakeupSubmittedItems(clsFilter) {
+      const normCls = clsFilter && clsFilter !== `ALL` ? normalizeClassKey(clsFilter) : `ALL`;
+      const stuByTk = {};
+      (appState.students || []).forEach(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        if (tk) stuByTk[tk] = s;
+      });
 
-      if (!makeupRows.length) {
-        box.classList.add(`hidden`);
-        listEl.innerHTML = ``;
-        return;
-      }
-      box.classList.remove(`hidden`);
-      listEl.innerHTML = makeupRows.map(({ r, idx }) => {
+      const items = [];
+      const seenTk = new Set();
+
+      // 1. Từ BangDiem (seatId === 'THI_BU' HOẶC học sinh đang mang nhãn ViTriNgoi === 'THI_BU')
+      (appState.bangDiem || []).forEach((r, idx) => {
+        const tk = String(r.taiKhoan || ``).trim().toLowerCase();
+        const stu = stuByTk[tk];
+        const isSeatMakeup = String(r.seatId || ``).trim().toUpperCase() === `THI_BU`;
+        const isStuMakeup = Boolean(stu && String(stu.viTriNgoi || ``).trim().toUpperCase() === `THI_BU`);
+        if (!isSeatMakeup && !isStuMakeup) return;
+        const lopVal = String(r.lop || (stu && stu.lop) || ``).trim();
+        if (normCls !== `ALL` && normalizeClassKey(lopVal) !== normCls) return;
+
         const rawSc = (r.adjustedScore !== undefined && r.adjustedScore !== null && !isNaN(Number(r.adjustedScore)))
           ? Number(r.adjustedScore) : Number(r.score || 0);
-        const halfSc = Math.min(10, Math.max(0, Math.round((rawSc + 1e-9) * 2) / 2));
-        return `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#ffffff; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px;">
+        items.push({
+          source: `bangDiem`,
+          bdIdx: idx,
+          taiKhoan: tk,
+          hoTen: r.hoTen || (stu && stu.hoTen) || tk,
+          lop: lopVal,
+          round: String(r.round || ``).trim(),
+          examCode: String(r.examCode || ``).trim(),
+          rawScore: rawSc,
+          hasScore: Number.isFinite(rawSc),
+          timestamp: r.timestamp || ``
+        });
+        if (tk) seenTk.add(tk);
+      });
+
+      // 2. Bổ sung từ danh sách HocSinh (cột ViTriNgoi === 'THI_BU' trên Google Sheet, kể cả khi BangDiem đã xóa/không có dòng)
+      (appState.students || []).forEach(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        if (!tk || seenTk.has(tk)) return;
+        if (String(s.viTriNgoi || ``).trim().toUpperCase() !== `THI_BU`) return;
+        const lopVal = String(s.lop || ``).trim();
+        if (normCls !== `ALL` && normalizeClassKey(lopVal) !== normCls) return;
+
+        const hasNum = (s.diemGanNhat !== null && s.diemGanNhat !== undefined && s.diemGanNhat !== `` && !isNaN(Number(s.diemGanNhat)));
+        const rawSc = hasNum ? Number(s.diemGanNhat) : null;
+        items.push({
+          source: `hocSinh`,
+          bdIdx: -1,
+          taiKhoan: tk,
+          hoTen: s.hoTen || tk,
+          lop: lopVal,
+          round: ``,
+          examCode: ``,
+          rawScore: rawSc,
+          hasScore: hasNum,
+          timestamp: ``
+        });
+        seenTk.add(tk);
+      });
+
+      return items;
+    }
+
+    function onMakeupScoreDraftChange(draftKey, valStr, previewId) {
+      makeupScoreDrafts[draftKey] = valStr;
+      const num = Number(valStr);
+      const pv = document.getElementById(previewId);
+      if (pv) {
+        if (valStr === `` || !Number.isFinite(num)) {
+          pv.textContent = `→ Sổ điểm: --`;
+        } else {
+          const half = Math.min(10, Math.max(0, Math.round((num + 1e-9) * 2) / 2));
+          pv.textContent = `→ Sổ điểm: ${half.toFixed(1)}`;
+        }
+      }
+    }
+
+    function nudgeMakeupDraftScore(draftKey, inputId, previewId, delta) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const cur = Number(inp.value);
+      const base = Number.isFinite(cur) ? cur : 0;
+      const next = Math.min(10, Math.max(0, Math.round((base + delta) * 100) / 100));
+      inp.value = next.toFixed(2);
+      onMakeupScoreDraftChange(draftKey, inp.value, previewId);
+    }
+
+    function renderMakeupItemsHtml(items, targetCol, prefix, colSelId) {
+      return items.map((item, i) => {
+        const draftKey = getMakeupDraftKey(item);
+        const safeKey = encodeURIComponent(draftKey);
+        const inputId = `${prefix}_sc_${i}`;
+        const previewId = `${prefix}_pv_${i}`;
+        const curValStr = Object.prototype.hasOwnProperty.call(makeupScoreDrafts, draftKey)
+          ? makeupScoreDrafts[draftKey]
+          : (item.hasScore ? Number(item.rawScore).toFixed(2) : ``);
+        const curNum = curValStr !== `` ? Number(curValStr) : NaN;
+        const halfSc = Number.isFinite(curNum)
+          ? Math.min(10, Math.max(0, Math.round((curNum + 1e-9) * 2) / 2))
+          : null;
+
+        const dtRec = (appState.diemTruong && appState.diemTruong[item.taiKhoan]) || null;
+        const existingColVal = (dtRec && dtRec[targetCol] !== undefined && dtRec[targetCol] !== `` && dtRec[targetCol] !== null)
+          ? dtRec[targetCol] : null;
+        const gbBadge = existingColVal !== null
+          ? `<span class="badge badge-emerald" style="font-size:0.72rem;">✅ ${targetCol}: ${existingColVal}</span>`
+          : `<span class="badge badge-warning" style="font-size:0.72rem; background:#fef3c7; color:#92400e;">⏳ Chưa có ở ${targetCol}</span>`;
+
+        const srcMeta = item.source === `bangDiem`
+          ? `<span class="mono" style="font-size:0.75rem; color:#475569;">${item.round || `Thi bù`}${item.examCode ? ` • ${item.examCode}` : ``}</span>`
+          : `<span class="badge badge-neutral" style="font-size:0.71rem; background:#f1f5f9; color:#475569;">Sheet HocSinh • THI_BU</span>`;
+
+        const extraBtn = item.source === `bangDiem`
+          ? `<button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px; min-height:30px; font-size:0.74rem;" onclick="deleteAdminBangDiemRow(${item.bdIdx}, this)" title="Xóa bài thi bù này khỏi BangDiem">🗑️</button>`
+          : `<button type="button" class="btn btn-secondary btn-sm" style="padding:4px 8px; min-height:30px; font-size:0.74rem;" onclick="clearMakeupSeatTag('${item.taiKhoan}', this)" title="Xóa nhãn THI_BU khỏi cột ViTriNgoi sau khi đã chốt điểm xong">🧹 Bỏ nhãn THI_BU</button>`;
+
+        return `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:#ffffff; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:0.82rem;">
             <span class="badge badge-primary" style="background:#ede9fe; color:#5b21b6; font-size:0.72rem;">🩺 Thi bù</span>
-            <strong>${r.hoTen}</strong>
-            <span style="color:#64748b;">(${r.lop})</span>
-            <span class="mono" style="font-size:0.76rem; color:#475569;">${r.round} • ${r.examCode}</span>
-            <span class="badge badge-emerald" style="font-size:0.76rem;">Điểm gốc: ${rawSc.toFixed(2)} → Sổ điểm: ${halfSc.toFixed(1)}</span>
+            <strong>${item.hoTen}</strong>
+            <span style="color:#64748b;">(${item.lop})</span>
+            <span class="mono" style="font-size:0.74rem; color:#64748b;">${item.taiKhoan}</span>
+            ${srcMeta}
+            ${gbBadge}
           </div>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <button type="button" class="btn btn-emerald btn-sm" style="padding:4px 10px; min-height:30px; font-size:0.76rem;" onclick="commitMakeupRowsToGradebook(${idx}, this)">📥 Chuyển sang Sổ điểm</button>
-            <button type="button" class="btn btn-danger btn-sm" style="padding:4px 8px; min-height:30px; font-size:0.76rem;" onclick="deleteAdminBangDiemRow(${idx}, this)" title="Xóa bài thi bù này">🗑️</button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px; min-height:30px; font-size:0.74rem; color:#b91c1c; font-weight:700;" onclick="nudgeMakeupDraftScore(decodeURIComponent('${safeKey}'), '${inputId}', '${previewId}', -0.5)" title="Trừ 0.5 điểm">-0.5</button>
+            <input id="${inputId}" type="number" step="0.25" min="0" max="10" value="${curValStr}" placeholder="Điểm" class="field-input tabular" style="width:72px; min-height:30px; padding:2px 6px; text-align:center; font-weight:800; font-size:0.84rem;" oninput="onMakeupScoreDraftChange(decodeURIComponent('${safeKey}'), this.value, '${previewId}')">
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px; min-height:30px; font-size:0.74rem; color:#047857; font-weight:700;" onclick="nudgeMakeupDraftScore(decodeURIComponent('${safeKey}'), '${inputId}', '${previewId}', 0.5)" title="Cộng 0.5 điểm">+0.5</button>
+            <span id="${previewId}" class="badge badge-emerald" style="font-size:0.75rem;">→ Sổ điểm: ${halfSc !== null ? halfSc.toFixed(1) : `--`}</span>
+            <button type="button" class="btn btn-emerald btn-sm" style="padding:4px 10px; min-height:30px; font-size:0.76rem;" onclick="commitSingleMakeupItemToGradebook(decodeURIComponent('${safeKey}'), '${inputId}', this, '${colSelId}')">📥 Cập nhật Sổ điểm</button>
+            ${extraBtn}
           </div>
         </div>`;
       }).join(``);
+    }
+
+    function renderAdminMakeupSubmittedBox() {
+      const box1 = document.getElementById(`admMakeupSubmittedBox`);
+      const listEl1 = document.getElementById(`admMakeupSubmittedList`);
+      const colSel1 = document.getElementById(`admMakeupCommitCol`);
+      const box2 = document.getElementById(`admResultsMakeupFromHsBox`);
+      const listEl2 = document.getElementById(`admResultsMakeupFromHsList`);
+      const colSel2 = document.getElementById(`admCommitTargetCol`);
+
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const items = collectAdminMakeupSubmittedItems(clsFilter);
+
+      if (colSel1 && !colSel1.dataset.userChanged) {
+        const defCol = appState.targetCol || `TX1_HK1`;
+        if (Array.from(colSel1.options).some(o => o.value === defCol)) colSel1.value = defCol;
+        colSel1.onchange = () => {
+          colSel1.dataset.userChanged = `1`;
+          renderAdminMakeupSubmittedBox();
+        };
+      }
+
+      const targetCol1 = colSel1 ? colSel1.value : (appState.targetCol || `TX1_HK1`);
+      const targetCol2 = colSel2 ? colSel2.value : (appState.targetCol || `TX1_HK1`);
+
+      // Render trong Tab 1 (Phòng thi & Ghế)
+      if (box1 && listEl1) {
+        const isEditing1 = Boolean(document.activeElement && box1.contains(document.activeElement) && document.activeElement.tagName === `INPUT`);
+        if (!isEditing1) {
+          if (!items.length) {
+            box1.classList.add(`hidden`);
+            listEl1.innerHTML = ``;
+          } else {
+            box1.classList.remove(`hidden`);
+            listEl1.innerHTML = renderMakeupItemsHtml(items, targetCol1, `mk1`, `admMakeupCommitCol`);
+          }
+        }
+      }
+
+      // Render trong Tab 2 (Bài đã làm & Chốt Sổ điểm)
+      if (box2 && listEl2) {
+        const isEditing2 = Boolean(document.activeElement && box2.contains(document.activeElement) && document.activeElement.tagName === `INPUT`);
+        if (!isEditing2) {
+          if (!items.length) {
+            box2.classList.add(`hidden`);
+            listEl2.innerHTML = ``;
+          } else {
+            box2.classList.remove(`hidden`);
+            listEl2.innerHTML = renderMakeupItemsHtml(items, targetCol2, `mk2`, `admCommitTargetCol`);
+          }
+        }
+      }
+    }
+
+    async function clearMakeupSeatTag(taiKhoan, btnEl) {
+      const tk = String(taiKhoan || ``).trim().toLowerCase();
+      if (!tk) return;
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        const orig = btnEl.textContent;
+        btnEl.dataset.origTxt = orig;
+        btnEl.textContent = `⚠️ Bấm lại để bỏ THI_BU`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.textContent = btnEl.dataset.origTxt || orig;
+          }
+        }, 4000);
+        return;
+      }
+      if (btnEl) { btnEl.dataset.armed = `false`; btnEl.disabled = true; btnEl.textContent = `⏳...`; }
+      try {
+        const stu = (appState.students || []).find(s => String(s.taiKhoan || ``).trim().toLowerCase() === tk);
+        if (stu) stu.viTriNgoi = ``;
+        if (isCloudSyncEnabled()) {
+          await gasPost({ action: `updateViTriNgoi`, taiKhoan: tk, viTriNgoi: `` }).catch(() => null);
+        }
+        await persistState();
+        renderAdminMakeupSubmittedBox();
+        renderAdminStudents();
+        renderAdminClassCardsAndStepper();
+        showToast(`✅ Đã xóa nhãn THI_BU khỏi cột ViTriNgoi của ${stu ? stu.hoTen : tk}.`);
+      } finally {
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    async function commitSingleMakeupItemToGradebook(draftKey, inputId, btnEl, colSelId) {
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const items = collectAdminMakeupSubmittedItems(clsFilter);
+      const item = items.find(it => getMakeupDraftKey(it) === draftKey);
+      if (!item) {
+        showToast(`Không tìm thấy học sinh thi bù để cập nhật Sổ điểm!`);
+        return;
+      }
+      const inp = document.getElementById(inputId);
+      const rawVal = inp ? Number(inp.value) : Number(item.rawScore);
+      if (!Number.isFinite(rawVal) || rawVal < 0 || rawVal > 10) {
+        showToast(`⚠️ Vui lòng nhập điểm hợp lệ từ 0 đến 10 trước khi cập nhật Sổ điểm!`);
+        if (inp) inp.focus();
+        return;
+      }
+      const colSel = document.getElementById(colSelId || `admMakeupCommitCol`);
+      const targetCol = (colSel && colSel.value) ? colSel.value : (appState.targetCol || `TX1_HK1`);
+      const roundedHalf = Math.min(10, Math.max(0, Math.round((rawVal + 1e-9) * 2) / 2));
+
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        const origTxt = btnEl.textContent;
+        btnEl.dataset.origTxt = origTxt;
+        btnEl.textContent = `⚠️ Bấm lại: Lưu ${roundedHalf.toFixed(1)} → ${targetCol}`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.textContent = btnEl.dataset.origTxt || origTxt;
+          }
+        }, 4500);
+        return;
+      }
+
+      const origTxt = (btnEl && btnEl.dataset.origTxt) || `📥 Cập nhật Sổ điểm`;
+      if (btnEl) { btnEl.dataset.armed = `false`; btnEl.disabled = true; btnEl.textContent = `⏳ Đang lưu...`; }
+      try {
+        const payloadItem = {
+          taiKhoan: item.taiKhoan,
+          hoTen: item.hoTen,
+          lop: item.lop,
+          score: roundedHalf,
+          rounds: item.round ? [item.round] : []
+        };
+        if (!appState.diemTruong) appState.diemTruong = {};
+        const cur = appState.diemTruong[item.taiKhoan] || { taiKhoan: item.taiKhoan, hoTen: item.hoTen, lop: item.lop };
+        cur[targetCol] = roundedHalf;
+        appState.diemTruong[item.taiKhoan] = cur;
+
+        if (item.source === `bangDiem` && item.round) {
+          const pairKey = `${item.taiKhoan}||${item.round}`;
+          appState.bangDiem = (appState.bangDiem || []).filter(b => `${String(b.taiKhoan || ``).toLowerCase()}||${String(b.round || ``).trim()}` !== pairKey);
+        }
+        delete makeupScoreDrafts[draftKey];
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `batchCommitToDiemTruong`,
+            targetCol: targetCol,
+            items: [payloadItem]
+          }).catch(() => null);
+          if (res && res.diemTruong) appState.diemTruong = res.diemTruong;
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+        }
+        await persistState();
+        renderAdminGradebook();
+        renderAdminResults();
+        renderAdminMakeupActiveChips();
+        showToast(`✅ Đã cập nhật điểm thi bù ${item.hoTen}: ${roundedHalf.toFixed(1)} vào cột ${targetCol}!`, 5000);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+      }
+    }
+
+    async function commitAllMakeupItemsToGradebook(btnEl, colSelId) {
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
+      const allItems = collectAdminMakeupSubmittedItems(clsFilter);
+      const colSel = document.getElementById(colSelId || `admMakeupCommitCol`);
+      const targetCol = (colSel && colSel.value) ? colSel.value : (appState.targetCol || `TX1_HK1`);
+
+      const byStu = {};
+      allItems.forEach((item, i) => {
+        const draftKey = getMakeupDraftKey(item);
+        const inp1 = document.getElementById(`mk1_sc_${i}`);
+        const inp2 = document.getElementById(`mk2_sc_${i}`);
+        let rawSc = item.rawScore;
+        if (Object.prototype.hasOwnProperty.call(makeupScoreDrafts, draftKey) && makeupScoreDrafts[draftKey] !== ``) {
+          rawSc = Number(makeupScoreDrafts[draftKey]);
+        } else if (colSelId === `admCommitTargetCol` && inp2 && inp2.value !== ``) {
+          rawSc = Number(inp2.value);
+        } else if (inp1 && inp1.value !== ``) {
+          rawSc = Number(inp1.value);
+        }
+        if (!Number.isFinite(rawSc) || rawSc < 0 || rawSc > 10) return;
+        const tk = item.taiKhoan;
+        if (!byStu[tk]) byStu[tk] = { taiKhoan: tk, hoTen: item.hoTen, lop: item.lop, scores: [], rounds: [] };
+        byStu[tk].scores.push(rawSc);
+        if (item.round && !byStu[tk].rounds.includes(item.round)) byStu[tk].rounds.push(item.round);
+      });
+
+      const items = Object.values(byStu).map(entry => {
+        const best = Math.max(...entry.scores);
+        const roundedHalf = Math.min(10, Math.max(0, Math.round((best + 1e-9) * 2) / 2));
+        return { taiKhoan: entry.taiKhoan, hoTen: entry.hoTen, lop: entry.lop, score: roundedHalf, rounds: entry.rounds };
+      });
+
+      if (!items.length) {
+        showToast(`Chưa có học sinh thi bù nào có điểm hợp lệ để chuyển sang Sổ điểm!`);
+        return;
+      }
+
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        const origTxt = btnEl.textContent;
+        btnEl.dataset.origTxt = origTxt;
+        btnEl.textContent = `⚠️ Bấm lại: Chuyển ${items.length} HS → ${targetCol}`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.textContent = btnEl.dataset.origTxt || origTxt;
+          }
+        }, 4500);
+        return;
+      }
+
+      const origTxt = (btnEl && btnEl.dataset.origTxt) || `✅ Chuyển tất cả sang Sổ điểm`;
+      if (btnEl) { btnEl.dataset.armed = `false`; btnEl.disabled = true; btnEl.textContent = `⏳ Đang chuyển...`; }
+      try {
+        if (!appState.diemTruong) appState.diemTruong = {};
+        items.forEach(it => {
+          const cur = appState.diemTruong[it.taiKhoan] || { taiKhoan: it.taiKhoan, hoTen: it.hoTen, lop: it.lop };
+          cur[targetCol] = it.score;
+          appState.diemTruong[it.taiKhoan] = cur;
+        });
+
+        const committedPairSet = new Set();
+        items.forEach(it => (it.rounds || []).forEach(rd => committedPairSet.add(`${it.taiKhoan}||${rd}`)));
+        appState.bangDiem = (appState.bangDiem || []).filter(b => {
+          const k = `${String(b.taiKhoan || ``).toLowerCase()}||${String(b.round || ``).trim()}`;
+          return !committedPairSet.has(k);
+        });
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost({
+            action: `batchCommitToDiemTruong`,
+            targetCol: targetCol,
+            items: items
+          }).catch(() => null);
+          if (res && res.diemTruong) appState.diemTruong = res.diemTruong;
+          if (res && Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+        }
+        await persistState();
+        renderAdminGradebook();
+        renderAdminResults();
+        renderAdminMakeupActiveChips();
+        showToast(`✅ Đã cập nhật ${items.length} điểm thi bù (làm tròn 0,5) vào cột ${targetCol} của Sổ điểm!`, 5500);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+      }
     }
 
     async function commitMakeupRowsToGradebook(singleIdx, btnEl, overrideCol) {
@@ -8794,14 +9151,7 @@
         }
         targetRows = [{ r: row, idx: singleIdx }];
       } else {
-        targetRows = (appState.bangDiem || [])
-          .map((r, idx) => ({ r, idx }))
-          .filter(({ r }) => String(r.seatId || ``).trim().toUpperCase() === `THI_BU` && (clsFilter === `ALL` || r.lop === clsFilter));
-      }
-
-      if (!targetRows.length) {
-        showToast(`Chưa có bài thi bù nào đã nộp để chuyển sang Sổ điểm!`);
-        return;
+        return commitAllMakeupItemsToGradebook(btnEl, `admMakeupCommitCol`);
       }
 
       const byStu = {};
@@ -8837,7 +9187,7 @@
         return;
       }
 
-      const origTxt = (btnEl && btnEl.dataset.origTxt) || `📥 Chuyển sang Sổ điểm`;
+      const origTxt = (btnEl && btnEl.dataset.origTxt) || `📥 Sổ điểm`;
       if (btnEl) { btnEl.dataset.armed = `false`; btnEl.disabled = true; btnEl.textContent = `⏳ Đang chuyển...`; }
       try {
         if (!appState.diemTruong) appState.diemTruong = {};
@@ -8867,7 +9217,7 @@
         renderAdminGradebook();
         renderAdminResults();
         renderAdminMakeupActiveChips();
-        showToast(`✅ Đã chuyển ${items.length} điểm thi bù (làm tròn 0,5) vào cột ${targetCol} của Sổ điểm!`, 5500);
+        showToast(`✅ Đã chuyển ${items.length} bài thi (làm tròn 0,5) vào cột ${targetCol} của Sổ điểm!`, 5500);
       } finally {
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
       }
@@ -9603,9 +9953,15 @@
       const onlyMakeupChk = document.getElementById(`admResultsOnlyMakeupChk`);
       const onlyMakeup = Boolean(onlyMakeupChk && onlyMakeupChk.checked);
 
+      const makeupStuTkSet = new Set(
+        (appState.students || [])
+          .filter(s => String(s.viTriNgoi || ``).trim().toUpperCase() === `THI_BU`)
+          .map(s => String(s.taiKhoan || ``).trim().toLowerCase())
+      );
       const indexedRows = (appState.bangDiem || []).map((r, idx) => ({ r, idx })).filter(({ r }) => {
-        if (clsFilter !== `ALL` && r.lop !== clsFilter) return false;
-        if (onlyMakeup && String(r.seatId || ``).trim().toUpperCase() !== `THI_BU`) return false;
+        if (clsFilter !== `ALL` && normalizeClassKey(r.lop) !== normalizeClassKey(clsFilter)) return false;
+        const isRowMk = String(r.seatId || ``).trim().toUpperCase() === `THI_BU` || makeupStuTkSet.has(String(r.taiKhoan || ``).trim().toLowerCase());
+        if (onlyMakeup && !isRowMk) return false;
         if (!onlyMakeup && selectedCommitRounds.size > 0 && !selectedCommitRounds.has(String(r.round || ``).trim())) return false;
         if (q && !String(r.hoTen || ``).toLowerCase().includes(q) && !String(r.taiKhoan || ``).toLowerCase().includes(q)) return false;
         return true;
@@ -9955,7 +10311,12 @@
           <td><strong>${s.hoTen}</strong></td>
           <td class="mono">${s.taiKhoan}</td>
           <td class="mono">${s.matKhau}</td>
-          <td><span class="badge ${s.trangThai === `DaNop` ? `badge-emerald` : `badge-primary`}">${s.trangThai}</span></td>
+          <td>
+            <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
+              <span class="badge ${s.trangThai === `DaNop` ? `badge-emerald` : `badge-primary`}">${s.trangThai}</span>
+              ${String(s.viTriNgoi || ``).trim().toUpperCase() === `THI_BU` ? `<span class="badge badge-primary" style="background:#ede9fe; color:#5b21b6; font-size:0.72rem;">🩺 Thi bù${(s.diemGanNhat !== null && s.diemGanNhat !== undefined && s.diemGanNhat !== ``) ? `: ${Number(s.diemGanNhat).toFixed(2)} đ` : ``}</span>` : ``}
+            </div>
+          </td>
           <td><button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentPassword('${s.taiKhoan}')">Reset MK 123456</button></td>
         </tr>
       `).join(``);
