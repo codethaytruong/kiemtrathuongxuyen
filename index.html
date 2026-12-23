@@ -2872,6 +2872,28 @@
               <span><strong>🔦 Rèm trượt đọc từng dòng</strong><small>Phần chữ đề: kéo mở sáng từng dải dòng. Phần ảnh hình học: chạm giữ hiện FULL rõ nét; thả tay 0,35s tự che kín cả hai.</small></span>
             </label>
           </div>
+          <!-- v26: Phạm vi áp dụng các lớp bảo mật (Tự động chỉ iPhone/iPad hoặc chọn từng tài khoản) -->
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #c7d2fe;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <span style="font-size:0.79rem; font-weight:800; color:#312e81;">🎯 Áp dụng cho:</span>
+                <select id="secTargetModeSel" class="field-select" style="width:auto; min-height:34px; padding:4px 10px; font-size:0.82rem; font-weight:700;" onchange="onSecTargetModeChange()">
+                  <option value="all">🌐 Cả lớp</option>
+                  <option value="ios_only">🍎 Tự động chỉ iPhone / iPad (bỏ qua Android)</option>
+                  <option value="selected">👤 Chỉ các tài khoản được chọn</option>
+                </select>
+                <span id="secTargetCountBadge" class="badge badge-primary" style="font-size:0.74rem;">Áp dụng cả lớp</span>
+              </div>
+              <div id="secTargetTools" class="hidden" style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <input id="secTargetSearch" type="search" class="field-input" style="width:170px; min-height:30px; padding:3px 8px; font-size:0.78rem;" placeholder="Tìm tên / tài khoản..." oninput="renderSecTargetStudentList()">
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.75rem;" onclick="setAllSecTargetAccounts(true)">☑ Chọn hết</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.75rem;" onclick="setAllSecTargetAccounts(false)">☐ Bỏ hết</button>
+              </div>
+            </div>
+            <div id="secTargetStuBox" class="hidden" style="margin-top:8px; max-height:190px; overflow-y:auto; background:#ffffff; border:1px solid #cbd5e1; border-radius:9px; padding:8px;">
+              <div id="secTargetStuList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(195px, 1fr)); gap:6px;"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -7167,35 +7189,25 @@
       autoBlurIdle: true,
       antiOcrShield: true,
       overlayStallTrap: true,
-      spotlightMask: true
+      spotlightMask: true,
+      targetMode: `all`,
+      targetAccounts: []
     };
+    let adminSecTargetDraftSet = new Set();
+    let adminSecTargetDraftLop = ``;
     let examIdleBlurTimer = null;
     let examRafMonitorId = null;
     let examLastRafTs = 0;
     let lastTouchCancelWarnMs = 0;
 
-    const ABQ_HONESTY_QUOTES = [
-      `Một điểm số tự làm bằng sức mình luôn đáng giá hơn mười điểm đi vay.`,
-      `Trung thực trong phòng thi là bước đầu tiên để trưởng thành và tự tin.`,
-      `Tự học hôm nay chính là năng lực thật theo em suốt cả chặng đường dài.`,
-      `Đừng để công cụ nghĩ thay em — mỗi lần tự giải là một lần bộ não mạnh hơn.`,
-      `Sai một câu để hiểu bản chất còn quý hơn đúng nhờ chép mà không biết vì sao.`,
-      `Sự trung thực tạo nên lòng tự trọng và niềm tin từ thầy cô, bạn bè.`,
-      `Điểm số rồi sẽ qua đi, chỉ có kiến thức tự rèn luyện mới ở lại mãi với em.`,
-      `Dám làm bằng chính sức lực của mình đã là một chiến thắng lớn rồi.`,
-      `Thành công bền vững luôn bắt đầu từ những giờ tự học nghiêm túc và trung thực.`,
-      `Không ai có thể thi hộ cuộc đời em — hãy tập làm chủ bài thi của chính mình ngay lúc này.`,
-      `Đề thi không chỉ đo kiến thức Toán, mà còn rèn bản lĩnh và nhân cách của em.`,
-      `Kiên nhẫn suy nghĩ thêm một phút — biết đâu em sẽ tự tìm ra lời giải tuyệt vời!`
-    ];
-
-    function pickRandomAbqQuote(seedIdx) {
-      if (!ABQ_HONESTY_QUOTES.length) return `Trung thực là sức mạnh thật của người tự học.`;
-      const rand = Math.floor(Math.random() * ABQ_HONESTY_QUOTES.length);
-      return ABQ_HONESTY_QUOTES[(rand + (Number(seedIdx) || 0)) % ABQ_HONESTY_QUOTES.length];
+    function isIosDeviceClient() {
+      const ua = String(navigator.userAgent || ``);
+      const isIPhoneIPad = /iPhone|iPad|iPod/i.test(ua);
+      const isIPadOS = navigator.platform === `MacIntel` && Number(navigator.maxTouchPoints || 0) > 1;
+      return Boolean(isIPhoneIPad || isIPadOS);
     }
 
-    function getActiveSecurityConfig(overrideLop) {
+    function getRawSecurityConfig(overrideLop) {
       const stu = (typeof getCurrentStudent === `function`) ? getCurrentStudent() : null;
       const lop = overrideLop || (stu && stu.lop) || appState.activeClass || ``;
       const cfg = lop ? findClassConfig(lop) : null;
@@ -7206,29 +7218,151 @@
           autoBlurIdle: raw.autoBlurIdle !== false,
           antiOcrShield: raw.antiOcrShield !== false,
           overlayStallTrap: raw.overlayStallTrap !== false,
-          spotlightMask: raw.spotlightMask !== false
+          spotlightMask: raw.spotlightMask !== false,
+          targetMode: [`all`, `ios_only`, `selected`].includes(raw.targetMode) ? raw.targetMode : `all`,
+          targetAccounts: Array.isArray(raw.targetAccounts)
+            ? raw.targetAccounts.map(x => String(x || ``).trim().toLowerCase()).filter(Boolean)
+            : []
         };
       }
-      return Object.assign({}, DEFAULT_SEC_CFG);
+      return Object.assign({}, DEFAULT_SEC_CFG, { targetAccounts: [] });
+    }
+
+    function getActiveSecurityConfig(overrideLop) {
+      const raw = getRawSecurityConfig(overrideLop);
+      // Nếu đang ở giao diện học sinh làm bài -> kiểm tra phạm vi targetMode / targetAccounts
+      const isStudentCtx = Boolean(currentSession && currentSession.role === `student` && !overrideLop);
+      if (isStudentCtx) {
+        const myTk = String((currentSession && currentSession.taiKhoan) || ``).trim().toLowerCase();
+        const shouldSkip =
+          (raw.targetMode === `ios_only` && !isIosDeviceClient()) ||
+          (raw.targetMode === `selected` && !raw.targetAccounts.includes(myTk));
+        if (shouldSkip) {
+          return {
+            autoBlurIdle: false,
+            antiOcrShield: false,
+            overlayStallTrap: false,
+            spotlightMask: false,
+            targetMode: raw.targetMode,
+            targetAccounts: raw.targetAccounts,
+            bypassedForDevice: true
+          };
+        }
+      }
+      return raw;
+    }
+
+    function getActiveAdminSecLop() {
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      return (clsFilterEl && clsFilterEl.value && clsFilterEl.value !== `ALL`) ? clsFilterEl.value : appState.activeClass;
+    }
+
+    function onSecTargetModeChange() {
+      const sel = document.getElementById(`secTargetModeSel`);
+      const mode = sel ? sel.value : `all`;
+      const tools = document.getElementById(`secTargetTools`);
+      const box = document.getElementById(`secTargetStuBox`);
+      const showList = (mode === `selected`);
+      if (tools) tools.classList.toggle(`hidden`, !showList);
+      if (box) box.classList.toggle(`hidden`, !showList);
+      if (showList) renderSecTargetStudentList();
+      updateSecTargetCountBadge();
+    }
+
+    function updateSecTargetCountBadge() {
+      const badge = document.getElementById(`secTargetCountBadge`);
+      const sel = document.getElementById(`secTargetModeSel`);
+      if (!badge || !sel) return;
+      const mode = sel.value;
+      if (mode === `all`) {
+        badge.textContent = `Áp dụng cả lớp`;
+        badge.style.background = `#e0e7ff`;
+        badge.style.color = `#3730a3`;
+      } else if (mode === `ios_only`) {
+        badge.textContent = `Chỉ iPhone / iPad`;
+        badge.style.background = `#fef3c7`;
+        badge.style.color = `#92400e`;
+      } else {
+        const cnt = adminSecTargetDraftSet.size;
+        badge.textContent = cnt > 0 ? `Đã chọn ${cnt} tài khoản` : `Chưa chọn tài khoản nào`;
+        badge.style.background = cnt > 0 ? `#d1fae5` : `#fee2e2`;
+        badge.style.color = cnt > 0 ? `#065f46` : `#991b1b`;
+      }
+    }
+
+    function toggleSecTargetAccount(tk, checked) {
+      const k = String(tk || ``).trim().toLowerCase();
+      if (!k) return;
+      if (checked) adminSecTargetDraftSet.add(k);
+      else adminSecTargetDraftSet.delete(k);
+      updateSecTargetCountBadge();
+    }
+
+    function setAllSecTargetAccounts(checked) {
+      const lop = getActiveAdminSecLop();
+      const clsStudents = (appState.students || []).filter(s => !lop || lop === `ALL` || normalizeClassKey(s.lop) === normalizeClassKey(lop));
+      if (checked) {
+        clsStudents.forEach(s => {
+          const k = String(s.taiKhoan || ``).trim().toLowerCase();
+          if (k) adminSecTargetDraftSet.add(k);
+        });
+      } else {
+        adminSecTargetDraftSet.clear();
+      }
+      renderSecTargetStudentList();
+      updateSecTargetCountBadge();
+    }
+
+    function renderSecTargetStudentList() {
+      const listEl = document.getElementById(`secTargetStuList`);
+      if (!listEl) return;
+      const lop = getActiveAdminSecLop();
+      const qInp = document.getElementById(`secTargetSearch`);
+      const q = qInp ? qInp.value.trim().toLowerCase() : ``;
+      const clsStudents = (appState.students || []).filter(s => {
+        if (lop && lop !== `ALL` && normalizeClassKey(s.lop) !== normalizeClassKey(lop)) return false;
+        if (q && !String(s.hoTen || ``).toLowerCase().includes(q) && !String(s.taiKhoan || ``).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!clsStudents.length) {
+        listEl.innerHTML = `<div class="field-hint" style="margin:0; grid-column:1/-1;">Không tìm thấy học sinh phù hợp.</div>`;
+        return;
+      }
+      listEl.innerHTML = clsStudents.map(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        const isChk = adminSecTargetDraftSet.has(tk);
+        return `<label style="display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:7px; border:1px solid ${isChk ? `#6366f1` : `#e2e8f0`}; background:${isChk ? `#eef2ff` : `#f8fafc`}; cursor:pointer; font-size:0.77rem;">
+          <input type="checkbox" ${isChk ? `checked` : ``} onchange="toggleSecTargetAccount('${tk}', this.checked); this.parentElement.style.borderColor=this.checked?'#6366f1':'#e2e8f0'; this.parentElement.style.background=this.checked?'#eef2ff':'#f8fafc';">
+          <div style="min-width:0; overflow:hidden;">
+            <div style="font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${s.hoTen}</div>
+            <div class="mono" style="font-size:0.69rem; color:#64748b;">${tk}</div>
+          </div>
+        </label>`;
+      }).join(``);
     }
 
     function syncAdminSecurityCheckboxes() {
-      const clsFilterEl = document.getElementById(`admClassFilter`);
-      const lop = (clsFilterEl && clsFilterEl.value && clsFilterEl.value !== `ALL`) ? clsFilterEl.value : appState.activeClass;
-      const sec = getActiveSecurityConfig(lop);
+      const lop = getActiveAdminSecLop();
+      const sec = getRawSecurityConfig(lop);
       const c1 = document.getElementById(`secChkAutoBlurIdle`);
       const c2 = document.getElementById(`secChkAntiOcr`);
       const c3 = document.getElementById(`secChkOverlayTrap`);
       const c4 = document.getElementById(`secChkSpotlightMask`);
+      const modeSel = document.getElementById(`secTargetModeSel`);
       if (c1) c1.checked = Boolean(sec.autoBlurIdle);
       if (c2) c2.checked = Boolean(sec.antiOcrShield);
       if (c3) c3.checked = Boolean(sec.overlayStallTrap);
       if (c4) c4.checked = Boolean(sec.spotlightMask);
+      if (modeSel) modeSel.value = sec.targetMode || `all`;
+      if (adminSecTargetDraftLop !== lop) {
+        adminSecTargetDraftLop = lop || ``;
+        adminSecTargetDraftSet = new Set(sec.targetAccounts || []);
+      }
+      onSecTargetModeChange();
     }
 
     async function saveAdminSecurityConfig(btnEl) {
-      const clsFilterEl = document.getElementById(`admClassFilter`);
-      const lop = (clsFilterEl && clsFilterEl.value && clsFilterEl.value !== `ALL`) ? clsFilterEl.value : appState.activeClass;
+      const lop = getActiveAdminSecLop();
       if (!lop || lop === `ALL`) {
         showToast(`⚠️ Thầy hãy vào một lớp cụ thể trước khi lưu cấu hình bảo mật!`);
         return;
@@ -7238,12 +7372,17 @@
         showToast(`⚠️ Lớp ${lop} chưa mở phòng thi. Thầy bấm "Lưu & Mở phòng cho HS vào ghế" trước nhé!`);
         return;
       }
+      const modeSel = document.getElementById(`secTargetModeSel`);
+      const targetMode = modeSel ? modeSel.value : `all`;
+      const targetAccounts = Array.from(adminSecTargetDraftSet);
       if (!cfg.soDoGhe || typeof cfg.soDoGhe !== `object`) cfg.soDoGhe = {};
       cfg.soDoGhe._secCfg = {
         autoBlurIdle: Boolean((document.getElementById(`secChkAutoBlurIdle`) || {}).checked),
         antiOcrShield: Boolean((document.getElementById(`secChkAntiOcr`) || {}).checked),
         overlayStallTrap: Boolean((document.getElementById(`secChkOverlayTrap`) || {}).checked),
         spotlightMask: Boolean((document.getElementById(`secChkSpotlightMask`) || {}).checked),
+        targetMode,
+        targetAccounts,
         updatedAt: Date.now()
       };
       const origTxt = btnEl ? btnEl.textContent : ``;
@@ -7258,7 +7397,9 @@
           if (res.classConfigs) mergeCloudConfigs(res, lop);
         }
         await persistState();
-        showToast(`🛡️ Đã lưu cấu hình Khiên chống gọi AI cho lớp ${lop}!`, 4500);
+        const scopeDesc = targetMode === `all` ? `cả lớp`
+          : (targetMode === `ios_only` ? `tự động chỉ iPhone/iPad` : `${targetAccounts.length} tài khoản đã chọn`);
+        showToast(`🛡️ Đã lưu Khiên bảo mật lớp ${lop} (${scopeDesc})!`, 4500);
       } finally {
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || `💾 Lưu bảo mật lớp này`; }
       }
