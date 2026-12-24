@@ -7220,6 +7220,27 @@
     // =========================================================================
     // 6B. v22: KHIÊN BẢO MẬT ĐA LỚP & CHỐNG GỌI AI (CHẠY TRÊN WI-FI TRƯỜNG)
     // =========================================================================
+    const ABQ_HONESTY_QUOTES = [
+      `Một điểm số tự làm bằng sức mình luôn đáng giá hơn mười điểm đi vay.`,
+      `Trung thực trong phòng thi là bước đầu tiên để trưởng thành và tự tin.`,
+      `Tự học hôm nay chính là năng lực thật theo em suốt cả chặng đường dài.`,
+      `Đừng để công cụ nghĩ thay em — mỗi lần tự giải là một lần bộ não mạnh hơn.`,
+      `Sai một câu để hiểu bản chất còn quý hơn đúng nhờ chép mà không biết vì sao.`,
+      `Sự trung thực tạo nên lòng tự trọng và niềm tin từ thầy cô, bạn bè.`,
+      `Điểm số rồi sẽ qua đi, chỉ có kiến thức tự rèn luyện mới ở lại mãi với em.`,
+      `Dám làm bằng chính sức lực của mình đã là một chiến thắng lớn rồi.`,
+      `Thành công bền vững luôn bắt đầu từ những giờ tự học nghiêm túc và trung thực.`,
+      `Không ai có thể thi hộ cuộc đời em — hãy tập làm chủ bài thi của chính mình ngay lúc này.`,
+      `Đề thi không chỉ đo kiến thức Toán, mà còn rèn bản lĩnh và nhân cách của em.`,
+      `Kiên nhẫn suy nghĩ thêm một phút — biết đâu em sẽ tự tìm ra lời giải tuyệt vời!`
+    ];
+
+    function pickRandomAbqQuote(seedIdx) {
+      if (!ABQ_HONESTY_QUOTES.length) return `Trung thực là sức mạnh thật của người tự học.`;
+      const rand = Math.floor(Math.random() * ABQ_HONESTY_QUOTES.length);
+      return ABQ_HONESTY_QUOTES[(rand + (Number(seedIdx) || 0)) % ABQ_HONESTY_QUOTES.length];
+    }
+
     const DEFAULT_SEC_CFG = {
       autoBlurIdle: true,
       antiOcrShield: true,
