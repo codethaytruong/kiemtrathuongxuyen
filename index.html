@@ -3516,24 +3516,36 @@
       }
     }
 
+    async function parseGasJsonSafe(resp) {
+      const txt = await resp.text();
+      try {
+        return JSON.parse(txt);
+      } catch (e) {
+        const err = new Error(`Máy chủ Google đang bận (nhiều học sinh truy cập cùng lúc)`);
+        err.isGasBusy = true;
+        throw err;
+      }
+    }
+
     async function gasGet(action, paramsObj, timeoutMs) {
       if (!isCloudSyncEnabled()) return null;
-      const ms = (typeof timeoutMs === `number` && timeoutMs > 0) ? timeoutMs : 15000;
+      const ms = (typeof timeoutMs === `number` && timeoutMs > 0) ? timeoutMs : 22000;
       const qs = new URLSearchParams(Object.assign({ action: action, _t: String(Date.now()) }, paramsObj || {}));
       const resp = await fetchWithTimeout(`${GAS_WEBAPP_URL}?${qs.toString()}`, { method: `GET`, redirect: `follow`, cache: `no-store` }, ms);
-      return await resp.json();
+      return await parseGasJsonSafe(resp);
     }
 
     // Gửi POST dạng text/plain để trình duyệt KHÔNG phát CORS preflight (OPTIONS)
-    async function gasPost(payload) {
+    async function gasPost(payload, timeoutMs) {
       if (!isCloudSyncEnabled()) return null;
+      const ms = (typeof timeoutMs === `number` && timeoutMs > 0) ? timeoutMs : 22000;
       const resp = await fetchWithTimeout(GAS_WEBAPP_URL, {
         method: `POST`,
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
         redirect: `follow`
-      }, 15000);
-      return await resp.json();
+      }, ms);
+      return await parseGasJsonSafe(resp);
     }
 
     function normalizeClassKey(lop) {
@@ -4337,7 +4349,7 @@
       return map;
     }
 
-    async function fetchQuestionsByColAK(maDe, nhomDe, forceReload) {
+    async function fetchQuestionsByColAK(maDe, nhomDe, forceReload, onRetryProgress) {
       const cacheKey = `${nhomDe || ''}::${maDe || ''}`;
       if (forceReload) {
         delete cloudExamCache[cacheKey];
@@ -4346,9 +4358,10 @@
       }
       if (isCloudSyncEnabled()) {
         let lastErr = null;
-        for (let attempt = 0; attempt < 2; attempt++) {
+        const maxAttempts = 5;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
           try {
-            const res = await gasGet(`layDeThiTheoMa`, { maDe: maDe, nhomDe: nhomDe || ``, admin: `1` });
+            const res = await gasGet(`layDeThiTheoMa`, { maDe: maDe, nhomDe: nhomDe || ``, admin: `1` }, 24000);
             if (res && res.status === `success` && Array.isArray(res.questions) && res.questions.length > 0) {
               cloudExamCache[cacheKey] = res.questions;
               return { source: `cloud`, questions: res.questions };
@@ -4357,7 +4370,14 @@
           } catch (e) {
             lastErr = e;
           }
-          if (attempt === 0) await new Promise(r => setTimeout(r, 1200));
+          if (attempt < maxAttempts - 1) {
+            const baseWait = Math.min(4800, 850 * (attempt + 1));
+            const jitterWait = baseWait + Math.floor(Math.random() * 1100);
+            if (typeof onRetryProgress === `function`) {
+              onRetryProgress(attempt + 2, maxAttempts, jitterWait);
+            }
+            await new Promise(r => setTimeout(r, jitterWait));
+          }
         }
         // TUYỆT ĐỐI KHÔNG tự rơi về đề mẫu cục bộ cũ khi đang bật Cloud Sync!
         throw (lastErr || new Error(`Không tải được đề ${maDe} (${nhomDe}) từ Google Sheet`));
@@ -5966,7 +5986,9 @@
             } else if (sessRes.draft) cloudSessionDraft = sessRes.draft;
           }
         }
-        const fetched = await fetchQuestionsByColAK(examCode, targetRound, true);
+        const fetched = await fetchQuestionsByColAK(examCode, targetRound, false, (nextTry, maxTry) => {
+          if (ovSub) ovSub.textContent = `⏳ Mạng lớp đang đông, hệ thống tự tải lại đề (lần ${nextTry}/${maxTry}) — em giữ nguyên màn hình nhé...`;
+        });
         questions = fetched.questions;
       } catch (e) {
         exitFullscreenSafely();
@@ -6098,19 +6120,32 @@
       appState.round = targetRound;
       appState.seatCodes = liveSeatMap;
       try {
-        // Bước A: Khóa duy nhất 1 mã đề trên máy chủ cho phiên thi này + ghi nhận số lần đăng nhập lại + lấy nháp bài làm 2 chiều
+        // Bước A: Rải nhẹ thời gian gửi (jitter 0.2s–1.4s) để tránh 40–45 máy đụng cùng 1 mili-giây khi GV bấm Rải đề
         if (isCloudSyncEnabled()) {
+          const staggerMs = 200 + Math.floor(Math.random() * 1200);
+          await new Promise(r => setTimeout(r, staggerMs));
           try {
-            const sessRes = await gasPost({
-              action: `enterExamSession`,
-              taiKhoan: stu.taiKhoan,
-              hoTen: stu.hoTen,
-              lop: stu.lop,
-              round: targetRound,
-              dealtAt: dealtAtStamp,
-              proposedExamCode: examCode,
-              seatId: selectedSeatPending
-            });
+            let sessRes = null;
+            for (let sTry = 0; sTry < 3; sTry++) {
+              try {
+                sessRes = await gasPost({
+                  action: `enterExamSession`,
+                  taiKhoan: stu.taiKhoan,
+                  hoTen: stu.hoTen,
+                  lop: stu.lop,
+                  round: targetRound,
+                  dealtAt: dealtAtStamp,
+                  proposedExamCode: examCode,
+                  seatId: selectedSeatPending
+                }, 22000);
+                if (sessRes && sessRes.status) break;
+              } catch (eTry) {
+                if (sTry < 2) {
+                  if (ovSub) ovSub.textContent = `⏳ Mạng lớp đông, đang tự nối lại phiên thi (lần ${sTry + 2}/3)...`;
+                  await new Promise(r => setTimeout(r, 900 + Math.floor(Math.random() * 1100)));
+                }
+              }
+            }
             if (sessRes && sessRes.status === `already_submitted`) {
               exitFullscreenSafely();
               showToast(sessRes.message || `⛔ Em đã nộp bài trong phiên thi này rồi! Không thể vào thi lại lần 2.`, 6000);
