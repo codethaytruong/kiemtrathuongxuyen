@@ -3002,6 +3002,9 @@
             <input id="admExtendMinInput" type="number" min="1" max="120" value="5" class="field-input" style="width:62px; min-height:32px; padding:4px 6px; text-align:center; font-weight:700;">
             <button type="button" class="btn btn-primary btn-sm" id="btnExtendExamTime" onclick="extendClassExamTime()">⏱ Gia hạn</button>
           </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-danger btn-sm" id="btnResetEntireClass" style="background:#b91c1c; border-color:#991b1b;" onclick="resetEntireClassToInitial(this)" title="Nhả toàn bộ trạng thái lớp về ban đầu (SanSang, xóa ghế, xóa cảnh báo thoát, hủy phòng thi đang lỗi) trong 1 giây">🔄 Reset cả lớp về ban đầu</button>
+          </div>
         </div>
 
         <!-- Thanh thao tác nhanh khi bấm trực tiếp vào 1 ghế Đang thi trên sơ đồ -->
@@ -8347,6 +8350,83 @@
         showToast(`📥 Đã phát lệnh thu bài trước giờ riêng cho em ${stuName} (lớp ${lop})! Máy của em sẽ tự động nộp bài trong vài giây, các bạn khác vẫn thi bình thường.`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = btn.dataset.origLabel || `📥 Thu bài HS này`; }
+      }
+    }
+
+    async function resetEntireClassToInitial(btnEl) {
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        showToast(`⚠️ Thầy hãy chọn 1 lớp cụ thể trước khi Reset cả lớp!`);
+        return;
+      }
+
+      const norm = normalizeClassKey(lop);
+      const clsStudents = (appState.students || []).filter(s => normalizeClassKey(s.lop) === norm);
+
+      // Xác nhận 2 bước chống bấm nhầm
+      if (btnEl && btnEl.dataset.armed !== norm) {
+        btnEl.dataset.armed = norm;
+        const origTxt = btnEl.textContent;
+        btnEl.dataset.origTxt = origTxt;
+        btnEl.textContent = `⚠️ Bấm lại: RESET CẢ LỚP ${lop} (${clsStudents.length} HS)`;
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset.armed === norm) {
+            btnEl.dataset.armed = ``;
+            btnEl.textContent = btnEl.dataset.origTxt || `🔄 Reset cả lớp về ban đầu`;
+          }
+        }, 5000);
+        return;
+      }
+
+      const origTxt = (btnEl && btnEl.dataset.origTxt) || `🔄 Reset cả lớp về ban đầu`;
+      if (btnEl) { btnEl.dataset.armed = ``; btnEl.disabled = true; btnEl.textContent = `⏳ Đang reset lớp ${lop}...`; }
+      try {
+        // 1. Gọi backend reset toàn bộ học sinh lớp này về SanSang, xóa ViTriNgoi, SoLanThoat=0, DiemGanNhat=""
+        if (isCloudSyncEnabled()) {
+          await gasPost({ action: `resetPhongThi`, lop: lop }, 24000).catch(() => null);
+          const unRes = await gasPost({ action: `unassignClassConfig`, lopApDung: lop }, 24000).catch(() => null);
+          if (unRes && unRes.classConfigs) mergeCloudConfigs(unRes, lop);
+        }
+
+        // 2. Cập nhật đồng bộ trạng thái cục bộ ngay lập tức
+        (appState.students || []).forEach(s => {
+          if (normalizeClassKey(s.lop) === norm) {
+            s.trangThai = `SanSang`;
+            s.viTriNgoi = ``;
+            s.soLanThoat = 0;
+            s.diemGanNhat = null;
+          }
+        });
+        if (appState.seatsByClass) {
+          Object.keys(appState.seatsByClass).forEach(k => {
+            if (normalizeClassKey(k) === norm) delete appState.seatsByClass[k];
+          });
+        }
+        if (appState.seatLocks) {
+          Object.keys(appState.seatLocks).forEach(k => {
+            if (k.toUpperCase().endsWith(`__${norm}`)) delete appState.seatLocks[k];
+          });
+        }
+        if (appState.classConfigs) {
+          Object.keys(appState.classConfigs).forEach(k => {
+            if (normalizeClassKey(k) === norm) delete appState.classConfigs[k];
+          });
+        }
+        if (appState.activeDrafts && typeof appState.activeDrafts === `object`) {
+          Object.keys(appState.activeDrafts).forEach(tk => {
+            const d = appState.activeDrafts[tk];
+            if (d && normalizeClassKey(d.lop) === norm) delete appState.activeDrafts[tk];
+          });
+        }
+
+        await persistState();
+        closeAdminSeatQuickBar();
+        renderAssignedClassSwitchers();
+        renderAdminAll();
+        showToast(`🔄 Đã reset toàn bộ lớp ${lop} về trạng thái ban đầu (Sẵn sàng, xóa ghế, xóa cảnh báo & đóng phòng thi cũ)!`, 6000);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
       }
     }
 
