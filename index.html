@@ -894,40 +894,38 @@
       -webkit-user-select: none;
       user-select: none;
     }
-    .q-spotlight-curtain {
+    /* v28: Rèm trượt 2 cánh (trên + dưới) tương thích 100% mọi trình duyệt iPhone / Android */
+    .q-spot-shutter {
       display: none;
       position: absolute;
-      inset: 0;
+      left: 0;
+      right: 0;
       z-index: 22;
       pointer-events: none;
-      background: rgba(248, 250, 252, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: background 0.14s ease;
+      background: rgba(241, 245, 249, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
-    .q-shield-wrap.q-spotlight-on .q-spotlight-curtain {
+    .q-shield-wrap.q-spotlight-on .q-spot-shutter {
       display: block;
     }
-    .q-spotlight-curtain.q-spot-active {
-      background: rgba(248, 250, 252, 0.96);
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        #000 0px,
-        #000 calc(var(--spot-y, 60px) - 42px),
-        transparent calc(var(--spot-y, 60px) - 34px),
-        transparent calc(var(--spot-y, 60px) + 34px),
-        #000 calc(var(--spot-y, 60px) + 42px),
-        #000 100%
-      );
-      mask-image: linear-gradient(
-        to bottom,
-        #000 0px,
-        #000 calc(var(--spot-y, 60px) - 42px),
-        transparent calc(var(--spot-y, 60px) - 34px),
-        transparent calc(var(--spot-y, 60px) + 34px),
-        #000 calc(var(--spot-y, 60px) + 42px),
-        #000 100%
-      );
+    .q-spot-shutter-top {
+      top: 0;
+      height: 100%;
+      border-bottom: 2px solid rgba(99, 102, 241, 0.45);
+    }
+    .q-spot-shutter-bot {
+      bottom: 0;
+      height: 0%;
+      border-top: 2px solid rgba(99, 102, 241, 0.45);
+    }
+    .q-shield-wrap.q-spotlight-on:not(.q-spot-reading) .q-spot-shutter-top {
+      height: 100% !important;
+      border-bottom: none;
+    }
+    .q-shield-wrap.q-spotlight-on:not(.q-spot-reading) .q-spot-shutter-bot {
+      height: 0% !important;
+      border-top: none;
     }
     .q-spotlight-hint {
       position: absolute;
@@ -6043,6 +6041,7 @@
         initH: window.innerHeight,
         timerId: null
       };
+      activeExamRuntime.enteredAtMs = Date.now();
       saveExamRuntimeSnapshot();
       startCloudDraftSyncLoop();
 
@@ -6418,7 +6417,8 @@
       const ocrLayerHtml = secCfg.antiOcrShield ? `<div class="q-ocr-shield-layer" aria-hidden="true" style="background-image:url('${ocrBgUrl}');"></div>` : ``;
       const spotCls = secCfg.spotlightMask ? ` q-spotlight-on` : ``;
       const spotLayerHtml = secCfg.spotlightMask
-        ? `<div class="q-spotlight-curtain" id="activeQSpotCurtain" aria-hidden="true"></div>
+        ? `<div class="q-spot-shutter q-spot-shutter-top" id="activeQSpotTop" aria-hidden="true"></div>
+           <div class="q-spot-shutter q-spot-shutter-bot" id="activeQSpotBot" aria-hidden="true"></div>
            <div class="q-spotlight-hint" aria-hidden="true"><span class="q-spotlight-hint-pill">🔦 Chạm &amp; kéo phần đề để mở từng dòng</span></div>`
         : ``;
       const idleBlurWrapOpen = `<div class="q-shield-wrap${spotCls}" id="activeQShieldWrap" aria-hidden="true" role="presentation"
@@ -7492,32 +7492,39 @@
 
     function onShieldSpotMove(evt, isStart) {
       const wrap = document.getElementById(`activeQShieldWrap`);
-      const curtain = document.getElementById(`activeQSpotCurtain`);
+      const topSh = document.getElementById(`activeQSpotTop`);
+      const botSh = document.getElementById(`activeQSpotBot`);
       if (!wrap) return;
       wakeActiveQuestionShield();
       const sec = getActiveSecurityConfig();
-      if (!sec.spotlightMask || !curtain) return;
+      if (!sec.spotlightMask || !topSh || !botSh) return;
       if (isStart) spotPointerDown = true;
       if (!spotPointerDown && !(evt && evt.buttons)) return;
       if (spotCloseTimer) { clearTimeout(spotCloseTimer); spotCloseTimer = null; }
       const rect = wrap.getBoundingClientRect();
-      const clientY = (evt.touches && evt.touches[0]) ? evt.touches[0].clientY : evt.clientY;
+      const h = Math.max(60, rect.height || 100);
+      const clientY = (evt && evt.touches && evt.touches[0]) ? evt.touches[0].clientY : (evt ? evt.clientY : NaN);
       if (typeof clientY !== `number` || isNaN(clientY)) return;
-      const relY = Math.max(24, Math.min(rect.height - 24, clientY - rect.top));
-      curtain.style.setProperty(`--spot-y`, `${relY}px`);
-      curtain.classList.add(`q-spot-active`);
+      const relY = Math.max(0, Math.min(h, clientY - rect.top));
+      const halfBand = 46;
+      const topH = Math.max(0, Math.round(relY - halfBand));
+      const botH = Math.max(0, Math.round(h - (relY + halfBand)));
+      topSh.style.height = `${topH}px`;
+      botSh.style.height = `${botH}px`;
       wrap.classList.add(`q-spot-reading`);
     }
 
     function onShieldSpotEnd() {
       spotPointerDown = false;
       const wrap = document.getElementById(`activeQShieldWrap`);
-      const curtain = document.getElementById(`activeQSpotCurtain`);
-      if (!wrap || !curtain) return;
+      const topSh = document.getElementById(`activeQSpotTop`);
+      const botSh = document.getElementById(`activeQSpotBot`);
+      if (!wrap || !topSh || !botSh) return;
       if (spotCloseTimer) clearTimeout(spotCloseTimer);
       spotCloseTimer = setTimeout(() => {
-        curtain.classList.remove(`q-spot-active`);
         wrap.classList.remove(`q-spot-reading`);
+        topSh.style.height = `100%`;
+        botSh.style.height = `0%`;
       }, 350);
     }
 
@@ -7576,7 +7583,8 @@
         const sec = getActiveSecurityConfig();
         const gap = now - examLastRafTs;
         examLastRafTs = now;
-        if (sec.overlayStallTrap && !document.hidden && gap > 1400) {
+        const inGrace = activeExamRuntime.enteredAtMs && (Date.now() - activeExamRuntime.enteredAtMs < 4000);
+        if (sec.overlayStallTrap && !inGrace && !document.hidden && gap > 2200) {
           activeExamRuntime.overlayStallCount = Number(activeExamRuntime.overlayStallCount || 0) + 1;
           showPrivacyCurtain();
         }
