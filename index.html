@@ -8399,11 +8399,27 @@
     }
 
     async function toggleLateSeatPermission(lop, tkOrAll, hoTen, allowFlag, btnEl) {
-      const cfg = findClassConfig(lop);
-      if (!cfg || !cfg.soDoGhe) {
-        showToast(`Lớp ${lop} chưa được ấn định phòng thi!`);
-        return;
+      let cfg = findClassConfig(lop);
+      if (!cfg) {
+        const roundSel = document.getElementById(`admRoundSelect`);
+        const durInp = document.getElementById(`admDurationInput`);
+        const activeRd = (roundSel && roundSel.value) ? roundSel.value : (appState.round || `Chính thức`);
+        const activeDur = (durInp && Number(durInp.value) > 0) ? Number(durInp.value) : (Number(appState.durationMin) || 15);
+        cfg = {
+          nhomDe: activeRd,
+          lopApDung: lop,
+          thoiGian: activeDur,
+          trangThai: `MO`,
+          soDoGhe: Object.assign({}, appState.seatCodes || {}, { _seatPhase: `CHON_CHO`, _lateAllowed: {} }),
+          quyTacDiem: appState.gradingRule || `CaoNhat`,
+          cotDiem: appState.targetCol || `TX1_HK1`,
+          gioMo: ``,
+          gioDong: ``
+        };
+        if (!appState.classConfigs) appState.classConfigs = {};
+        appState.classConfigs[lop] = cfg;
       }
+      if (!cfg.soDoGhe || typeof cfg.soDoGhe !== `object`) cfg.soDoGhe = {};
       if (!cfg.soDoGhe._lateAllowed || typeof cfg.soDoGhe._lateAllowed !== `object`) {
         cfg.soDoGhe._lateAllowed = {};
       }
@@ -9964,64 +9980,36 @@
       if (missWrap) {
         if (viewClass && viewClass !== `ALL` && missingStudents.length > 0) {
           missWrap.classList.remove(`hidden`);
-          if (isDealt) {
-            const lateMap = (cfgView && cfgView.soDoGhe && cfgView.soDoGhe._lateAllowed) ? cfgView.soDoGhe._lateAllowed : {};
-            const chipsHtml = missingStudents.map(s => {
-              const tk = String(s.taiKhoan || ``).trim().toLowerCase();
-              const safeName = String(s.hoTen || tk).replace(/'/g, `\'`);
-              const isGranted = Boolean(lateMap[tk]);
-              if (isGranted) {
-                return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#dcfce7; border:1px solid #86efac; color:#166534; font-size:0.76rem; font-weight:700;">
-                  <span>✅ ${s.hoTen} (Đã cấp quyền)</span>
-                  <button type="button" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', false, this)" style="border:none; background:transparent; color:#b91c1c; font-weight:800; cursor:pointer; padding:0 2px;" title="Thu hồi quyền vào muộn">✕</button>
-                </span>`;
-              }
-              return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #fdba74; color:#9a3412; font-size:0.76rem; font-weight:700;">
-                <span>${s.hoTen}</span>
-                <button type="button" class="btn btn-emerald btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem;" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', true, this)">🔓 Cấp quyền vào thi cùng</button>
+          const lateMap = (cfgView && cfgView.soDoGhe && cfgView.soDoGhe._lateAllowed) ? cfgView.soDoGhe._lateAllowed : {};
+          const chipsHtml = missingStudents.map(s => {
+            const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+            const safeName = String(s.hoTen || tk).replace(/'/g, `\'`);
+            const isGranted = Boolean(lateMap[tk]);
+            if (isGranted) {
+              return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#dcfce7; border:1px solid #86efac; color:#166534; font-size:0.76rem; font-weight:700;">
+                <span>✅ ${s.hoTen} (Đã cấp quyền)</span>
+                <button type="button" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', false, this)" style="border:none; background:transparent; color:#b91c1c; font-weight:800; cursor:pointer; padding:0 2px;" title="Thu hồi quyền vào thi">✕</button>
               </span>`;
-            }).join(``);
-            missWrap.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
-              <strong>⚠️ Chưa vào ghế sau khi rải đề (${missingStudents.length} HS) — Cấp quyền riêng để vào ghế &amp; thi cùng lớp:</strong>
-              <button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem;" onclick="toggleLateSeatPermission('${viewClass}', '__ALL__', '', true, this)">🔓 Cấp quyền tất cả (${missingStudents.length} HS)</button>
+            }
+            return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #fdba74; color:#9a3412; font-size:0.76rem; font-weight:700;">
+              <span>${s.hoTen}</span>
+              <button type="button" class="btn btn-emerald btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem;" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', true, this)" title="Cho phép vào ghế và thi cùng lớp">🔓 Cấp quyền vào thi</button>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem; background:#7c3aed;" onclick="openMakeupPanelForSingleStudent('${tk}')" title="Mở thi bù / thi lại riêng cho em này">🩺 Thi bù</button>
+            </span>`;
+          }).join(``);
+          const titleLabel = isDealt
+            ? `⚠️ Chưa vào ghế sau khi rải đề (${missingStudents.length} HS) — Cấp quyền vào thi cùng hoặc mở thi bù:`
+            : (cfgView
+                ? `⚠️ Chưa vào ghế (${missingStudents.length} HS) — Cấp quyền vào thi hoặc mở thi bù:`
+                : `⚠️ Chưa vào ghế (${missingStudents.length} HS) — Bấm cấp quyền (tự mở phòng) hoặc mở thi bù:`);
+          missWrap.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+            <strong>${titleLabel}</strong>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" class="btn btn-emerald btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem;" onclick="toggleLateSeatPermission('${viewClass}', '__ALL__', '', true, this)">🔓 Cấp quyền tất cả (${missingStudents.length} HS)</button>
+              <button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem; background:#7c3aed;" onclick="openMakeupPanelForSingleStudent('')">🩺 Mở khung Thi bù / Thi lại</button>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:140px; overflow-y:auto;">${chipsHtml}</div>`;
-          } else {
-            const hasCfgNow = Boolean(cfgView);
-            const lateMapPre = (cfgView && cfgView.soDoGhe && cfgView.soDoGhe._lateAllowed) ? cfgView.soDoGhe._lateAllowed : {};
-            const chipsHtmlPre = missingStudents.map(s => {
-              const tk = String(s.taiKhoan || ``).trim().toLowerCase();
-              const safeName = String(s.hoTen || tk).replace(/'/g, `\'`);
-              const isGranted = Boolean(lateMapPre[tk]);
-              if (isGranted) {
-                return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#dcfce7; border:1px solid #86efac; color:#166534; font-size:0.76rem; font-weight:700;">
-                  <span>✅ ${s.hoTen} (Đã cấp quyền)</span>
-                  <button type="button" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', false, this)" style="border:none; background:transparent; color:#b91c1c; font-weight:800; cursor:pointer; padding:0 2px;" title="Thu hồi quyền">✕</button>
-                </span>`;
-              }
-              if (hasCfgNow) {
-                return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #fdba74; color:#9a3412; font-size:0.76rem; font-weight:700;">
-                  <span>${s.hoTen}</span>
-                  <button type="button" class="btn btn-emerald btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem;" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', true, this)">🔓 Cấp quyền vào thi</button>
-                </span>`;
-              }
-              return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #c4b5fd; color:#5b21b6; font-size:0.76rem; font-weight:700;">
-                <span>${s.hoTen}</span>
-                <button type="button" class="btn btn-primary btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem; background:#7c3aed;" onclick="openMakeupPanelForSingleStudent('${tk}')">🩺 Cấp thi lại / bù</button>
-              </span>`;
-            }).join(``);
-            const headerTxt = hasCfgNow
-              ? `<strong>⚠️ Chưa vào ghế (${missingStudents.length} HS) — Cấp quyền vào thi ngay tại đây:</strong>`
-              : `<strong>⚠️ Chưa vào ghế / Đợt thi đã đóng (${missingStudents.length} HS) — Bấm nút để mở thi bù / thi lại ngay:</strong>`;
-            const allBtn = hasCfgNow
-              ? `<button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem;" onclick="toggleLateSeatPermission('${viewClass}', '__ALL__', '', true, this)">🔓 Cấp quyền tất cả (${missingStudents.length} HS)</button>`
-              : `<button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem; background:#7c3aed;" onclick="openMakeupPanelForSingleStudent('')">🩺 Mở khung Thi bù / Thi lại</button>`;
-            missWrap.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
-              ${headerTxt}
-              ${allBtn}
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:150px; overflow-y:auto;">${chipsHtmlPre}</div>`;
-          }
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:160px; overflow-y:auto;">${chipsHtml}</div>`;
         } else if (viewClass && viewClass !== `ALL` && clsStudents.length > 0) {
           missWrap.classList.remove(`hidden`);
           missWrap.innerHTML = `<span style="color:#059669; font-weight:700;">✅ 100% học sinh lớp ${viewClass} (${clsStudents.length}/${clsStudents.length}) đã lưu vị trí chỗ ngồi!</span>`;
@@ -11846,11 +11834,13 @@
       } else if (panel) {
         panel.classList.remove(`hidden`);
       }
-      const mkSearch = document.getElementById(`admMakeupSearch`);
-      if (mkSearch && tk) {
-        mkSearch.value = tk;
-        if (typeof renderAdminMakeupStudentList === `function`) renderAdminMakeupStudentList();
+      const onlyAbsChk = document.getElementById(`admMakeupOnlyAbsentChk`);
+      if (onlyAbsChk && tk) onlyAbsChk.checked = false;
+      const mkSearch = document.getElementById(`admMakeupSearchInp`);
+      if (mkSearch) {
+        mkSearch.value = tk || ``;
       }
+      if (typeof renderAdminMakeupStudentList === `function`) renderAdminMakeupStudentList();
       if (panel) panel.scrollIntoView({ behavior: `smooth`, block: `center` });
     }
 
