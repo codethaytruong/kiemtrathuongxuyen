@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v38] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v42] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -9942,7 +9942,11 @@
         ? (appState.students || []).filter(s => normalizeClassKey(s.lop) === normalizeClassKey(viewClass))
         : (appState.students || []);
       const seatedTks = new Set(Object.values(seatMap).map(v => String(v.taiKhoan || ``).toLowerCase()));
-      const missingStudents = clsStudents.filter(s => !seatedTks.has(String(s.taiKhoan || ``).toLowerCase()));
+      const lateMapCheck = (findClassConfig(viewClass) && findClassConfig(viewClass).soDoGhe && findClassConfig(viewClass).soDoGhe._lateAllowed) ? findClassConfig(viewClass).soDoGhe._lateAllowed : {};
+      const missingStudents = clsStudents.filter(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        return !seatedTks.has(tk) || Boolean(lateMapCheck[tk] && lateMapCheck[tk].isRetake);
+      });
 
       const cfgView = findClassConfig(viewClass);
       const phaseView = getSeatPhaseForClass(viewClass);
@@ -9983,9 +9987,40 @@
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:140px; overflow-y:auto;">${chipsHtml}</div>`;
           } else {
-            const previewNames = missingStudents.slice(0, 12).map(s => s.hoTen).join(`, `);
-            const extra = missingStudents.length > 12 ? ` và ${missingStudents.length - 12} HS khác` : ``;
-            missWrap.innerHTML = `<strong>⚠️ Chưa lưu chỗ (${missingStudents.length} HS):</strong> ${previewNames}${extra}`;
+            const hasCfgNow = Boolean(cfgView);
+            const lateMapPre = (cfgView && cfgView.soDoGhe && cfgView.soDoGhe._lateAllowed) ? cfgView.soDoGhe._lateAllowed : {};
+            const chipsHtmlPre = missingStudents.map(s => {
+              const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+              const safeName = String(s.hoTen || tk).replace(/'/g, `\'`);
+              const isGranted = Boolean(lateMapPre[tk]);
+              if (isGranted) {
+                return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#dcfce7; border:1px solid #86efac; color:#166534; font-size:0.76rem; font-weight:700;">
+                  <span>✅ ${s.hoTen} (Đã cấp quyền)</span>
+                  <button type="button" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', false, this)" style="border:none; background:transparent; color:#b91c1c; font-weight:800; cursor:pointer; padding:0 2px;" title="Thu hồi quyền">✕</button>
+                </span>`;
+              }
+              if (hasCfgNow) {
+                return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #fdba74; color:#9a3412; font-size:0.76rem; font-weight:700;">
+                  <span>${s.hoTen}</span>
+                  <button type="button" class="btn btn-emerald btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem;" onclick="toggleLateSeatPermission('${viewClass}', '${tk}', '${safeName}', true, this)">🔓 Cấp quyền vào thi</button>
+                </span>`;
+              }
+              return `<span style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:999px; background:#ffffff; border:1px solid #c4b5fd; color:#5b21b6; font-size:0.76rem; font-weight:700;">
+                <span>${s.hoTen}</span>
+                <button type="button" class="btn btn-primary btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.72rem; background:#7c3aed;" onclick="openMakeupPanelForSingleStudent('${tk}')">🩺 Cấp thi lại / bù</button>
+              </span>`;
+            }).join(``);
+            const headerTxt = hasCfgNow
+              ? `<strong>⚠️ Chưa vào ghế (${missingStudents.length} HS) — Cấp quyền vào thi ngay tại đây:</strong>`
+              : `<strong>⚠️ Chưa vào ghế / Đợt thi đã đóng (${missingStudents.length} HS) — Bấm nút để mở thi bù / thi lại ngay:</strong>`;
+            const allBtn = hasCfgNow
+              ? `<button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem;" onclick="toggleLateSeatPermission('${viewClass}', '__ALL__', '', true, this)">🔓 Cấp quyền tất cả (${missingStudents.length} HS)</button>`
+              : `<button type="button" class="btn btn-primary btn-sm" style="padding:2px 9px; min-height:26px; font-size:0.74rem; background:#7c3aed;" onclick="openMakeupPanelForSingleStudent('')">🩺 Mở khung Thi bù / Thi lại</button>`;
+            missWrap.innerHTML = `<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">
+              ${headerTxt}
+              ${allBtn}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:150px; overflow-y:auto;">${chipsHtmlPre}</div>`;
           }
         } else if (viewClass && viewClass !== `ALL` && clsStudents.length > 0) {
           missWrap.classList.remove(`hidden`);
@@ -11804,18 +11839,77 @@
       }
     }
 
+    function openMakeupPanelForSingleStudent(tk) {
+      const panel = document.getElementById(`admMakeupPanelBody`);
+      if (panel && panel.classList.contains(`hidden`) && typeof toggleAdminMakeupPanel === `function`) {
+        toggleAdminMakeupPanel();
+      } else if (panel) {
+        panel.classList.remove(`hidden`);
+      }
+      const mkSearch = document.getElementById(`admMakeupSearch`);
+      if (mkSearch && tk) {
+        mkSearch.value = tk;
+        if (typeof renderAdminMakeupStudentList === `function`) renderAdminMakeupStudentList();
+      }
+      if (panel) panel.scrollIntoView({ behavior: `smooth`, block: `center` });
+    }
+
     async function unlockStudentForRetake(taiKhoan, round) {
-      const stu = appState.students.find(s => s.taiKhoan === taiKhoan);
-      if (stu) stu.trangThai = `SanSang`;
-      const locks = appState.seatLocks[round] || {};
-      Object.keys(locks).forEach(k => {
-        if (locks[k] && locks[k].taiKhoan === taiKhoan) delete locks[k];
+      const tk = String(taiKhoan || ``).trim().toLowerCase();
+      const stu = appState.students.find(s => String(s.taiKhoan || ``).trim().toLowerCase() === tk);
+      const stuLop = stu ? String(stu.lop || ``).trim() : (appState.activeClass || ``);
+      if (stu) {
+        stu.trangThai = `SanSang`;
+        stu.soLanThoat = 0;
+        stu.viTriNgoi = ``;
+      }
+      // Xóa đúng cả khóa ${round}__${lop} lẫn khóa cũ ${round}
+      const lockKeysToClean = [round, `${round}__${stuLop}`];
+      Object.keys(appState.seatLocks || {}).forEach(lkKey => {
+        if (lockKeysToClean.includes(lkKey) || lkKey.endsWith(`__${stuLop}`) || lkKey === round) {
+          const locks = appState.seatLocks[lkKey] || {};
+          Object.keys(locks).forEach(k => {
+            if (locks[k] && String(locks[k].taiKhoan || ``).trim().toLowerCase() === tk) delete locks[k];
+          });
+        }
       });
-      appState.bangDiem = appState.bangDiem.filter(b => !(b.taiKhoan === taiKhoan && b.round === round));
-      if (isCloudSyncEnabled()) await gasPost({ action: `unlockStudent`, taiKhoan: taiKhoan }).catch(() => {});
+      if (appState.seatsByClass && stuLop) {
+        Object.keys(appState.seatsByClass).forEach(clsK => {
+          if (normalizeClassKey(clsK) === normalizeClassKey(stuLop)) {
+            const mp = appState.seatsByClass[clsK] || {};
+            Object.keys(mp).forEach(seatId => {
+              if (mp[seatId] && String(mp[seatId].taiKhoan || ``).trim().toLowerCase() === tk) delete mp[seatId];
+            });
+          }
+        });
+      }
+      appState.bangDiem = (appState.bangDiem || []).filter(b => !(String(b.taiKhoan || ``).trim().toLowerCase() === tk && b.round === round));
+
+      // Tự động cấp luôn quyền vào thi lại (_lateAllowed) nếu lớp đang mở phòng
+      const cfg = stuLop ? findClassConfig(stuLop) : null;
+      let autoGrantedLate = false;
+      if (cfg) {
+        if (!cfg.soDoGhe || typeof cfg.soDoGhe !== `object`) cfg.soDoGhe = {};
+        if (!cfg.soDoGhe._lateAllowed || typeof cfg.soDoGhe._lateAllowed !== `object`) cfg.soDoGhe._lateAllowed = {};
+        cfg.soDoGhe._lateAllowed[tk] = { grantedAt: Date.now(), hoTen: (stu && stu.hoTen) || tk, isRetake: true };
+        autoGrantedLate = true;
+      }
+
+      if (isCloudSyncEnabled()) {
+        await gasPost({ action: `unlockStudent`, taiKhoan: tk }).catch(() => {});
+        await gasPost({ action: `updateViTriNgoi`, taiKhoan: tk, viTriNgoi: ``, lop: stuLop, trangThai: `SanSang` }).catch(() => {});
+        if (cfg && autoGrantedLate) {
+          const resCfg = await gasPost(Object.assign({ action: `assignClassConfig`, lopApDung: stuLop }, cfg)).catch(() => null);
+          if (resCfg && resCfg.classConfigs) mergeCloudConfigs(resCfg, stuLop);
+        }
+      }
       await persistState();
       renderAdminAll();
-      showToast(`Đã mở lại lượt thi đợt ${round} cho ${taiKhoan}`);
+      if (autoGrantedLate) {
+        showToast(`🔓 Đã mở thi lại & TỰ ĐỘNG cấp quyền vào ghế/thi cùng cho ${(stu && stu.hoTen) || tk} (đợt ${round})!`, 5500);
+      } else {
+        showToast(`✅ Đã xóa lượt cũ đợt ${round} cho ${(stu && stu.hoTen) || tk}. Vì phòng thi lớp ${stuLop} đã đóng, thầy bấm "🩺 Cấp thi lại / bù" trong Tab 1 nhé!`, 6500);
+      }
     }
 
     async function renderAdminPreview(forceReload = false) {
