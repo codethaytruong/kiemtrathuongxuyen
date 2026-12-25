@@ -2929,6 +2929,7 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="refreshAdminSeatsFromCloud()">🔄 Tải lại ghế</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnReloadProgressTab1" onclick="reloadStudentsProgressFromSheet(this)">📊 Tải tiến độ (Cột J)</button>
             <button type="button" class="btn btn-emerald" id="btnConfirmDealExams" style="font-weight:800; box-shadow:0 4px 12px rgba(16,185,129,0.28);" onclick="confirmSeatsAndDealExams()">✅ Xác nhận vị trí &amp; Rải đề thi</button>
             <button type="button" class="btn btn-primary btn-sm" id="btnShuffleDealtExams" onclick="shuffleDealtExamCodes()" title="Đảo ngẫu nhiên lại toàn bộ mã đề so le cho các ghế">🔀 Đảo đề</button>
             <button type="button" class="btn btn-danger btn-sm" id="btnForceStopExam" onclick="forceStopClassExam(this)" title="Thu bài trước giờ ngay lập tức cho tất cả học sinh lớp đang thi">🛑 Thu bài cả lớp</button>
@@ -3209,6 +3210,7 @@
     <div id="admTabStudents" class="card hidden">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
         <h3 style="font-size:1.1rem;">Danh sách tài khoản học sinh (Tab HocSinh)</h3>
+        <button type="button" class="btn btn-primary btn-sm" id="btnReloadProgressTab5" onclick="reloadStudentsProgressFromSheet(this)">🔄 Tải lại tiến độ từ Sheet (Cột J)</button>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(150px,100%),1fr)); gap:8px; margin-bottom:var(--space-md); padding:12px; background:var(--surface-container); border-radius:var(--rounded);">
         <input id="newStuLop" type="text" class="field-input" style="min-height:38px;" placeholder="Lớp (VD: 12A5)">
@@ -3230,6 +3232,7 @@
               <th>Tài khoản</th>
               <th>Mật khẩu</th>
               <th>Trạng thái</th>
+              <th>Tiến độ (Cột J)</th>
               <th>Thao tác</th>
             </tr>
           </thead>
@@ -6515,8 +6518,15 @@
           ${idleBlurWrapOpen}<div class="q-title" aria-hidden="true" role="presentation">${formatRichMathText(q.text)}</div>${idleBlurWrapClose}${buildProtectedImageBlock(q.imgId, secCfg, ocrLayerHtml)}
           <div style="margin-top:12px; padding:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px;">
             <label for="shortAnsInp_${q.id}" style="display:block; font-size:0.84rem; font-weight:800; color:#334155; margin-bottom:6px;">✏️ Nhập đáp án trả lời ngắn của em:</label>
-            <input id="shortAnsInp_${q.id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="field-input mono" style="font-size:1.15rem; font-weight:800; min-height:48px; text-align:center; border-color:#7c3aed; background:#ffffff;" placeholder="VD: 12 hoặc -3,5 hoặc 2.5" value="${safeVal}" oninput="inputShortAnswer(${q.id}, this.value)">
-            <div class="field-hint" style="margin:6px 0 0; font-size:0.78rem; color:#475569;">Chấp nhận cả dấu chấm (<code>.</code>) và dấu phẩy (<code>,</code>) cho số thập phân. Hệ thống tự lưu ngay khi em gõ.</div>
+            <input id="shortAnsInp_${q.id}" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="field-input mono" style="font-size:1.15rem; font-weight:800; min-height:48px; text-align:center; border-color:#7c3aed; background:#ffffff;" placeholder="VD: 12 hoặc -3,5 hoặc 2.5" value="${safeVal}" oninput="inputShortAnswer(${q.id}, this.value)">
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px; min-width:74px; font-weight:800; font-size:0.9rem; border-color:#7c3aed; color:#5b21b6; background:#f5f3ff;" onclick="toggleShortAnswerSign(${q.id})">− / + Âm</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px; min-width:44px; font-weight:800; font-size:0.95rem;" onclick="appendShortAnswerChar(${q.id}, ',')">,</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px; min-width:44px; font-weight:800; font-size:0.95rem;" onclick="appendShortAnswerChar(${q.id}, '.')">.</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px; min-width:44px; font-weight:800; font-size:0.95rem;" onclick="appendShortAnswerChar(${q.id}, '/')">/</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:38px; min-width:48px; font-weight:800; font-size:0.9rem; color:#b91c1c;" onclick="backspaceShortAnswer(${q.id})">⌫</button>
+            </div>
+            <div class="field-hint" style="margin:6px 0 0; font-size:0.78rem; color:#475569; text-align:center;">Có sẵn nút <strong>− / + Âm</strong>, dấu phẩy, chấm, phân số nếu bàn phím điện thoại ẩn dấu trừ. Hệ thống tự lưu ngay khi em nhập.</div>
           </div>
           ${prominentWarnBottom}
         </article>`;
@@ -6649,6 +6659,35 @@
         if (hint) hint.textContent = `Đã chọn: ${key}`;
       }
       renderExamQuickNav();
+    }
+
+    function toggleShortAnswerSign(qId) {
+      const inp = document.getElementById(`shortAnsInp_${qId}`);
+      if (!inp) return;
+      const cur = String(inp.value || ``).trim();
+      const next = cur.startsWith(`-`) ? cur.slice(1) : (cur ? `-${cur}` : `-`);
+      inp.value = next;
+      inputShortAnswer(qId, next);
+      inp.focus();
+    }
+
+    function appendShortAnswerChar(qId, ch) {
+      const inp = document.getElementById(`shortAnsInp_${qId}`);
+      if (!inp) return;
+      const next = String(inp.value || ``) + String(ch || ``);
+      inp.value = next;
+      inputShortAnswer(qId, next);
+      inp.focus();
+    }
+
+    function backspaceShortAnswer(qId) {
+      const inp = document.getElementById(`shortAnsInp_${qId}`);
+      if (!inp) return;
+      const cur = String(inp.value || ``);
+      const next = cur.slice(0, -1);
+      inp.value = next;
+      inputShortAnswer(qId, next);
+      inp.focus();
     }
 
     function inputShortAnswer(qId, val) {
@@ -7153,6 +7192,10 @@
           reloginCount: Number(rt.reloginCount || 0),
           violations: Number(rt.violations || 0),
           currentQuestionIdx: Number(rt.currentQuestionIdx || 0),
+          answeredCount: (Object.keys(rt.answersMcq || {}).filter(k => String(rt.answersMcq[k] || ``).trim() !== ``).length
+            + Object.values(rt.answersTf || {}).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length
+            + Object.keys(rt.answersShort || {}).filter(k => String(rt.answersShort[k] || ``).trim() !== ``).length),
+          totalQuestions: Array.isArray(rt.questions) ? rt.questions.length : 0,
           answersMcq: rt.answersMcq || {},
           answersTf: rt.answersTf || {},
           answersShort: rt.answersShort || {}
@@ -11290,6 +11333,33 @@
       if (forceReload) showToast(`Đã tạo đề ${code} thuộc đợt ${nhomDe} (${qs.length} câu)`);
     }
 
+    async function reloadStudentsProgressFromSheet(btnEl) {
+      if (!isCloudSyncEnabled()) {
+        showToast(`Chưa bật đồng bộ Google Sheet!`);
+        return;
+      }
+      const origTxt = btnEl ? btnEl.textContent : ``;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang tải...`; }
+      try {
+        const res = await gasGet(`getStudentsProgress`, {}, 22000);
+        if (res && res.status === `success` && Array.isArray(res.dsHocSinh)) {
+          appState.students = res.dsHocSinh;
+          await persistState();
+          renderAdminStudents();
+          renderAdminMatrix();
+          renderAdminClassCardsAndStepper();
+          const hasProg = res.dsHocSinh.filter(s => String(s.tienDoDangLam || ``).trim() !== ``).length;
+          showToast(`✅ Đã tải lại tiến độ từ Cột J Google Sheet (${hasProg} học sinh có dữ liệu)!`, 4500);
+        } else {
+          showToast(`⚠️ Chưa tải được tiến độ — thầy kiểm tra đã cập nhật Code-v15.gs.txt chưa nhé!`);
+        }
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi tải tiến độ từ Sheet, thầy bấm thử lại nhé!`);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || `🔄 Tải lại tiến độ từ Sheet (Cột J)`; }
+      }
+    }
+
     function renderAdminStudents() {
       const tbody = document.getElementById(`admStudentsBody`);
       const qInput = document.getElementById(`admSearchStudent`);
@@ -11317,6 +11387,7 @@
               ${String(s.viTriNgoi || ``).trim().toUpperCase() === `THI_BU` ? `<span class="badge badge-primary" style="background:#ede9fe; color:#5b21b6; font-size:0.72rem;">🩺 Thi bù${(s.diemGanNhat !== null && s.diemGanNhat !== undefined && s.diemGanNhat !== ``) ? `: ${Number(s.diemGanNhat).toFixed(2)} đ` : ``}</span>` : ``}
             </div>
           </td>
+          <td>${s.tienDoDangLam ? `<span class="badge ${String(s.tienDoDangLam).startsWith(`Đã nộp`) ? `badge-emerald` : `badge-primary`}" style="font-size:0.74rem; white-space:nowrap;">📊 ${s.tienDoDangLam}</span>` : `<span style="color:#94a3b8; font-size:0.78rem;">--</span>`}</td>
           <td><button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentPassword('${s.taiKhoan}')">Reset MK 123456</button></td>
         </tr>
       `).join(``);
