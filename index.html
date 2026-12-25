@@ -3437,12 +3437,16 @@
     <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); hidePrivacyCurtain(event)">Quay lại làm bài</button>
   </div>
 
-  <!-- v44: Màn khóa bắt buộc quay lại Toàn màn hình (không cho làm tiếp khi chưa full screen) -->
+  <!-- v45: Màn khóa bắt buộc quay lại Toàn màn hình (không cho làm tiếp khi chưa full screen) -->
   <div id="examFsLockOverlay" class="exam-privacy-curtain hidden" style="z-index:10050;">
     <div style="font-size:2.6rem;">⛶</div>
     <h2 style="color:#f8fafc; font-size:1.35rem; margin:0;">Bắt buộc bật lại Toàn màn hình</h2>
     <p style="color:#cbd5e1; max-width:46ch; margin:0; line-height:1.5;">Em vừa thoát chế độ toàn màn hình. Hệ thống đã tạm khóa nội dung bài thi — em không thể làm tiếp ở chế độ cửa sổ nhỏ.</p>
-    <button type="button" class="btn btn-primary" style="font-size:0.98rem; padding:12px 22px; min-height:48px; font-weight:800;" onclick="forceReenterFullscreenFromLock(event)">⛶ Quay lại Toàn màn hình để làm tiếp</button>
+    <div id="examFsLockCountdownWrap" style="display:flex; flex-direction:column; align-items:center; gap:4px; margin:4px 0; padding:12px 24px; border-radius:14px; background:rgba(220,38,38,0.22); border:2px solid #f87171;">
+      <div style="font-size:0.84rem; font-weight:700; color:#fecaca; text-transform:uppercase; letter-spacing:0.03em;">Tự động thu bài nếu không quay lại sau:</div>
+      <div style="font-size:2.6rem; font-weight:900; color:#fef08a; line-height:1.05; font-variant-numeric:tabular-nums;"><span id="examFsLockCountdownNum">5</span>s</div>
+    </div>
+    <button type="button" class="btn btn-primary" style="font-size:0.98rem; padding:12px 22px; min-height:48px; font-weight:800;" onclick="forceReenterFullscreenFromLock(event)">⛶ Quay lại Toàn màn hình ngay</button>
   </div>
 
   <div id="toastBanner" class="toast-bar hidden" role="status"></div>
@@ -7049,6 +7053,7 @@
       if (curtain) curtain.classList.add(`hidden`);
       if (fsLock) fsLock.classList.add(`hidden`);
       if (exView) exView.classList.remove(`blurred-shield`);
+      if (typeof stopFullscreenExitCountdown === `function`) stopFullscreenExitCountdown();
     }
 
     function showPrivacyCurtain() {
@@ -7138,15 +7143,68 @@
       if (exView) exView.classList.remove(`blurred-shield`);
     }
 
+    // v45: Đếm ngược 5 giây khi thoát Toàn màn hình — quá 5s chưa quay lại sẽ tự động thu bài
+    const FS_EXIT_MAX_SEC = 5;
+    let fsExitCountdownTimer = null;
+    let fsExitDeadlineMs = 0;
+
+    function stopFullscreenExitCountdown() {
+      if (fsExitCountdownTimer) {
+        clearInterval(fsExitCountdownTimer);
+        fsExitCountdownTimer = null;
+      }
+      fsExitDeadlineMs = 0;
+      const numEl = document.getElementById(`examFsLockCountdownNum`);
+      if (numEl) numEl.textContent = String(FS_EXIT_MAX_SEC);
+    }
+
+    function startFullscreenExitCountdown() {
+      if (!activeExamRuntime || !isFullscreenSupported()) return;
+      if (isInFullscreen()) {
+        stopFullscreenExitCountdown();
+        return;
+      }
+      // Không reset deadline nếu bộ đếm đang chạy (tránh bấm lại liên tục để câu giờ)
+      if (!fsExitDeadlineMs) {
+        fsExitDeadlineMs = Date.now() + (FS_EXIT_MAX_SEC * 1000);
+      }
+      const updateTick = () => {
+        if (!activeExamRuntime) {
+          stopFullscreenExitCountdown();
+          return;
+        }
+        if (isInFullscreen()) {
+          hideFullscreenLockOverlay();
+          return;
+        }
+        const remMs = fsExitDeadlineMs - Date.now();
+        const remSec = Math.max(0, Math.ceil(remMs / 1000));
+        const numEl = document.getElementById(`examFsLockCountdownNum`);
+        if (numEl) numEl.textContent = String(remSec);
+        if (remMs <= 0) {
+          stopFullscreenExitCountdown();
+          const fsLock = document.getElementById(`examFsLockOverlay`);
+          if (fsLock) fsLock.classList.add(`hidden`);
+          finishAndSubmitExam(true, `⛔ Em đã thoát chế độ Toàn màn hình quá ${FS_EXIT_MAX_SEC} giây mà không quay lại — hệ thống tự động thu bài!`);
+        }
+      };
+      updateTick();
+      if (!fsExitCountdownTimer) {
+        fsExitCountdownTimer = setInterval(updateTick, 200);
+      }
+    }
+
     function showFullscreenLockOverlay() {
       if (!activeExamRuntime || !isFullscreenSupported()) return;
       const fsLock = document.getElementById(`examFsLockOverlay`);
       const exView = document.getElementById(`examView`);
       if (fsLock) fsLock.classList.remove(`hidden`);
       if (exView) exView.classList.add(`blurred-shield`);
+      startFullscreenExitCountdown();
     }
 
     function hideFullscreenLockOverlay() {
+      stopFullscreenExitCountdown();
       const fsLock = document.getElementById(`examFsLockOverlay`);
       const curtain = document.getElementById(`examPrivacyCurtain`);
       const exView = document.getElementById(`examView`);
