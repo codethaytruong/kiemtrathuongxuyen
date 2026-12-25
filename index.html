@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v42] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v44] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3437,6 +3437,14 @@
     <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); hidePrivacyCurtain(event)">Quay lại làm bài</button>
   </div>
 
+  <!-- v44: Màn khóa bắt buộc quay lại Toàn màn hình (không cho làm tiếp khi chưa full screen) -->
+  <div id="examFsLockOverlay" class="exam-privacy-curtain hidden" style="z-index:10050;">
+    <div style="font-size:2.6rem;">⛶</div>
+    <h2 style="color:#f8fafc; font-size:1.35rem; margin:0;">Bắt buộc bật lại Toàn màn hình</h2>
+    <p style="color:#cbd5e1; max-width:46ch; margin:0; line-height:1.5;">Em vừa thoát chế độ toàn màn hình. Hệ thống đã tạm khóa nội dung bài thi — em không thể làm tiếp ở chế độ cửa sổ nhỏ.</p>
+    <button type="button" class="btn btn-primary" style="font-size:0.98rem; padding:12px 22px; min-height:48px; font-weight:800;" onclick="forceReenterFullscreenFromLock(event)">⛶ Quay lại Toàn màn hình để làm tiếp</button>
+  </div>
+
   <div id="toastBanner" class="toast-bar hidden" role="status"></div>
 
   
@@ -6162,6 +6170,9 @@
           timerEl.textContent = `${m}:${s}`;
           timerEl.classList.toggle(`urgent`, activeExamRuntime.timeLeftSec <= 120);
         }
+        if (activeExamRuntime.enteredFullscreen && isFullscreenSupported() && !isInFullscreen()) {
+          showFullscreenLockOverlay();
+        }
         if (activeExamRuntime.timeLeftSec <= 0) {
           finishAndSubmitExam(true, `⏰ Đã hết giờ kiểm tra bù — hệ thống đã tự động thu bài!`);
         }
@@ -6424,6 +6435,9 @@
         if (timerEl) {
           timerEl.textContent = `${m}:${s}`;
           timerEl.classList.toggle(`urgent`, activeExamRuntime.timeLeftSec <= 120);
+        }
+        if (activeExamRuntime.enteredFullscreen && isFullscreenSupported() && !isInFullscreen()) {
+          showFullscreenLockOverlay();
         }
         if (activeExamRuntime.timeLeftSec <= 0) {
           finishAndSubmitExam(true, `⏰ Đã hết giờ làm bài chung của cả lớp — hệ thống đã tự động thu bài!`);
@@ -7029,9 +7043,11 @@
     function clearExamShields() {
       const wm = document.getElementById(`examWatermarkOverlay`);
       const curtain = document.getElementById(`examPrivacyCurtain`);
+      const fsLock = document.getElementById(`examFsLockOverlay`);
       const exView = document.getElementById(`examView`);
       if (wm) wm.classList.add(`hidden`);
       if (curtain) curtain.classList.add(`hidden`);
+      if (fsLock) fsLock.classList.add(`hidden`);
       if (exView) exView.classList.remove(`blurred-shield`);
     }
 
@@ -7106,10 +7122,54 @@
       const curtain = document.getElementById(`examPrivacyCurtain`);
       const exView = document.getElementById(`examView`);
       if (curtain) curtain.classList.add(`hidden`);
-      if (exView) exView.classList.remove(`blurred-shield`);
       if (activeExamRuntime && isFullscreenSupported() && !isInFullscreen()) {
         tryEnterFullscreenSync();
+        if (activeExamRuntime.enteredFullscreen) {
+          setTimeout(() => {
+            if (activeExamRuntime && isFullscreenSupported() && !isInFullscreen()) {
+              showFullscreenLockOverlay();
+            } else if (exView) {
+              exView.classList.remove(`blurred-shield`);
+            }
+          }, 260);
+          return;
+        }
       }
+      if (exView) exView.classList.remove(`blurred-shield`);
+    }
+
+    function showFullscreenLockOverlay() {
+      if (!activeExamRuntime || !isFullscreenSupported()) return;
+      const fsLock = document.getElementById(`examFsLockOverlay`);
+      const exView = document.getElementById(`examView`);
+      if (fsLock) fsLock.classList.remove(`hidden`);
+      if (exView) exView.classList.add(`blurred-shield`);
+    }
+
+    function hideFullscreenLockOverlay() {
+      const fsLock = document.getElementById(`examFsLockOverlay`);
+      const curtain = document.getElementById(`examPrivacyCurtain`);
+      const exView = document.getElementById(`examView`);
+      if (fsLock) fsLock.classList.add(`hidden`);
+      if (exView && (!curtain || curtain.classList.contains(`hidden`))) {
+        exView.classList.remove(`blurred-shield`);
+      }
+    }
+
+    function forceReenterFullscreenFromLock(evt) {
+      if (evt && evt.stopPropagation) evt.stopPropagation();
+      tryEnterFullscreenSync();
+      setTimeout(() => {
+        if (isInFullscreen()) {
+          if (activeExamRuntime) activeExamRuntime.enteredFullscreen = true;
+          hideFullscreenLockOverlay();
+        } else if (isFullscreenSupported()) {
+          showFullscreenLockOverlay();
+          showToast(`⚠️ Trình duyệt chưa vào lại Toàn màn hình — em bấm lại nút trên nhé!`);
+        } else {
+          hideFullscreenLockOverlay();
+        }
+      }, 280);
     }
 
     let cloudDraftPeriodicTimer = null;
@@ -7479,12 +7539,14 @@
       if (isFs) {
         activeExamRuntime.enteredFullscreen = true;
         if (fsPrompt) fsPrompt.classList.add(`hidden`);
-      } else if (activeExamRuntime.enteredFullscreen) {
+        hideFullscreenLockOverlay();
+      } else if (activeExamRuntime.enteredFullscreen && isFullscreenSupported()) {
         if (fsPrompt) {
           const sp = fsPrompt.querySelector(`span`);
           if (sp) sp.textContent = `⚠ Em vừa thoát chế độ toàn màn hình. Bấm nút bên cạnh để quay lại ngay!`;
           fsPrompt.classList.remove(`hidden`);
         }
+        showFullscreenLockOverlay();
         saveExamRuntimeSnapshot();
         recordAntiCheatViolation(`thoát chế độ toàn màn hình (Fullscreen)`);
       }
