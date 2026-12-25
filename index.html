@@ -2983,6 +2983,15 @@
 
           <!-- 4. Danh sách học sinh chưa chọn ghế -->
           <div id="admMissingSeatsWrap" class="hidden" style="margin-top:8px; padding:8px 10px; background:#fff7ed; border:1px dashed #fb923c; border-radius:8px; font-size:0.8rem; color:#9a3412;"></div>
+
+          <!-- 5. v34: Kiểm tra & Đồng bộ bù từng học sinh (chống sót dữ liệu) -->
+          <div id="admUnsyncedAuditBox" style="margin-top:8px; padding:9px 11px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:9px; font-size:0.8rem; color:#1e3a8a;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+              <span style="font-weight:800;">🔄 KIỂM TRA ĐỒNG BỘ TỪNG HỌC SINH (CHỐNG SÓT):</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnForceSyncClass" style="padding:3px 10px; min-height:28px; font-size:0.75rem;" onclick="forceSyncSingleStudent('', this)">🔄 Đồng bộ lại toàn lớp</button>
+            </div>
+            <div id="admUnsyncedAuditList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+          </div>
         </div>
 
         <!-- Thanh điều khiển trực tiếp trong giờ thi: Thu bài 1 em & Gia hạn thêm thời gian -->
@@ -3013,6 +3022,7 @@
           <div id="admSeatQuickInfo" style="font-size:0.86rem; font-weight:700; color:#1e3a8a;"></div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-danger btn-sm" id="btnQuickStopSeat">📥 Thu bài ngay em này</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnQuickSyncSeat">🔄 Đồng bộ em này</button>
             <button type="button" class="btn btn-secondary btn-sm" id="btnQuickRotateSeat">🔄 Đổi mã đề ghế</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminSeatQuickBar()">✕ Đóng</button>
           </div>
@@ -7912,6 +7922,7 @@
       adminInClassWorkspace = false;
       updateAdminHubVisibility();
       renderAdminClassCardsAndStepper();
+      if (typeof renderAdminUnsyncedAuditBox === `function`) renderAdminUnsyncedAuditBox();
     }
 
     function switchAdminTab(tab) {
@@ -8679,10 +8690,112 @@
         btnStop.textContent = `📥 Thu bài ngay em này`;
         btnStop.onclick = function() { forceStopSingleStudent(btnStop, taiKhoan, hoTen); };
       }
+      const btnSync = document.getElementById(`btnQuickSyncSeat`);
+      if (btnSync) {
+        btnSync.onclick = function() { forceSyncSingleStudent(taiKhoan, btnSync); };
+      }
       if (btnRot) {
         btnRot.onclick = function() { cycleAdminSeatCode(seatId); };
       }
       if (bar) bar.classList.remove(`hidden`);
+    }
+
+    function renderAdminUnsyncedAuditBox() {
+      const box = document.getElementById(`admUnsyncedAuditBox`);
+      const listEl = document.getElementById(`admUnsyncedAuditList`);
+      if (!box || !listEl) return;
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      if (!lop || lop === `ALL`) {
+        listEl.innerHTML = `<span style="color:#475569; font-size:0.76rem;">Chọn 1 lớp cụ thể để kiểm tra từng học sinh đã đồng bộ nháp/bài nộp hay chưa.</span>`;
+        return;
+      }
+
+      const clsStudents = (appState.students || []).filter(s => normalizeClassKey(s.lop) === normalizeClassKey(lop));
+      const drafts = appState.activeDrafts || {};
+      const bdRows = (appState.bangDiem || []).filter(b => normalizeClassKey(b.lop) === normalizeClassKey(lop));
+      const bdByTk = {};
+      bdRows.forEach(b => {
+        const k = String(b.taiKhoan || ``).trim().toLowerCase();
+        if (k && !bdByTk[k]) bdByTk[k] = b;
+      });
+
+      const cfg = findClassConfig(lop);
+      const seatKey = `${(cfg && cfg.nhomDe) || appState.round}__${lop}`;
+      const seatLocks = (appState.seatLocks && appState.seatLocks[seatKey]) || {};
+      const seatedTkSet = new Set(Object.values(seatLocks).map(l => String((l && l.taiKhoan) || ``).trim().toLowerCase()).filter(Boolean));
+
+      const suspectStudents = [];
+      let syncedCount = 0;
+      clsStudents.forEach(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        const hasBd = Boolean(bdByTk[tk]);
+        const hasDraft = Boolean(drafts[tk] && (drafts[tk].updatedAt || drafts[tk].examCode));
+        const hasProg = Boolean(s.tienDoDangLam && String(s.tienDoDangLam).trim());
+        const isActive = seatedTkSet.has(tk) || s.trangThai === `DangThi` || String(s.viTriNgoi || ``).trim() !== ``;
+
+        if (hasBd || hasDraft || hasProg) {
+          syncedCount++;
+        } else if (isActive) {
+          suspectStudents.push(s);
+        }
+      });
+
+      if (!suspectStudents.length) {
+        listEl.innerHTML = `<span style="color:#065f46; font-weight:700; font-size:0.78rem;">✅ Đã kiểm tra: ${syncedCount}/${clsStudents.length} HS lớp ${lop} đã có tín hiệu nháp / tiến độ / bài nộp trên Sheet.</span>`;
+        return;
+      }
+
+      listEl.innerHTML = `<div style="width:100%; font-size:0.76rem; color:#9a3412; font-weight:700; margin-bottom:2px;">⚠ Có ${suspectStudents.length} HS đang ở phòng thi nhưng chưa thấy nháp / bài nộp trên Sheet — bấm nút cạnh tên để kiểm tra đồng bộ lại:</div>`
+        + suspectStudents.map(s => {
+          const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+          const seatTxt = String(s.viTriNgoi || ``).trim();
+          return `<span style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1.5px solid #fdba74; border-radius:999px; padding:3px 4px 3px 9px; font-size:0.76rem; color:#7c2d12;">
+            <strong>${s.hoTen}</strong>${seatTxt ? ` <span style="opacity:0.7;">(${seatTxt})</span>` : ``}
+            <button type="button" class="btn btn-primary btn-sm" style="padding:2px 8px; min-height:24px; font-size:0.72rem; border-radius:999px;" onclick="forceSyncSingleStudent('${tk}', this)">🔄 Đồng bộ</button>
+          </span>`;
+        }).join(``);
+    }
+
+    async function forceSyncSingleStudent(taiKhoan, btnEl) {
+      const tk = String(taiKhoan || ``).trim().toLowerCase();
+      const origTxt = btnEl ? btnEl.textContent : ``;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang kiểm tra...`; }
+      try {
+        if (!isCloudSyncEnabled()) {
+          renderAdminAll();
+          showToast(`Đã làm mới dữ liệu cục bộ.`);
+          return;
+        }
+        await pollLiveFromCloud().catch(() => {});
+        renderAdminAll();
+
+        if (!tk) {
+          showToast(`✅ Đã đồng bộ lại toàn bộ dữ liệu lớp từ Google Sheet!`, 3500);
+          return;
+        }
+
+        const stu = (appState.students || []).find(s => String(s.taiKhoan || ``).trim().toLowerCase() === tk);
+        const nameLabel = stu ? `${stu.hoTen} (${stu.lop})` : tk;
+        const bdRow = (appState.bangDiem || []).find(b => String(b.taiKhoan || ``).trim().toLowerCase() === tk);
+        const draft = (appState.activeDrafts || {})[tk];
+
+        if (bdRow) {
+          const sc = Number(bdRow.adjustedScore ?? bdRow.score ?? 0);
+          showToast(`✅ ${nameLabel}: Đã có bài nộp trên Google Sheet (${sc.toFixed(2)} đ${bdRow.timestamp ? ` • ${bdRow.timestamp}` : ``}).`, 6000);
+        } else if (draft) {
+          const aMcq = draft.answersMcq ? Object.keys(draft.answersMcq).length : 0;
+          const aTf = draft.answersTf ? Object.values(draft.answersTf).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length : 0;
+          const aSh = draft.answersShort ? Object.values(draft.answersShort).filter(v => String(v || ``).trim() !== ``).length : 0;
+          showToast(`📝 ${nameLabel}: Đang làm bài — đã đồng bộ nháp ${aMcq + aTf + aSh} câu (Mã đề ${draft.examCode || `--`}).`, 6000);
+        } else if (stu && stu.tienDoDangLam) {
+          showToast(`📝 ${nameLabel}: Tiến độ trên Sheet: ${stu.tienDoDangLam}.`, 5500);
+        } else {
+          showToast(`⚠️ ${nameLabel}: VẪN CHƯA có nháp hay bài nộp trên Google Sheet! Thầy nhắc em kiểm tra mạng và bấm nút "🔄 Gửi lại ngay" trên điện thoại.`, 7500);
+        }
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || `🔄 Đồng bộ`; }
+      }
     }
 
     function closeAdminSeatQuickBar() {
@@ -11388,7 +11501,12 @@
             </div>
           </td>
           <td>${s.tienDoDangLam ? `<span class="badge ${String(s.tienDoDangLam).startsWith(`Đã nộp`) ? `badge-emerald` : `badge-primary`}" style="font-size:0.74rem; white-space:nowrap;">📊 ${s.tienDoDangLam}</span>` : `<span style="color:#94a3b8; font-size:0.78rem;">--</span>`}</td>
-          <td><button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentPassword('${s.taiKhoan}')">Reset MK 123456</button></td>
+          <td>
+            <div style="display:flex; flex-wrap:wrap; gap:4px;">
+              <button type="button" class="btn btn-primary btn-sm" style="padding:3px 8px; min-height:28px; font-size:0.75rem;" onclick="forceSyncSingleStudent('${s.taiKhoan}', this)" title="Kéo lại dữ liệu mới nhất của học sinh này từ Google Sheet">🔄 Đồng bộ</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentPassword('${s.taiKhoan}')">Reset MK 123456</button>
+            </div>
+          </td>
         </tr>
       `).join(``);
     }
