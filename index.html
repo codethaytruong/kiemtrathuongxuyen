@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v36] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v38] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2987,10 +2987,11 @@
           <!-- 5. v34: Kiểm tra & Đồng bộ bù từng học sinh (chống sót dữ liệu) -->
           <div id="admUnsyncedAuditBox" style="margin-top:8px; padding:9px 11px; background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:9px; font-size:0.8rem; color:#1e3a8a;">
             <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
-              <span style="font-weight:800;">🔄 KIỂM TRA ĐỒNG BỘ TỪNG HỌC SINH (CHỐNG SÓT):</span>
+              <span id="admUnsyncedAuditTitle" style="font-weight:800;">🔄 KIỂM TRA ĐỒNG BỘ TỪNG HỌC SINH (CHỐNG SÓT):</span>
               <button type="button" class="btn btn-primary btn-sm" id="btnForceSyncClass" style="padding:3px 10px; min-height:28px; font-size:0.75rem;" onclick="forceSyncSingleStudent('', this)">🔄 Đồng bộ lại toàn lớp</button>
             </div>
             <div id="admUnsyncedAuditList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+            <div id="admUnsyncedAuditFeedback" class="hidden" style="margin-top:8px; padding:7px 10px; background:#ffffff; border:1px solid #93c5fd; border-radius:8px; font-size:0.78rem; color:#1e3a8a;"></div>
           </div>
         </div>
 
@@ -3002,6 +3003,7 @@
               <option value="">-- Chọn học sinh cần thu bài --</option>
             </select>
             <button type="button" class="btn btn-danger btn-sm" id="btnForceStopSingle" onclick="forceStopSingleStudent(this)" title="Thu bài trước giờ riêng cho học sinh đang chọn">📥 Thu bài HS này</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleMultiStop" style="border-color:#f59e0b; color:#92400e; font-weight:800;" onclick="toggleMultiStopPanel()">☑️ Tick nhiều em</button>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
             <span style="font-size:0.78rem; font-weight:800; color:#0369a1; text-transform:uppercase; letter-spacing:0.02em;">⏱ Gia hạn giờ thi:</span>
@@ -3014,6 +3016,24 @@
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
             <button type="button" class="btn btn-danger btn-sm" id="btnResetEntireClass" style="background:#b91c1c; border-color:#991b1b;" onclick="resetEntireClassToInitial(this)" title="Nhả toàn bộ trạng thái lớp về ban đầu (SanSang, xóa ghế, xóa cảnh báo thoát, hủy phòng thi đang lỗi) trong 1 giây">🔄 Reset cả lớp về ban đầu</button>
+          </div>
+          <!-- v39: Khung tick chọn nhiều học sinh thu bài trước cùng lúc -->
+          <div id="admMultiStopPanel" class="hidden" style="width:100%; margin-top:4px; padding:10px 12px; background:#ffffff; border:1.5px solid #fcd34d; border-radius:10px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <span style="font-size:0.8rem; font-weight:800; color:#92400e;">☑️ CHỌN NHIỀU HỌC SINH CẦN THU BÀI TRƯỚC:</span>
+                <span id="admMultiStopCountBadge" class="badge badge-neutral" style="font-size:0.74rem;">Đã chọn: 0</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <input id="admMultiStopSearch" type="search" class="field-input" style="width:185px; min-height:30px; padding:3px 8px; font-size:0.78rem;" placeholder="Tìm tên / ghế / tài khoản..." oninput="renderAdminMultiStopList()">
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.75rem;" onclick="selectMultiStopTestingOnly()">📝 Chọn đang thi</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.75rem;" onclick="setAllMultiStop(true)">☑ Tất cả</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.75rem;" onclick="setAllMultiStop(false)">☐ Bỏ chọn</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btnForceStopMulti" style="padding:4px 10px; min-height:30px; font-size:0.78rem;" onclick="forceStopSelectedStudents(this)">📥 Thu bài đã chọn</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; min-height:30px; font-size:0.75rem;" onclick="toggleMultiStopPanel(false)">✕ Đóng</button>
+              </div>
+            </div>
+            <div id="admMultiStopList" style="max-height:220px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:6px;"></div>
           </div>
         </div>
 
@@ -4373,6 +4393,32 @@
       return map;
     }
 
+    function resolveQuestionType(q) {
+      if (!q || typeof q !== `object`) return 1;
+      const rawType = String(q.type === undefined || q.type === null ? `` : q.type).trim().toLowerCase();
+      const numType = Number(rawType.replace(`,`, `.`));
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const hasAnyOpt = opts.some(o => String(o || ``).trim() !== ``);
+      const isShortHint = (numType === 3) || rawType.includes(`tln`) || rawType.includes(`ngắn`) || rawType.includes(`ngan`) || rawType.includes(`phần 3`) || rawType.includes(`loại 3`);
+      const isTfHint = (numType === 2) || rawType.includes(`đúng`) || rawType.includes(`sai`) || rawType.includes(`đ/s`) || rawType.includes(`phần 2`) || rawType.includes(`loại 2`);
+      if (isShortHint || !hasAnyOpt) return 3;
+      if (isTfHint) return 2;
+      return 1;
+    }
+
+    function normalizeExamQuestionList(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((q, idx) => {
+        if (!q || typeof q !== `object`) return q;
+        const t = resolveQuestionType(q);
+        return Object.assign({}, q, {
+          id: (q.id !== undefined && q.id !== null) ? q.id : (idx + 1),
+          type: t,
+          options: (t === 3) ? [] : (Array.isArray(q.options) ? q.options : [])
+        });
+      });
+    }
+
     async function fetchQuestionsByColAK(maDe, nhomDe, forceReload, onRetryProgress) {
       const cacheKey = `${nhomDe || ''}::${maDe || ''}`;
       if (forceReload) {
@@ -4387,7 +4433,7 @@
           try {
             const res = await gasGet(`layDeThiTheoMa`, { maDe: maDe, nhomDe: nhomDe || ``, admin: `1` }, 24000);
             if (res && res.status === `success` && Array.isArray(res.questions) && res.questions.length > 0) {
-              cloudExamCache[cacheKey] = res.questions;
+              cloudExamCache[cacheKey] = normalizeExamQuestionList(res.questions);
               return { source: `cloud`, questions: res.questions };
             }
             lastErr = new Error((res && res.message) ? res.message : `Không tìm thấy câu hỏi trên Google Sheet`);
@@ -5349,7 +5395,7 @@
             <div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:${res.isCorrect ? `#ecfdf5` : `#fef2f2`}; color:${res.isCorrect ? `#065f46` : `#991b1b`}; border:1px solid ${res.isCorrect ? `#a7f3d0` : `#fecaca`};">Em chọn: <strong>${res.userAns}</strong>${userOptText}</div>
             ${res.isCorrect ? `` : `<div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">Đáp án đúng: <strong>${res.correctAns}</strong>${corrOptText}</div>`}
           </div>`;
-        } else if (q.type === 3) {
+        } else if (qTypeResolved === 3) {
           bodyDetail = `<div class="review-ans-row" style="display:flex; flex-direction:column; gap:6px; align-items:stretch;">
             <div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:${res.isCorrect ? `#ecfdf5` : `#fef2f2`}; color:${res.isCorrect ? `#065f46` : `#991b1b`}; border:1px solid ${res.isCorrect ? `#a7f3d0` : `#fecaca`};">Em điền: <strong class="mono">${res.userAns}</strong></div>
             ${res.isCorrect ? `` : `<div style="padding:7px 10px; border-radius:8px; font-size:0.84rem; font-weight:700; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0;">Đáp án đúng: <strong class="mono">${res.correctAns}</strong></div>`}
@@ -6488,8 +6534,10 @@
         <span style="font-size:0.74rem; font-weight:700; color:#7f1d1d;">${stuMeta}</span>
       </div>`;
 
+      const qTypeResolved = resolveQuestionType(q);
+      q.type = qTypeResolved;
       let cardHtml = ``;
-      if (q.type === 1) {
+      if (qTypeResolved === 1) {
         const chosen = activeExamRuntime.answersMcq[q.id] || ``;
         cardHtml = `<article class="question-card" id="qcard-${q.id}">
           ${prominentWarnTop}
@@ -6554,7 +6602,7 @@
             </div>
           </div>
           ${idleBlurWrapOpen}<div class="q-title" aria-hidden="true" role="presentation">${formatRichMathText(q.text)}</div>${idleBlurWrapClose}${buildProtectedImageBlock(q.imgId, secCfg, ocrLayerHtml)}
-          <div style="margin-top:12px; padding:12px; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px;">
+          <div style="position:relative; z-index:30; margin-top:12px; padding:12px; background:#f8fafc; border:1.5px solid #7c3aed; border-radius:12px;">
             <label for="shortAnsInp_${q.id}" style="display:block; font-size:0.84rem; font-weight:800; color:#334155; margin-bottom:6px;">✏️ Nhập đáp án trả lời ngắn của em:</label>
             <input id="shortAnsInp_${q.id}" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="field-input mono" style="font-size:1.15rem; font-weight:800; min-height:48px; text-align:center; border-color:#7c3aed; background:#ffffff;" placeholder="VD: 12 hoặc -3,5 hoặc 2.5" value="${safeVal}" oninput="inputShortAnswer(${q.id}, this.value)">
             <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px;">
@@ -8025,7 +8073,12 @@
       adminInClassWorkspace = true;
       syncAdminClassFilterOptions();
       const sel = document.getElementById(`admClassFilter`);
-      if (sel) sel.value = lop;
+      if (sel) {
+        const matchOpt = Array.from(sel.options).find(o => normalizeClassKey(o.value) === normalizeClassKey(lop));
+        sel.value = matchOpt ? matchOpt.value : lop;
+      }
+      const fbEl = document.getElementById(`admUnsyncedAuditFeedback`);
+      if (fbEl) { fbEl.classList.add(`hidden`); fbEl.textContent = ``; }
       // Tự điền sẵn tên lớp vào ô thêm học sinh mới trong Tab Học sinh
       const newStuLop = document.getElementById(`newStuLop`);
       if (newStuLop) newStuLop.value = (lop && lop !== `ALL`) ? lop : ``;
@@ -8651,6 +8704,196 @@
       }
     }
 
+    // v39: Tick chọn nhiều học sinh thu bài trước cùng lúc (dùng chung _forceStopStudents map, không cần sửa Apps Script)
+    let multiStopSelectedSet = new Set();
+    let multiStopCacheRows = [];
+    let multiStopCacheClass = ``;
+
+    function toggleMultiStopPanel(forceShow) {
+      const panel = document.getElementById(`admMultiStopPanel`);
+      if (!panel) return;
+      const show = (typeof forceShow === `boolean`) ? forceShow : panel.classList.contains(`hidden`);
+      panel.classList.toggle(`hidden`, !show);
+      if (show) renderAdminMultiStopList();
+    }
+
+    function updateMultiStopBadges() {
+      const cnt = multiStopSelectedSet.size;
+      const b1 = document.getElementById(`admMultiStopCountBadge`);
+      const btnToggle = document.getElementById(`btnToggleMultiStop`);
+      const btnExec = document.getElementById(`btnForceStopMulti`);
+      if (b1) {
+        b1.textContent = `Đã chọn: ${cnt}`;
+        b1.className = cnt > 0 ? `badge badge-error` : `badge badge-neutral`;
+      }
+      if (btnToggle) {
+        btnToggle.textContent = cnt > 0 ? `☑️ Tick nhiều em (${cnt})` : `☑️ Tick nhiều em`;
+      }
+      if (btnExec && btnExec.dataset.armed !== `true`) {
+        btnExec.textContent = cnt > 0 ? `📥 Thu bài ${cnt} em đã chọn` : `📥 Thu bài đã chọn`;
+      }
+    }
+
+    function toggleMultiStopStudent(tk, checked, labelEl) {
+      const k = String(tk || ``).trim().toLowerCase();
+      if (!k) return;
+      if (checked) multiStopSelectedSet.add(k);
+      else multiStopSelectedSet.delete(k);
+      if (labelEl) {
+        labelEl.style.borderColor = checked ? `#dc2626` : `#e2e8f0`;
+        labelEl.style.background = checked ? `#fef2f2` : `#f8fafc`;
+      }
+      updateMultiStopBadges();
+    }
+
+    function selectMultiStopTestingOnly() {
+      multiStopSelectedSet.clear();
+      (multiStopCacheRows || []).forEach(item => {
+        if (item.isTesting) multiStopSelectedSet.add(item.tk);
+      });
+      renderAdminMultiStopList();
+    }
+
+    function setAllMultiStop(checked) {
+      if (checked) {
+        const qInp = document.getElementById(`admMultiStopSearch`);
+        const q = qInp ? qInp.value.trim().toLowerCase() : ``;
+        (multiStopCacheRows || []).forEach(item => {
+          if (q && !item.searchText.includes(q)) return;
+          multiStopSelectedSet.add(item.tk);
+        });
+      } else {
+        multiStopSelectedSet.clear();
+      }
+      renderAdminMultiStopList();
+    }
+
+    function syncMultiStopData(sortedStu, seatByStuTk, viewClass) {
+      if (multiStopCacheClass && multiStopCacheClass !== viewClass) {
+        multiStopSelectedSet.clear();
+      }
+      multiStopCacheClass = viewClass || ``;
+      const validTks = new Set();
+      multiStopCacheRows = (sortedStu || []).map(s => {
+        const tk = String(s.taiKhoan || ``).trim().toLowerCase();
+        validTks.add(tk);
+        const info = seatByStuTk[tk];
+        const isTesting = Boolean((info && info.status === `DangThi`) || s.trangThai === `DangThi`);
+        const seatTag = (info && info.seatId) ? info.seatId : (s.viTriNgoi || `Chưa lưu`);
+        const violations = info ? Number(info.violations || 0) : Number(s.soLanThoat || 0);
+        return {
+          tk,
+          hoTen: s.hoTen || tk,
+          lop: s.lop || viewClass,
+          seatTag,
+          isTesting,
+          violations,
+          searchText: `${s.hoTen || ``} ${tk} ${seatTag}`.toLowerCase()
+        };
+      });
+      Array.from(multiStopSelectedSet).forEach(k => {
+        if (!validTks.has(k)) multiStopSelectedSet.delete(k);
+      });
+      updateMultiStopBadges();
+      const panel = document.getElementById(`admMultiStopPanel`);
+      if (panel && !panel.classList.contains(`hidden`)) {
+        renderAdminMultiStopList();
+      }
+    }
+
+    function renderAdminMultiStopList() {
+      const listEl = document.getElementById(`admMultiStopList`);
+      if (!listEl) return;
+      const qInp = document.getElementById(`admMultiStopSearch`);
+      const q = qInp ? qInp.value.trim().toLowerCase() : ``;
+      const rows = (multiStopCacheRows || []).filter(it => !q || it.searchText.includes(q));
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="field-hint" style="margin:0; grid-column:1/-1;">Không có học sinh phù hợp.</div>`;
+        updateMultiStopBadges();
+        return;
+      }
+      listEl.innerHTML = rows.map(it => {
+        const isChk = multiStopSelectedSet.has(it.tk);
+        const stBadge = it.isTesting
+          ? `<span class="badge badge-primary" style="font-size:0.68rem; padding:1px 6px;">📝 Đang thi</span>`
+          : `<span class="badge badge-neutral" style="font-size:0.68rem; padding:1px 6px;">${it.seatTag}</span>`;
+        const warnBadge = it.violations > 0
+          ? `<span class="badge badge-error" style="font-size:0.68rem; padding:1px 5px;">⚠ ${it.violations}</span>`
+          : ``;
+        return `<label style="display:flex; align-items:flex-start; gap:7px; padding:6px 8px; border-radius:8px; border:1.5px solid ${isChk ? `#dc2626` : `#e2e8f0`}; background:${isChk ? `#fef2f2` : `#f8fafc`}; cursor:pointer; font-size:0.78rem;">
+          <input type="checkbox" style="margin-top:2px; accent-color:#dc2626;" ${isChk ? `checked` : ``} onchange="toggleMultiStopStudent('${it.tk}', this.checked, this.parentElement)">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${it.hoTen}</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:2px;">
+              <span class="mono" style="font-size:0.69rem; color:#64748b;">${it.seatTag}</span>
+              ${stBadge}
+              ${warnBadge}
+            </div>
+          </div>
+        </label>`;
+      }).join(``);
+      updateMultiStopBadges();
+    }
+
+    async function forceStopSelectedStudents(btn) {
+      const selectedTks = Array.from(multiStopSelectedSet);
+      if (!selectedTks.length) {
+        showToast(`⚠️ Thầy hãy tick chọn ít nhất 1 học sinh cần thu bài trước giờ!`);
+        return;
+      }
+      const clsSel = document.getElementById(`admClassFilter`);
+      const lop = multiStopCacheClass
+        || (typeof admMatrixViewClass !== `undefined` && admMatrixViewClass && admMatrixViewClass !== `ALL` ? admMatrixViewClass : ``)
+        || (clsSel && clsSel.value && clsSel.value !== `ALL` ? clsSel.value : appState.activeClass);
+      if (!lop || lop === `ALL`) {
+        showToast(`Vui lòng chọn 1 lớp cụ thể trước khi thu bài nhiều học sinh!`);
+        return;
+      }
+      const cfg = findClassConfig(lop);
+      if (!cfg) {
+        showToast(`Lớp ${lop} hiện chưa có phiên thi đang ấn định.`);
+        return;
+      }
+
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `⚠️ Bấm lại: THU BÀI ${selectedTks.length} EM`;
+        setTimeout(() => {
+          if (btn && btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            updateMultiStopBadges();
+          }
+        }, 4500);
+        return;
+      }
+
+      if (btn) { btn.dataset.armed = `false`; btn.disabled = true; btn.textContent = `⏳ Đang thu bài...`; }
+      try {
+        const nowTs = Date.now();
+        const nextMap = Object.assign({}, cfg.soDoGhe || appState.seatCodes || {});
+        const stopMap = Object.assign({}, (nextMap._forceStopStudents && typeof nextMap._forceStopStudents === `object`) ? nextMap._forceStopStudents : {});
+        selectedTks.forEach(tk => { stopMap[String(tk).toLowerCase()] = nowTs; });
+        nextMap._forceStopStudents = stopMap;
+        cfg.soDoGhe = nextMap;
+        appState.seatCodes = nextMap;
+
+        if (isCloudSyncEnabled()) {
+          const res = await gasPost(Object.assign({ action: `assignClassConfig` }, cfg)).catch(() => null);
+          if (res && res.classConfigs) mergeCloudConfigs(res, lop);
+        }
+        await persistState();
+        const cntDone = selectedTks.length;
+        multiStopSelectedSet.clear();
+        updateMultiStopBadges();
+        closeAdminSeatQuickBar();
+        toggleMultiStopPanel(false);
+        renderAdminAll();
+        showToast(`📥 Đã phát lệnh thu bài trước giờ cho ${cntDone} học sinh lớp ${lop}! Máy các em sẽ tự nộp bài trong vài giây, các bạn khác vẫn thi bình thường.`, 6000);
+      } finally {
+        if (btn) { btn.disabled = false; updateMultiStopBadges(); }
+      }
+    }
+
     async function resetEntireClassToInitial(btnEl) {
       const clsSel = document.getElementById(`admClassFilter`);
       const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
@@ -8680,30 +8923,47 @@
       const origTxt = (btnEl && btnEl.dataset.origTxt) || `🔄 Reset cả lớp về ban đầu`;
       if (btnEl) { btnEl.dataset.armed = ``; btnEl.disabled = true; btnEl.textContent = `⏳ Đang reset lớp ${lop}...`; }
       try {
-        // 1. Gọi backend reset toàn bộ học sinh lớp này về SanSang, xóa ViTriNgoi, SoLanThoat=0, DiemGanNhat=""
+        // 1. Gọi backend reset toàn bộ học sinh lớp này về SanSang, SoLanThoat=0, DiemGanNhat="" — GIỮ NGUYÊN ViTriNgoi (cột G)!
         if (isCloudSyncEnabled()) {
-          await gasPost({ action: `resetPhongThi`, lop: lop }, 24000).catch(() => null);
+          await gasPost({ action: `resetPhongThi`, lop: lop, keepSeats: true }, 24000).catch(() => null);
           const unRes = await gasPost({ action: `unassignClassConfig`, lopApDung: lop }, 24000).catch(() => null);
           if (unRes && unRes.classConfigs) mergeCloudConfigs(unRes, lop);
         }
 
-        // 2. Cập nhật đồng bộ trạng thái cục bộ ngay lập tức
+        // 2. Cập nhật đồng bộ trạng thái cục bộ ngay lập tức (giữ nguyên vị trí ngồi của từng em)
         (appState.students || []).forEach(s => {
           if (normalizeClassKey(s.lop) === norm) {
             s.trangThai = `SanSang`;
-            s.viTriNgoi = ``;
             s.soLanThoat = 0;
             s.diemGanNhat = null;
           }
         });
         if (appState.seatsByClass) {
           Object.keys(appState.seatsByClass).forEach(k => {
-            if (normalizeClassKey(k) === norm) delete appState.seatsByClass[k];
+            if (normalizeClassKey(k) === norm && appState.seatsByClass[k]) {
+              Object.keys(appState.seatsByClass[k]).forEach(seatId => {
+                const info = appState.seatsByClass[k][seatId];
+                if (info) {
+                  info.status = `SanSang`;
+                  info.violations = 0;
+                  info.score = null;
+                }
+              });
+            }
           });
         }
         if (appState.seatLocks) {
           Object.keys(appState.seatLocks).forEach(k => {
-            if (k.toUpperCase().endsWith(`__${norm}`)) delete appState.seatLocks[k];
+            if (k.toUpperCase().endsWith(`__${norm}`) && appState.seatLocks[k]) {
+              Object.keys(appState.seatLocks[k]).forEach(seatId => {
+                const lk = appState.seatLocks[k][seatId];
+                if (lk) {
+                  lk.status = `SanSang`;
+                  lk.violations = 0;
+                  lk.score = null;
+                }
+              });
+            }
           });
         }
         if (appState.classConfigs) {
@@ -8722,7 +8982,7 @@
         closeAdminSeatQuickBar();
         renderAssignedClassSwitchers();
         renderAdminAll();
-        showToast(`🔄 Đã reset toàn bộ lớp ${lop} về trạng thái ban đầu (Sẵn sàng, xóa ghế, xóa cảnh báo & đóng phòng thi cũ)!`, 6000);
+        showToast(`🔄 Đã reset lớp ${lop} về Sẵn sàng (GIỮ NGUYÊN vị trí ngồi, xóa cảnh báo & đóng phòng thi cũ)!`, 6000);
       } finally {
         if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
       }
@@ -8817,12 +9077,22 @@
       if (bar) bar.classList.remove(`hidden`);
     }
 
-    function renderAdminUnsyncedAuditBox() {
+    function renderAdminUnsyncedAuditBox(overrideLop) {
       const box = document.getElementById(`admUnsyncedAuditBox`);
       const listEl = document.getElementById(`admUnsyncedAuditList`);
+      const titleEl = document.getElementById(`admUnsyncedAuditTitle`);
       if (!box || !listEl) return;
       const clsSel = document.getElementById(`admClassFilter`);
-      const lop = (clsSel && clsSel.value && clsSel.value !== `ALL`) ? clsSel.value : appState.activeClass;
+      const lop = (overrideLop && overrideLop !== `ALL`)
+        ? overrideLop
+        : ((appState.activeClass && appState.activeClass !== `ALL`)
+          ? appState.activeClass
+          : (clsSel && clsSel.value && clsSel.value !== `ALL` ? clsSel.value : ``));
+      if (titleEl) {
+        titleEl.textContent = (lop && lop !== `ALL`)
+          ? `🔄 KIỂM TRA ĐỒNG BỘ TỪNG HỌC SINH — LỚP ${lop} (CHỐNG SÓT):`
+          : `🔄 KIỂM TRA ĐỒNG BỘ TỪNG HỌC SINH (CHỐNG SÓT):`;
+      }
       if (!lop || lop === `ALL`) {
         listEl.innerHTML = `<span style="color:#475569; font-size:0.76rem;">Chọn 1 lớp cụ thể để kiểm tra từng học sinh đã đồng bộ nháp/bài nộp hay chưa.</span>`;
         return;
@@ -8897,9 +9167,20 @@
         const bdRow = (appState.bangDiem || []).find(b => String(b.taiKhoan || ``).trim().toLowerCase() === tk);
         const draft = (appState.activeDrafts || {})[tk];
 
+        const fbEl = document.getElementById(`admUnsyncedAuditFeedback`);
+        const setAuditFb = (msg, ok) => {
+          if (!fbEl) return;
+          fbEl.classList.remove(`hidden`);
+          fbEl.style.borderColor = ok ? `#6ee7b7` : `#fca5a5`;
+          fbEl.style.background = ok ? `#ecfdf5` : `#fef2f2`;
+          fbEl.style.color = ok ? `#065f46` : `#991b1b`;
+          fbEl.textContent = msg;
+        };
         if (bdRow) {
           const sc = Number(bdRow.adjustedScore ?? bdRow.score ?? 0);
-          showToast(`✅ ${nameLabel}: Đã có bài nộp trên Google Sheet (${sc.toFixed(2)} đ${bdRow.timestamp ? ` • ${bdRow.timestamp}` : ``}).`, 6000);
+          const msg = `✅ ${nameLabel}: Đã lấy được bài nộp từ Google Sheet (${sc.toFixed(2)} đ${bdRow.timestamp ? ` • ${bdRow.timestamp}` : ``}).`;
+          setAuditFb(msg, true);
+          showToast(msg, 6000);
         } else if (draft) {
           const aMcq = draft.answersMcq ? Object.keys(draft.answersMcq).length : 0;
           const aTf = draft.answersTf ? Object.values(draft.answersTf).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length : 0;
@@ -8907,12 +9188,17 @@
           const provTxt = (draft.provisionalScore !== null && draft.provisionalScore !== undefined)
             ? ` • Điểm tạm: ${Number(draft.provisionalScore).toFixed(2)}${draft.fastScoreAlert ? ` (⚡ NHANH!)` : ``}` : ``;
           const ansTxt = draft.answersSummary ? ` • Đáp án: ${draft.answersSummary.slice(0, 120)}` : ``;
-          showToast(`📝 ${nameLabel}: Đã lưu ${aMcq + aTf + aSh} câu${provTxt}${ansTxt}`, 8000);
+          const msg = `📝 ${nameLabel}: Đã lấy nháp — ${aMcq + aTf + aSh} câu${provTxt}${ansTxt}`;
+          setAuditFb(msg, true);
+          showToast(msg, 8000);
         } else if (stu && (stu.tienDoDangLam || stu.diemTamTinh || stu.dapAnDangLam)) {
           const provTxt = stu.diemTamTinh ? ` • Điểm tạm: ${stu.diemTamTinh}` : ``;
           const ansTxt = stu.dapAnDangLam ? ` • Đáp án: ${stu.dapAnDangLam.slice(0, 120)}` : ``;
-          showToast(`📝 ${nameLabel}: ${stu.tienDoDangLam || `Đang làm`}${provTxt}${ansTxt}`, 8000);
+          const msg = `📝 ${nameLabel}: ${stu.tienDoDangLam || `Đang làm`}${provTxt}${ansTxt}`;
+          setAuditFb(msg, true);
+          showToast(msg, 8000);
         } else {
+          setAuditFb(`⚠️ ${nameLabel}: Vẫn chưa thấy dữ liệu nháp/bài nộp trên Google Sheet. Thầy nhắc em kiểm tra mạng và bấm lại "Nộp bài" / chọn đáp án trên máy em nhé.`, false);
           showToast(`⚠️ ${nameLabel}: VẪN CHƯA có nháp hay bài nộp trên Google Sheet! Thầy nhắc em kiểm tra mạng và bấm nút "🔄 Gửi lại ngay" trên điện thoại.`, 7500);
         }
       } finally {
@@ -9629,6 +9915,11 @@
       let viewClass = (appState.activeClass && appState.activeClass !== `ALL`)
         ? appState.activeClass
         : (allClasses[0] || `ALL`);
+      const clsFilterSync = document.getElementById(`admClassFilter`);
+      if (clsFilterSync && adminInClassWorkspace && viewClass && viewClass !== `ALL`) {
+        const mOpt = Array.from(clsFilterSync.options).find(o => normalizeClassKey(o.value) === normalizeClassKey(viewClass));
+        if (mOpt && clsFilterSync.value !== mOpt.value) clsFilterSync.value = mOpt.value;
+      }
 
       // Render thanh nút chọn nhanh từng lớp (kèm sĩ số đã lưu ghế / tổng lớp)
       const pillsEl = document.getElementById(`admMatrixClassPills`);
@@ -9711,6 +10002,7 @@
           : `BẢNG LỚP ${viewClass} — XEM TRƯỚC VỊ TRÍ GHẾ HỌC SINH ĐÃ LƯU (CHƯA RẢI ĐỀ)`;
       }
 
+      if (typeof renderAdminUnsyncedAuditBox === `function`) renderAdminUnsyncedAuditBox(viewClass);
       const btnRel = document.getElementById(`btnReleaseSession`);
       if (btnRel) btnRel.classList.toggle(`hidden`, !cfgView);
       const btnStop = document.getElementById(`btnForceStopExam`);
@@ -9743,6 +10035,7 @@
             }));
             singleSel.innerHTML = opts.join(``);
             if (prevVal && sortedStu.some(s => s.taiKhoan === prevVal)) singleSel.value = prevVal;
+            if (typeof syncMultiStopData === `function`) syncMultiStopData(sortedStu, seatByStuTk, viewClass);
           }
           const extBadge = document.getElementById(`admExtendBadge`);
           if (extBadge) {
