@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v20] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v36] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3220,7 +3220,7 @@
     <div id="admTabStudents" class="card hidden">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
         <h3 style="font-size:1.1rem;">Danh sách tài khoản học sinh (Tab HocSinh)</h3>
-        <button type="button" class="btn btn-primary btn-sm" id="btnReloadProgressTab5" onclick="reloadStudentsProgressFromSheet(this)">🔄 Tải lại tiến độ từ Sheet (Cột J)</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnReloadProgressTab5" onclick="reloadStudentsProgressFromSheet(this)">🔄 Tải lại tiến độ & điểm (Cột J/K/L)</button>
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(150px,100%),1fr)); gap:8px; margin-bottom:var(--space-md); padding:12px; background:var(--surface-container); border-radius:var(--rounded);">
         <input id="newStuLop" type="text" class="field-input" style="min-height:38px;" placeholder="Lớp (VD: 12A5)">
@@ -3242,7 +3242,7 @@
               <th>Tài khoản</th>
               <th>Mật khẩu</th>
               <th>Trạng thái</th>
-              <th>Tiến độ (Cột J)</th>
+              <th>Tiến độ &amp; Điểm tạm (Cột J/K/L)</th>
               <th>Thao tác</th>
             </tr>
           </thead>
@@ -3256,31 +3256,41 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-md); margin-bottom:var(--space-md);">
         <div>
           <h3 style="font-size:1.1rem;">Sổ điểm tổng hợp Toán học (HK1 &amp; HK2 — Tab DiemTruong)</h3>
-          <p class="field-hint">Điểm TX tự động lấy từ các đợt thi (hoặc điểm thầy đã chốt). Thầy có thể <strong>sửa trực tiếp cả TX1, TX2 và GK1, CK1, GK2, CK2</strong> rồi bấm <strong>Lưu</strong> để đồng bộ Google Sheet.</p>
+          <p class="field-hint">Hiển thị đầy đủ <strong>TX1–TX4, GK, CK của cả HK1 &amp; HK2</strong> (đồng bộ trực tiếp với tab <code>DiemTruong</code>). Thầy sửa trực tiếp ô nào rồi bấm <strong>Lưu</strong> để cập nhật Google Sheet.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input id="admSearchGradebook" type="search" class="field-input" style="max-width:220px; min-height:38px;" placeholder="Tìm học sinh..." oninput="renderAdminGradebook()">
-          <button type="button" class="btn btn-primary btn-sm" onclick="roundGradebookTxToHalf(this)">🎯 Làm tròn 0,5 cột TX1/TX2</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="roundGradebookTxToHalf(this)">🎯 Làm tròn 0,5 các cột TX</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="exportGradebookCsv()">Xuất CSV Sổ điểm</button>
         </div>
       </div>
-      <div class="table-wrap">
+      <div class="table-wrap" style="overflow-x:auto;">
         <table>
           <thead>
             <tr>
-              <th>STT</th>
-              <th>Lớp</th>
-              <th>Họ tên</th>
-              <th>TX1</th>
-              <th>TX2</th>
-              <th>GK1</th>
-              <th>CK1</th>
-              <th>ĐTB HK1</th>
-              <th>GK2</th>
-              <th>CK2</th>
-              <th>ĐTB HK2</th>
-              <th>Cả năm</th>
-              <th>Lưu</th>
+              <th rowspan="2" style="vertical-align:middle;">STT</th>
+              <th rowspan="2" style="vertical-align:middle;">Lớp</th>
+              <th rowspan="2" style="vertical-align:middle; min-width:155px;">Họ tên</th>
+              <th colspan="7" style="text-align:center; background:#eff6ff; color:#1e40af; border-bottom:1px solid #bfdbfe;">HỌC KỲ I (HK1)</th>
+              <th colspan="7" style="text-align:center; background:#ecfdf5; color:#065f46; border-bottom:1px solid #a7f3d0;">HỌC KỲ II (HK2)</th>
+              <th rowspan="2" style="vertical-align:middle;">Cả năm</th>
+              <th rowspan="2" style="vertical-align:middle;">Lưu</th>
+            </tr>
+            <tr>
+              <th style="background:#eff6ff; color:#1e3a8a;">TX1</th>
+              <th style="background:#eff6ff; color:#1e3a8a;">TX2</th>
+              <th style="background:#eff6ff; color:#1e3a8a;">TX3</th>
+              <th style="background:#eff6ff; color:#1e3a8a;">TX4</th>
+              <th style="background:#eff6ff; color:#1e3a8a;">GK1</th>
+              <th style="background:#eff6ff; color:#1e3a8a;">CK1</th>
+              <th style="background:#eff6ff; color:#1e3a8a;">ĐTB</th>
+              <th style="background:#ecfdf5; color:#065f46;">TX1</th>
+              <th style="background:#ecfdf5; color:#065f46;">TX2</th>
+              <th style="background:#ecfdf5; color:#065f46;">TX3</th>
+              <th style="background:#ecfdf5; color:#065f46;">TX4</th>
+              <th style="background:#ecfdf5; color:#065f46;">GK2</th>
+              <th style="background:#ecfdf5; color:#065f46;">CK2</th>
+              <th style="background:#ecfdf5; color:#065f46;">ĐTB</th>
             </tr>
           </thead>
           <tbody id="admGradebookBody"></tbody>
@@ -4967,17 +4977,26 @@
       tbody.innerHTML = list.map(s => {
         const g = computeStudentTermGrades(s.taiKhoan);
         const idSafe = s.taiKhoan.replace(/[^a-zA-Z0-9_-]/g, `_`);
+        const txInpStyle1 = `width:54px; padding:4px 3px; text-align:center; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;`;
+        const txInpStyle2 = `width:54px; padding:4px 3px; text-align:center; border:1px solid #6ee7b7; border-radius:6px; background:#f0fdf4;`;
+        const exInpStyle = `width:54px; padding:4px 3px; text-align:center; border:1px solid var(--outline); border-radius:6px;`;
         return `<tr>
           <td class="mono">${s.stt}</td>
           <td><span class="badge badge-neutral">${s.lop}</span></td>
           <td><strong>${s.hoTen}</strong><div class="mono" style="font-size:0.72rem; color:var(--on-surface-muted);">${s.taiKhoan}</div></td>
-          <td><input id="gb_tx1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx1_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
-          <td><input id="gb_tx2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx2_1)}" style="width:62px; padding:4px; border:1px solid #93c5fd; border-radius:6px; background:#f8fafc;"></td>
-          <td><input id="gb_gk1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk1)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
-          <td><input id="gb_ck1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck1)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
+          <td><input id="gb_tx1_hk1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx1_1)}" style="${txInpStyle1}"></td>
+          <td><input id="gb_tx2_hk1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx2_1)}" style="${txInpStyle1}"></td>
+          <td><input id="gb_tx3_hk1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx3_1)}" style="${txInpStyle1}"></td>
+          <td><input id="gb_tx4_hk1_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx4_1)}" style="${txInpStyle1}"></td>
+          <td><input id="gb_gk1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk1)}" style="${exInpStyle}"></td>
+          <td><input id="gb_ck1_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck1)}" style="${exInpStyle}"></td>
           <td><span class="badge badge-primary tabular">${fmt(g.dtb1)}</span></td>
-          <td><input id="gb_gk2_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk2)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
-          <td><input id="gb_ck2_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck2)}" style="width:60px; padding:4px; border:1px solid var(--outline); border-radius:6px;"></td>
+          <td><input id="gb_tx1_hk2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx1_2)}" style="${txInpStyle2}"></td>
+          <td><input id="gb_tx2_hk2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx2_2)}" style="${txInpStyle2}"></td>
+          <td><input id="gb_tx3_hk2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx3_2)}" style="${txInpStyle2}"></td>
+          <td><input id="gb_tx4_hk2_${idSafe}" type="number" step="0.05" min="0" max="10" value="${val(g.tx4_2)}" style="${txInpStyle2}"></td>
+          <td><input id="gb_gk2_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.gk2)}" style="${exInpStyle}"></td>
+          <td><input id="gb_ck2_${idSafe}" type="number" step="0.1" min="0" max="10" value="${val(g.ck2)}" style="${exInpStyle}"></td>
           <td><span class="badge badge-emerald tabular">${fmt(g.dtb2)}</span></td>
           <td><strong class="tabular">${fmt(g.dtbCN)}</strong></td>
           <td><button type="button" class="btn btn-primary btn-sm" onclick="saveStudentTermGrade('${s.taiKhoan}')">Lưu</button></td>
@@ -4999,10 +5018,16 @@
         taiKhoan: stu.taiKhoan,
         hoTen: stu.hoTen,
         lop: stu.lop,
-        TX1_HK1: readNum(`gb_tx1_${idSafe}`),
-        TX2_HK1: readNum(`gb_tx2_${idSafe}`),
+        TX1_HK1: readNum(`gb_tx1_hk1_${idSafe}`),
+        TX2_HK1: readNum(`gb_tx2_hk1_${idSafe}`),
+        TX3_HK1: readNum(`gb_tx3_hk1_${idSafe}`),
+        TX4_HK1: readNum(`gb_tx4_hk1_${idSafe}`),
         GK1: readNum(`gb_gk1_${idSafe}`),
         CK1: readNum(`gb_ck1_${idSafe}`),
+        TX1_HK2: readNum(`gb_tx1_hk2_${idSafe}`),
+        TX2_HK2: readNum(`gb_tx2_hk2_${idSafe}`),
+        TX3_HK2: readNum(`gb_tx3_hk2_${idSafe}`),
+        TX4_HK2: readNum(`gb_tx4_hk2_${idSafe}`),
         GK2: readNum(`gb_gk2_${idSafe}`),
         CK2: readNum(`gb_ck2_${idSafe}`)
       });
@@ -5056,56 +5081,59 @@
     async function roundGradebookTxToHalf(btnEl) {
       const clsFilterEl = document.getElementById(`admClassFilter`);
       const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
-      const list = (appState.students || []).filter(s => clsFilter === `ALL` || s.lop === clsFilter);
-      const tx1Items = [];
-      const tx2Items = [];
+      const list = (appState.students || []).filter(s => clsFilter === `ALL` || normalizeClassKey(s.lop) === normalizeClassKey(clsFilter));
+      const txDefs = [
+        { key: `TX1_HK1`, prefix: `gb_tx1_hk1_` },
+        { key: `TX2_HK1`, prefix: `gb_tx2_hk1_` },
+        { key: `TX3_HK1`, prefix: `gb_tx3_hk1_` },
+        { key: `TX4_HK1`, prefix: `gb_tx4_hk1_` },
+        { key: `TX1_HK2`, prefix: `gb_tx1_hk2_` },
+        { key: `TX2_HK2`, prefix: `gb_tx2_hk2_` },
+        { key: `TX3_HK2`, prefix: `gb_tx3_hk2_` },
+        { key: `TX4_HK2`, prefix: `gb_tx4_hk2_` }
+      ];
+      const buckets = {};
+      txDefs.forEach(d => { buckets[d.key] = []; });
 
       list.forEach(s => {
         const tk = String(s.taiKhoan || ``).trim().toLowerCase();
         const idSafe = s.taiKhoan.replace(/[^a-zA-Z0-9_-]/g, `_`);
-        const inp1 = document.getElementById(`gb_tx1_${idSafe}`);
-        const inp2 = document.getElementById(`gb_tx2_${idSafe}`);
-        const checkInp = (inp, targetArr) => {
+        txDefs.forEach(d => {
+          const inp = document.getElementById(`${d.prefix}${idSafe}`);
           if (!inp || String(inp.value || ``).trim() === ``) return;
           const v = Number(String(inp.value).replace(`,`, `.`));
           if (!Number.isFinite(v) || v < 0 || v > 10) return;
           const rHalf = Math.min(10, Math.max(0, Math.round((v + 1e-9) * 2) / 2));
           if (Math.abs(v - rHalf) > 0.001) {
-            targetArr.push({ taiKhoan: tk, hoTen: s.hoTen, lop: s.lop, score: rHalf, rounds: [] });
+            buckets[d.key].push({ taiKhoan: tk, hoTen: s.hoTen, lop: s.lop, score: rHalf, rounds: [] });
           }
-        };
-        checkInp(inp1, tx1Items);
-        checkInp(inp2, tx2Items);
+        });
       });
 
-      const totalChanges = tx1Items.length + tx2Items.length;
+      const changedDefs = txDefs.filter(d => buckets[d.key].length > 0);
+      const totalChanges = changedDefs.reduce((sum, d) => sum + buckets[d.key].length, 0);
       if (totalChanges === 0) {
-        showToast(`✅ Tất cả điểm TX1/TX2 đang hiển thị đều đã tròn 0,5 sẵn rồi!`);
+        showToast(`✅ Tất cả điểm TX1–TX4 (HK1 & HK2) đang hiển thị đều đã tròn 0,5 sẵn rồi!`);
         return;
       }
-      if (!confirm(`Làm tròn đến 0,5 và lưu lên Google Sheet cho ${totalChanges} ô điểm lẻ (TX1: ${tx1Items.length} ô, TX2: ${tx2Items.length} ô)?`)) return;
+      const detailTxt = changedDefs.map(d => `${d.key}: ${buckets[d.key].length} ô`).join(`, `);
+      if (!confirm(`Làm tròn đến 0,5 và lưu lên Google Sheet cho ${totalChanges} ô điểm lẻ (${detailTxt})?`)) return;
 
       if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang làm tròn...`; }
       try {
         if (!appState.diemTruong) appState.diemTruong = {};
-        const applyLocal = (arr, colKey) => {
-          arr.forEach(it => {
+        changedDefs.forEach(d => {
+          buckets[d.key].forEach(it => {
             const cur = appState.diemTruong[it.taiKhoan] || { taiKhoan: it.taiKhoan, hoTen: it.hoTen, lop: it.lop };
-            cur[colKey] = it.score;
+            cur[d.key] = it.score;
             appState.diemTruong[it.taiKhoan] = cur;
           });
-        };
-        applyLocal(tx1Items, `TX1_HK1`);
-        applyLocal(tx2Items, `TX2_HK1`);
+        });
 
         if (isCloudSyncEnabled()) {
-          if (tx1Items.length > 0) {
-            const res1 = await gasPost({ action: `batchCommitToDiemTruong`, targetCol: `TX1_HK1`, items: tx1Items });
-            if (res1 && res1.diemTruong) appState.diemTruong = Object.assign({}, appState.diemTruong, res1.diemTruong);
-          }
-          if (tx2Items.length > 0) {
-            const res2 = await gasPost({ action: `batchCommitToDiemTruong`, targetCol: `TX2_HK1`, items: tx2Items });
-            if (res2 && res2.diemTruong) appState.diemTruong = Object.assign({}, appState.diemTruong, res2.diemTruong);
+          for (const d of changedDefs) {
+            const res = await gasPost({ action: `batchCommitToDiemTruong`, targetCol: d.key, items: buckets[d.key] });
+            if (res && res.diemTruong) appState.diemTruong = Object.assign({}, appState.diemTruong, res.diemTruong);
           }
         }
         await persistState();
@@ -5114,19 +5142,19 @@
       } catch (e) {
         showToast(`⚠️ Lỗi kết nối khi lưu điểm làm tròn, thầy thử bấm lại nhé!`);
       } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = `🎯 Làm tròn 0,5 cột TX1/TX2`; }
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = `🎯 Làm tròn 0,5 các cột TX`; }
       }
     }
 
     function exportGradebookCsv() {
-      const header = [`STT`, `Lop`, `HoTen`, `TaiKhoan`, `TX1_HK1`, `TX2_HK1`, `GK1`, `CK1`, `DTB_HK1`, `GK2`, `CK2`, `DTB_HK2`, `DTB_CaNam`];
+      const header = [`STT`, `Lop`, `HoTen`, `TaiKhoan`, `TX1_HK1`, `TX2_HK1`, `TX3_HK1`, `TX4_HK1`, `GK1`, `CK1`, `DTB_HK1`, `TX1_HK2`, `TX2_HK2`, `TX3_HK2`, `TX4_HK2`, `GK2`, `CK2`, `DTB_HK2`, `DTB_CaNam`];
       const lines = [header.join(`,`)];
       const clsFilterEl = document.getElementById(`admClassFilter`);
       const clsFilter = clsFilterEl ? clsFilterEl.value : `ALL`;
-      appState.students.filter(s => clsFilter === `ALL` || s.lop === clsFilter).forEach(s => {
+      appState.students.filter(s => clsFilter === `ALL` || normalizeClassKey(s.lop) === normalizeClassKey(clsFilter)).forEach(s => {
         const g = computeStudentTermGrades(s.taiKhoan);
         const f = v => (v === null || v === undefined || v === ``) ? `` : v;
-        lines.push([s.stt, `"${s.lop}"`, `"${s.hoTen}"`, `"${s.taiKhoan}"`, f(g.tx1_1), f(g.tx2_1), f(g.gk1), f(g.ck1), f(g.dtb1), f(g.gk2), f(g.ck2), f(g.dtb2), f(g.dtbCN)].join(`,`));
+        lines.push([s.stt, `"${s.lop}"`, `"${s.hoTen}"`, `"${s.taiKhoan}"`, f(g.tx1_1), f(g.tx2_1), f(g.tx3_1), f(g.tx4_1), f(g.gk1), f(g.ck1), f(g.dtb1), f(g.tx1_2), f(g.tx2_2), f(g.tx3_2), f(g.tx4_2), f(g.gk2), f(g.ck2), f(g.dtb2), f(g.dtbCN)].join(`,`));
       });
       const csv = `\uFEFF` + lines.join(`\n`);
       const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
@@ -7177,6 +7205,92 @@
       return mcqCnt + tfCnt + shortCnt;
     }
 
+    function computeProvisionalScoreFromRuntime(rt) {
+      if (!rt || !Array.isArray(rt.questions) || !rt.questions.length) {
+        return { score: 0, correctItems: 0, total: 0, hasKeys: false };
+      }
+      let rawScore = 0;
+      let maxRawScore = 0;
+      let correctItems = 0;
+      let hasKeys = false;
+      rt.questions.forEach(q => {
+        if (q.answer !== undefined && q.answer !== null && String(q.answer).trim() !== ``) hasKeys = true;
+        if (q.type === 1) {
+          maxRawScore += 0.5;
+          if (rt.answersMcq && rt.answersMcq[q.id] && rt.answersMcq[q.id] === q.answer) {
+            rawScore += 0.5;
+            correctItems++;
+          }
+        } else if (q.type === 3) {
+          maxRawScore += 0.5;
+          const uShort = (rt.answersShort && rt.answersShort[q.id]) || ``;
+          if (uShort && typeof isShortAnswerMatch === `function` && isShortAnswerMatch(uShort, q.answer)) {
+            rawScore += 0.5;
+            correctItems++;
+          }
+        } else {
+          maxRawScore += 1.0;
+          const userArr = (rt.answersTf && rt.answersTf[q.id]) || [`-`, `-`, `-`, `-`];
+          const keyArr = q.answer || [`-`, `-`, `-`, `-`];
+          let matches = 0;
+          for (let i = 0; i < 4; i++) {
+            if (userArr[i] === keyArr[i] && (userArr[i] === `Đ` || userArr[i] === `S`)) matches++;
+          }
+          rawScore += matches * 0.25;
+          if (matches === 4) correctItems++;
+        }
+      });
+      const score = maxRawScore > 0 ? Math.min(10, (rawScore / maxRawScore) * 10) : 0;
+      return { score: Number(score.toFixed(2)), correctItems, total: rt.questions.length, hasKeys };
+    }
+
+    function formatCompactAnswersSummary(rt) {
+      if (!rt) return ``;
+      const p1 = [];
+      const p2 = [];
+      const p3 = [];
+      const qs = Array.isArray(rt.questions) ? rt.questions : [];
+      if (qs.length) {
+        qs.forEach(q => {
+          if (q.type === 1) {
+            const v = rt.answersMcq && rt.answersMcq[q.id];
+            if (v) p1.push(`${q.id}${v}`);
+          } else if (q.type === 3) {
+            const v = rt.answersShort && String(rt.answersShort[q.id] || ``).trim();
+            if (v) p3.push(`${q.id}:${v}`);
+          } else {
+            const arr = rt.answersTf && rt.answersTf[q.id];
+            if (Array.isArray(arr) && arr.some(x => x === `Đ` || x === `S`)) {
+              p2.push(`${q.id}:${arr.map(x => (x === `Đ` || x === `S`) ? x : `-`).join(``)}`);
+            }
+          }
+        });
+      }
+      const parts = [];
+      if (p1.length) parts.push(`P1: ${p1.join(` `)}`);
+      if (p2.length) parts.push(`P2: ${p2.join(` `)}`);
+      if (p3.length) parts.push(`P3: ${p3.join(` `)}`);
+      return parts.join(` | `);
+    }
+
+    function detectFastScoreJump(rt, provScore, answeredCnt) {
+      if (!rt) return false;
+      if (!Array.isArray(rt.scoreHistory)) rt.scoreHistory = [];
+      const nowMs = Date.now();
+      rt.scoreHistory.push({ ts: nowMs, score: provScore, ans: answeredCnt });
+      if (rt.scoreHistory.length > 20) rt.scoreHistory.shift();
+      // Cảnh báo 1: Điểm tăng đột ngột >= +3.0 điểm trong vòng 90 giây
+      for (let i = 0; i < rt.scoreHistory.length - 1; i++) {
+        const prev = rt.scoreHistory[i];
+        if ((nowMs - prev.ts) <= 90000 && (provScore - prev.score) >= 3.0) return true;
+      }
+      // Cảnh báo 2: Đạt >= 8.0 điểm khi mới trôi qua < 25% thời gian làm bài
+      const startedMs = Number(rt.enteredAtMs || rt.startedAt || 0);
+      const durMs = Math.max(60000, Number(rt.durationMin || appState.durationMin || 15) * 60000);
+      if (startedMs > 0 && provScore >= 8.0 && (nowMs - startedMs) < (durMs * 0.25)) return true;
+      return false;
+    }
+
     async function syncExamDraftToCloud(forceSync) {
       const rt = activeExamRuntime;
       const stu = getCurrentStudent();
@@ -7208,7 +7322,10 @@
           totalQuestions: Array.isArray(rt.questions) ? rt.questions.length : 0,
           answersMcq: rt.answersMcq || {},
           answersTf: rt.answersTf || {},
-          answersShort: rt.answersShort || {}
+          answersShort: rt.answersShort || {},
+          provisionalScore: (function() { const p = computeProvisionalScoreFromRuntime(rt); return p.hasKeys ? p.score : null; })(),
+          fastScoreAlert: (function() { const p = computeProvisionalScoreFromRuntime(rt); return p.hasKeys ? detectFastScoreJump(rt, p.score, countAnsweredInRuntime(rt)) : false; })(),
+          answersSummary: formatCompactAnswersSummary(rt)
         });
         if (res && res.status === `success`) {
           if (activeExamRuntime && activeExamRuntime === rt) {
@@ -8787,9 +8904,14 @@
           const aMcq = draft.answersMcq ? Object.keys(draft.answersMcq).length : 0;
           const aTf = draft.answersTf ? Object.values(draft.answersTf).filter(a => Array.isArray(a) && a.some(x => x === `Đ` || x === `S`)).length : 0;
           const aSh = draft.answersShort ? Object.values(draft.answersShort).filter(v => String(v || ``).trim() !== ``).length : 0;
-          showToast(`📝 ${nameLabel}: Đang làm bài — đã đồng bộ nháp ${aMcq + aTf + aSh} câu (Mã đề ${draft.examCode || `--`}).`, 6000);
-        } else if (stu && stu.tienDoDangLam) {
-          showToast(`📝 ${nameLabel}: Tiến độ trên Sheet: ${stu.tienDoDangLam}.`, 5500);
+          const provTxt = (draft.provisionalScore !== null && draft.provisionalScore !== undefined)
+            ? ` • Điểm tạm: ${Number(draft.provisionalScore).toFixed(2)}${draft.fastScoreAlert ? ` (⚡ NHANH!)` : ``}` : ``;
+          const ansTxt = draft.answersSummary ? ` • Đáp án: ${draft.answersSummary.slice(0, 120)}` : ``;
+          showToast(`📝 ${nameLabel}: Đã lưu ${aMcq + aTf + aSh} câu${provTxt}${ansTxt}`, 8000);
+        } else if (stu && (stu.tienDoDangLam || stu.diemTamTinh || stu.dapAnDangLam)) {
+          const provTxt = stu.diemTamTinh ? ` • Điểm tạm: ${stu.diemTamTinh}` : ``;
+          const ansTxt = stu.dapAnDangLam ? ` • Đáp án: ${stu.dapAnDangLam.slice(0, 120)}` : ``;
+          showToast(`📝 ${nameLabel}: ${stu.tienDoDangLam || `Đang làm`}${provTxt}${ansTxt}`, 8000);
         } else {
           showToast(`⚠️ ${nameLabel}: VẪN CHƯA có nháp hay bài nộp trên Google Sheet! Thầy nhắc em kiểm tra mạng và bấm nút "🔄 Gửi lại ngay" trên điện thoại.`, 7500);
         }
@@ -11461,15 +11583,15 @@
           renderAdminStudents();
           renderAdminMatrix();
           renderAdminClassCardsAndStepper();
-          const hasProg = res.dsHocSinh.filter(s => String(s.tienDoDangLam || ``).trim() !== ``).length;
-          showToast(`✅ Đã tải lại tiến độ từ Cột J Google Sheet (${hasProg} học sinh có dữ liệu)!`, 4500);
+          const hasProg = res.dsHocSinh.filter(s => String(s.tienDoDangLam || ``).trim() !== `` || String(s.diemTamTinh || ``).trim() !== `` || String(s.dapAnDangLam || ``).trim() !== ``).length;
+          showToast(`✅ Đã tải lại Tiến độ, Điểm tạm & Đáp án (Cột J/K/L) từ Google Sheet (${hasProg} học sinh)!`, 4500);
         } else {
-          showToast(`⚠️ Chưa tải được tiến độ — thầy kiểm tra đã cập nhật Code-v15.gs.txt chưa nhé!`);
+          showToast(`⚠️ Chưa tải được tiến độ — thầy kiểm tra đã cập nhật Code-v17.gs.txt chưa nhé!`);
         }
       } catch (e) {
         showToast(`⚠️ Lỗi mạng khi tải tiến độ từ Sheet, thầy bấm thử lại nhé!`);
       } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || `🔄 Tải lại tiến độ từ Sheet (Cột J)`; }
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || `🔄 Tải lại tiến độ & điểm (Cột J/K/L)`; }
       }
     }
 
@@ -11500,7 +11622,14 @@
               ${String(s.viTriNgoi || ``).trim().toUpperCase() === `THI_BU` ? `<span class="badge badge-primary" style="background:#ede9fe; color:#5b21b6; font-size:0.72rem;">🩺 Thi bù${(s.diemGanNhat !== null && s.diemGanNhat !== undefined && s.diemGanNhat !== ``) ? `: ${Number(s.diemGanNhat).toFixed(2)} đ` : ``}</span>` : ``}
             </div>
           </td>
-          <td>${s.tienDoDangLam ? `<span class="badge ${String(s.tienDoDangLam).startsWith(`Đã nộp`) ? `badge-emerald` : `badge-primary`}" style="font-size:0.74rem; white-space:nowrap;">📊 ${s.tienDoDangLam}</span>` : `<span style="color:#94a3b8; font-size:0.78rem;">--</span>`}</td>
+          <td>
+            <div style="display:flex; flex-direction:column; gap:3px; align-items:flex-start; min-width:145px;">
+              ${s.tienDoDangLam ? `<span class="badge ${String(s.tienDoDangLam).startsWith(`Đã nộp`) ? `badge-emerald` : `badge-primary`}" style="font-size:0.72rem; white-space:nowrap;">📊 ${s.tienDoDangLam}</span>` : ``}
+              ${s.diemTamTinh ? `<span class="badge ${String(s.diemTamTinh).includes(`NHANH`) ? `badge-error` : `badge-emerald`}" style="font-size:0.72rem; white-space:nowrap;">🎯 ${s.diemTamTinh}</span>` : ((s.diemGanNhat !== null && s.diemGanNhat !== undefined && s.diemGanNhat !== ``) ? `<span class="badge badge-neutral" style="font-size:0.71rem; white-space:nowrap;">Điểm gần nhất: ${Number(s.diemGanNhat).toFixed(2)} đ</span>` : ``)}
+              ${s.dapAnDangLam ? `<span class="mono" style="font-size:0.69rem; color:#475569; max-width:210px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${String(s.dapAnDangLam).replace(/"/g, `&quot;`)}">📝 ${s.dapAnDangLam}</span>` : ``}
+              ${(!s.tienDoDangLam && !s.diemTamTinh && !s.dapAnDangLam && (s.diemGanNhat === null || s.diemGanNhat === undefined || s.diemGanNhat === ``)) ? `<span style="color:#94a3b8; font-size:0.78rem;">--</span>` : ``}
+            </div>
+          </td>
           <td>
             <div style="display:flex; flex-wrap:wrap; gap:4px;">
               <button type="button" class="btn btn-primary btn-sm" style="padding:3px 8px; min-height:28px; font-size:0.75rem;" onclick="forceSyncSingleStudent('${s.taiKhoan}', this)" title="Kéo lại dữ liệu mới nhất của học sinh này từ Google Sheet">🔄 Đồng bộ</button>
