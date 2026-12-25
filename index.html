@@ -6769,37 +6769,57 @@
         score: Number(totalScore.toFixed(2))
       };
 
+      let cloudSubmitConfirmed = !isCloudSyncEnabled();
+      const submitPayload = {
+        action: `submitExam`,
+        round: rt.round || appState.round,
+        dealtAt: Number(rt.dealtAt || 0),
+        maKyThi: ``,
+        taiKhoan: stu.taiKhoan,
+        hoTen: stu.hoTen,
+        lop: stu.lop,
+        seatId: rt.seatId,
+        examCode: rt.examCode,
+        correctCount: `${correctItems}/${rt.questions.length}`,
+        score: Number(totalScore.toFixed(2)),
+        violations: rt.violations,
+        reloginCount: Number(rt.reloginCount || 0),
+        isReloginSubmit: Boolean(rt.isReloginSession || Number(rt.reloginCount || 0) > 0),
+        chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf, short: rt.answersShort || {} })
+      };
       if (isCloudSyncEnabled()) {
-        try {
-          if (autoSubmitted) {
-            // Rải nhẹ 0–2.2 giây trước khi gửi POST để tránh 40+ máy nộp cùng 1 mili-giây gây nghẽn Apps Script (bài đã khóa điểm ngay lúc 00:00)
-            await new Promise(r => setTimeout(r, Math.floor(Math.random() * 2200)));
+        // Luôn lưu vào hàng đợi gửi an toàn TRƯỚC khi gọi mạng (chống mất bài nếu HS tắt máy/mất mạng giữa chừng)
+        enqueuePendingSubmission(submitPayload);
+        if (autoSubmitted) {
+          // Rải nhẹ 0–2.4 giây trước khi gửi POST để tránh 45 máy nộp cùng 1 mili-giây gây nghẽn Apps Script
+          await new Promise(r => setTimeout(r, Math.floor(Math.random() * 2400)));
+        }
+        const maxSubTries = 5;
+        for (let stTry = 0; stTry < maxSubTries; stTry++) {
+          try {
+            const resSub = await gasPost(submitPayload, 24000);
+            if (resSub && resSub.status === `success`) {
+              cloudSubmitConfirmed = true;
+              removePendingSubmission(submitPayload);
+              if (Array.isArray(resSub.bangDiem)) appState.bangDiem = resSub.bangDiem;
+              if (resSub.classConfigs) {
+                appState.classConfigs = resSub.classConfigs;
+              } else if (resSub.sessionReleased) {
+                const cKey = Object.keys(appState.classConfigs || {}).find(k => normalizeClassKey(k) === normalizeClassKey(stu.lop));
+                if (cKey) delete appState.classConfigs[cKey];
+              }
+              break;
+            }
+          } catch (eSub) {}
+          if (stTry < maxSubTries - 1) {
+            const waitMs = Math.min(4800, 900 * (stTry + 1)) + Math.floor(Math.random() * 1200);
+            if (stTry === 0) showToast(`⏳ Mạng đang đông, hệ thống đang tự gửi lại bài thi (lần 2/${maxSubTries})...`, 4000);
+            await new Promise(r => setTimeout(r, waitMs));
           }
-          const resSub = await gasPost({
-            action: `submitExam`,
-            round: rt.round || appState.round,
-            dealtAt: Number(rt.dealtAt || 0),
-            maKyThi: ``,
-            taiKhoan: stu.taiKhoan,
-            hoTen: stu.hoTen,
-            lop: stu.lop,
-            seatId: rt.seatId,
-            examCode: rt.examCode,
-            correctCount: `${correctItems}/${rt.questions.length}`,
-            score: Number(totalScore.toFixed(2)),
-            violations: rt.violations,
-            reloginCount: Number(rt.reloginCount || 0),
-            isReloginSubmit: Boolean(rt.isReloginSession || Number(rt.reloginCount || 0) > 0),
-            chiTiet: JSON.stringify({ mcq: rt.answersMcq, tf: rt.answersTf, short: rt.answersShort || {} })
-          });
-          if (resSub && Array.isArray(resSub.bangDiem)) appState.bangDiem = resSub.bangDiem;
-          if (resSub && resSub.classConfigs) {
-            appState.classConfigs = resSub.classConfigs;
-          } else if (resSub && resSub.sessionReleased) {
-            const cKey = Object.keys(appState.classConfigs || {}).find(k => normalizeClassKey(k) === normalizeClassKey(stu.lop));
-            if (cKey) delete appState.classConfigs[cKey];
-          }
-        } catch (e) {}
+        }
+        if (!cloudSubmitConfirmed) {
+          schedulePendingSubmissionsFlush(5000);
+        }
       } else {
         const cKey = Object.keys(appState.classConfigs || {}).find(k => normalizeClassKey(k) === normalizeClassKey(stu.lop));
         if (cKey) delete appState.classConfigs[cKey];
@@ -6828,11 +6848,13 @@
 
       openStudentPortal();
       openPostSubmitReview(submittedReviewPayload);
-      showToast(customMsg
-        ? `${customMsg} Điểm: ${totalScore.toFixed(2)} đ`
-        : (autoSubmitted
-          ? `Hệ thống đã tự động thu bài. Điểm: ${totalScore.toFixed(2)} đ`
-          : `Nộp bài thành công! Điểm của em: ${totalScore.toFixed(2)} đ`)
+      showToast(!cloudSubmitConfirmed
+        ? `⚠️ Mạng yếu! Bài thi (${totalScore.toFixed(2)} đ) đã LƯU AN TOÀN TRÊN MÁY và đang tự gửi lại lên Google Sheet — em GIỮ NGUYÊN MÀN HÌNH vài giây nhé!`
+        : (customMsg
+          ? `${customMsg} Điểm: ${totalScore.toFixed(2)} đ`
+          : (autoSubmitted
+            ? `Hệ thống đã tự động thu bài & lưu Google Sheet. Điểm: ${totalScore.toFixed(2)} đ`
+            : `Nộp bài thành công & đã lưu Google Sheet! Điểm của em: ${totalScore.toFixed(2)} đ`))
       );
     }
 
@@ -6982,14 +7004,110 @@
       cloudDraftSyncInFlight = false;
     }
 
+    const PENDING_SUBS_KEY = `phongthi_pending_subs_v31`;
+    let pendingSubsFlushTimer = null;
+    let lastCloudDraftOkTs = 0;
+
+    function getPendingSubKey(p) {
+      return `${String((p && p.taiKhoan) || ``).trim().toLowerCase()}||${String((p && p.round) || ``).trim()}||${String((p && p.dealtAt) || 0)}`;
+    }
+
+    function readPendingSubmissionsQueue() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(PENDING_SUBS_KEY) || `[]`);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function writePendingSubmissionsQueue(arr) {
+      try {
+        localStorage.setItem(PENDING_SUBS_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+      } catch (e) {}
+    }
+
+    function enqueuePendingSubmission(payload) {
+      if (!payload || !payload.taiKhoan) return;
+      const key = getPendingSubKey(payload);
+      const q = readPendingSubmissionsQueue().filter(it => getPendingSubKey(it) !== key);
+      q.push(Object.assign({}, payload, { _queuedAt: Date.now() }));
+      writePendingSubmissionsQueue(q);
+    }
+
+    function removePendingSubmission(payload) {
+      if (!payload || !payload.taiKhoan) return;
+      const key = getPendingSubKey(payload);
+      const q = readPendingSubmissionsQueue().filter(it => getPendingSubKey(it) !== key);
+      writePendingSubmissionsQueue(q);
+      renderPendingSubmissionBanner();
+    }
+
+    function renderPendingSubmissionBanner() {
+      const q = readPendingSubmissionsQueue();
+      let ban = document.getElementById(`stuPendingSubBanner`);
+      if (!q.length) {
+        if (ban) ban.remove();
+        return;
+      }
+      if (!ban) {
+        const host = document.getElementById(`studentView`);
+        if (!host) return;
+        ban = document.createElement(`div`);
+        ban.id = `stuPendingSubBanner`;
+        ban.style.cssText = `margin:10px 0; padding:10px 14px; background:#fef3c7; border:2px solid #f59e0b; border-radius:12px; color:#92400e; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:0.84rem; font-weight:700;`;
+        host.insertBefore(ban, host.firstChild);
+      }
+      ban.innerHTML = `<span>⏳ Có ${q.length} bài thi đã lưu an toàn trên máy nhưng CHƯA đồng bộ xong lên Google Sheet (do mạng yếu).</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="flushPendingSubmissionsQueue(true)">🔄 Gửi lại ngay</button>`;
+    }
+
+    function schedulePendingSubmissionsFlush(delayMs) {
+      if (pendingSubsFlushTimer) clearTimeout(pendingSubsFlushTimer);
+      pendingSubsFlushTimer = setTimeout(() => {
+        flushPendingSubmissionsQueue(false);
+      }, delayMs || 6000);
+    }
+
+    async function flushPendingSubmissionsQueue(showFeedback) {
+      if (!isCloudSyncEnabled()) return;
+      const q = readPendingSubmissionsQueue();
+      renderPendingSubmissionBanner();
+      if (!q.length) return;
+      if (typeof navigator !== `undefined` && navigator.onLine === false) {
+        schedulePendingSubmissionsFlush(8000);
+        return;
+      }
+      let sentCnt = 0;
+      for (const item of q.slice()) {
+        try {
+          const clean = Object.assign({}, item);
+          delete clean._queuedAt;
+          const res = await gasPost(clean, 22000);
+          if (res && res.status === `success`) {
+            removePendingSubmission(item);
+            if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+            sentCnt++;
+          }
+        } catch (e) {}
+      }
+      const left = readPendingSubmissionsQueue().length;
+      renderPendingSubmissionBanner();
+      if (sentCnt > 0) {
+        showToast(`✅ Đã đồng bộ bù thành công ${sentCnt} bài thi lên Google Sheet!`, 5500);
+      } else if (showFeedback) {
+        showToast(`⚠️ Vẫn chưa kết nối được Google Sheet — hệ thống sẽ tự thử lại sau 6 giây.`, 4000);
+      }
+      if (left > 0) schedulePendingSubmissionsFlush(6000);
+    }
+
     function scheduleNextPeriodicCloudDraftSync() {
       if (cloudDraftPeriodicTimer) clearTimeout(cloudDraftPeriodicTimer);
       if (!activeExamRuntime) return;
-      // Rải ngẫu nhiên 20–45 giây mỗi học sinh để cả phòng thi 40+ em đồng bộ 2 chiều mượt mà không nghẽn Apps Script
-      const jitterMs = 20000 + Math.floor(Math.random() * 25000);
+      // Rải ngẫu nhiên 18–32 giây mỗi HS + gửi nhịp tim định kỳ (45s) để KHÔNG học sinh nào bị bỏ sót
+      const jitterMs = 18000 + Math.floor(Math.random() * 14000);
       cloudDraftPeriodicTimer = setTimeout(async () => {
         if (!activeExamRuntime) return;
-        await syncExamDraftToCloud(false);
+        const needHeartbeat = (Date.now() - lastCloudDraftOkTs) > 45000;
+        await syncExamDraftToCloud(needHeartbeat);
         scheduleNextPeriodicCloudDraftSync();
       }, jitterMs);
     }
@@ -7043,6 +7161,7 @@
           if (activeExamRuntime && activeExamRuntime === rt) {
             rt.draftDirty = false;
             if (typeof res.reloginCount === `number`) rt.reloginCount = Math.max(Number(rt.reloginCount || 0), res.reloginCount);
+            lastCloudDraftOkTs = Date.now();
             const cnt = countAnsweredInRuntime(rt);
             updateExamCloudSyncBadge(`☁️ Đã lưu ${cnt}/${rt.questions.length}`, `badge-emerald`);
           }
@@ -7050,18 +7169,26 @@
           updateExamCloudSyncBadge(`⚠ Lưu trên máy`, `badge-warning`);
         }
       } catch (e) {
-        updateExamCloudSyncBadge(`📡 Mất mạng • Lưu máy`, `badge-warning`);
+        if (activeExamRuntime && activeExamRuntime === rt) rt.draftDirty = true;
+        updateExamCloudSyncBadge(`📡 Mất mạng • Lưu máy (đang thử lại)`, `badge-warning`);
+        setTimeout(() => {
+          if (activeExamRuntime && activeExamRuntime === rt && !cloudDraftSyncInFlight) {
+            syncExamDraftToCloud(true);
+          }
+        }, 3500 + Math.floor(Math.random() * 1500));
       } finally {
         cloudDraftSyncInFlight = false;
       }
     }
 
     window.addEventListener(`online`, () => {
+      flushPendingSubmissionsQueue(false);
       if (activeExamRuntime) {
         activeExamRuntime.draftDirty = true;
         syncExamDraftToCloud(true);
       }
     });
+    setTimeout(() => { flushPendingSubmissionsQueue(false); }, 2500);
 
     function saveExamRuntimeSnapshot() {
       if (!activeExamRuntime || !activeExamRuntime.examKey) return;
