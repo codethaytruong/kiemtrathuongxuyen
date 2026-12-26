@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="artifact-type" content="tool">
   <meta name="design-style" content="showroom">
-  <title>[v47] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
+  <title>[v49] Hệ thống Kiểm tra & Sổ điểm Toán học</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2232,6 +2232,116 @@
     }
     .adm-ws-qpill:hover { background: rgba(255,255,255,0.24); }
     .adm-ws-qpill.active { background: #ffffff; color: #1e3a8a; border-color: #ffffff; }
+  
+    /* v49: Giao diện thanh tiêu đề cổng học sinh gọn đẹp trên điện thoại */
+    #studentView > .app-header.stu-portal-header {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+    .stu-ph-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .stu-ph-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .stu-ph-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #studentView #stuName {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.25;
+      color: var(--on-surface);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .stu-ph-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .stu-ph-badges .badge {
+      display: inline-flex;
+      align-items: center;
+      width: auto !important;
+      height: auto !important;
+      min-height: 24px;
+      padding: 3px 10px !important;
+      border-radius: 999px !important;
+      white-space: nowrap !important;
+      font-size: 0.74rem !important;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .stu-ph-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .stu-ph-actions .btn {
+      flex: 1;
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      justify-content: center;
+    }
+    @media (min-width: 680px) {
+      #studentView > .app-header.stu-portal-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .stu-ph-actions {
+        width: auto;
+        flex-shrink: 0;
+      }
+      .stu-ph-actions .btn {
+        flex: 0 0 auto;
+        padding: 0 14px;
+      }
+    }
+    /* v49: Banner đỏ duy nhất trong phòng thi (gộp cảnh báo vi phạm trực tiếp vào nền đỏ) */
+    #examTopRedWarnBanner {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: clamp(0.92rem, 2.7vw, 1.08rem);
+      font-weight: 900;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 7px;
+      letter-spacing: 0.02em;
+      line-height: 1.32;
+      text-transform: uppercase;
+      border: 2px solid #991b1b;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.34);
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    #examTopRedWarnBanner.is-violation-active {
+      background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+      border-color: #fde047;
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45), 0 6px 18px rgba(185, 28, 28, 0.45);
+    }
+    #examHeaderCode, #examHeaderSeat, #examHeaderStudent {
+      white-space: nowrap !important;
+    }
   </style>
 </head>
 <body>
@@ -2276,21 +2386,23 @@
 
   <!-- ================= 2. STUDENT MOBILE APP PORTAL ================= -->
   <section id="studentView" class="app-container hidden">
-    <header class="app-header">
-      <div class="user-meta" style="min-width:0; flex:1;">
-        <div class="avatar-badge" id="stuAvatar">HS</div>
-        <div style="min-width:0;">
-          <h2 id="stuName" style="font-size:1.02rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Học sinh</h2>
-          <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:3px;">
-            <span class="badge badge-primary" id="stuClassBadge" style="font-size:0.72rem; padding:2px 7px;">Lớp: ---</span>
-            <span class="badge badge-emerald" id="stuStatusBadge" style="font-size:0.72rem; padding:2px 7px;">Sẵn sàng</span>
-            <span class="badge badge-warning" id="stuSyncBadge" style="font-size:0.72rem; padding:2px 7px;">🟡 Cục bộ</span>
+    <header class="app-header stu-portal-header">
+      <div class="stu-ph-top">
+        <div class="avatar-badge" id="stuAvatar" style="flex-shrink:0; width:44px; height:44px;">HS</div>
+        <div class="stu-ph-info">
+          <div class="stu-ph-name-row">
+            <h2 id="stuName">Học sinh</h2>
+            <span class="badge badge-primary" id="stuClassBadge" style="font-size:0.73rem; padding:2px 9px; white-space:nowrap; border-radius:999px;">Lớp: ---</span>
+          </div>
+          <div class="stu-ph-badges">
+            <span class="badge badge-emerald" id="stuStatusBadge">Sẵn sàng</span>
+            <span class="badge badge-warning" id="stuSyncBadge">🟡 Cục bộ</span>
           </div>
         </div>
       </div>
-      <div class="header-actions" style="flex-shrink:0; display:flex; gap:6px; align-items:center;">
-        <button type="button" class="btn btn-secondary btn-sm" id="btnStuClearCache" style="min-height:38px; padding:0 10px;" onclick="clearStudentBrowserCache()" title="Xóa bộ nhớ đệm đề cũ và tải lại trang mới nhất">🧹 Xóa đệm</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnStuRefresh" style="min-height:38px; padding:0 12px;" onclick="refreshStudentPortalNow()">🔄 Làm mới</button>
+      <div class="stu-ph-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnStuClearCache" onclick="clearStudentBrowserCache()" title="Xóa bộ nhớ đệm đề cũ và tải lại trang mới nhất">🧹 Xóa đệm</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnStuRefresh" onclick="refreshStudentPortalNow()">🔄 Làm mới</button>
       </div>
     </header>
 
@@ -2648,15 +2760,15 @@
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:6px; flex-wrap:wrap;">
           <h2 id="examHeaderTitle" style="font-size:0.9rem; margin:0; font-weight:700; color:var(--on-surface);">Kiểm tra Toán</h2>
-          <div style="display:flex; align-items:center; gap:4px;">
-            <span class="badge badge-primary mono" id="examHeaderCode" style="font-size:0.72rem; padding:2px 6px;">12B2_01</span>
-            <span class="badge badge-neutral mono" id="examHeaderSeat" style="font-size:0.72rem; padding:2px 6px;">T1-1</span>
-            <span class="badge badge-emerald" id="examHeaderStudent" style="font-size:0.72rem; padding:2px 6px;">HS</span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+            <span class="badge badge-primary mono" id="examHeaderCode" style="font-size:0.72rem; padding:2px 7px; white-space:nowrap;">12B2_01</span>
+            <span class="badge badge-neutral mono" id="examHeaderSeat" style="font-size:0.72rem; padding:2px 7px; white-space:nowrap;">T1-1</span>
+            <span class="badge badge-emerald" id="examHeaderStudent" style="font-size:0.72rem; padding:2px 7px; white-space:nowrap;">HS</span>
           </div>
         </div>
       </div>
       <div id="examQuickNav" class="exam-quick-nav" aria-label="Danh sách câu hỏi"></div>
-      <div style="background:#dc2626; color:#ffffff; font-size:clamp(0.95rem, 2.8vw, 1.12rem); font-weight:900; text-align:center; padding:10px 14px; border-radius:10px; margin-top:7px; letter-spacing:0.025em; line-height:1.3; text-transform:uppercase; border:2px solid #991b1b; box-shadow:0 4px 12px rgba(220,38,38,0.34); user-select:none; -webkit-user-select:none;">⚠️ CẢNH BÁO: HỆ THỐNG GHI SỐ LẦN THOÁT TOÀN MÀN HÌNH &amp; TỰ ĐỘNG THU BÀI!</div>
+      <div id="examTopRedWarnBanner">⚠️ CẢNH BÁO: HỆ THỐNG GHI SỐ LẦN THOÁT TOÀN MÀN HÌNH &amp; TỰ ĐỘNG THU BÀI!</div>
     </div>
 
     <div id="examAntiCheatAlert" class="login-error hidden"></div>
@@ -3140,6 +3252,7 @@
             <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:700; color:#5b21b6; background:#f5f3ff; border:1px solid #c4b5fd; padding:3px 9px; border-radius:999px; cursor:pointer;">
               <input id="admResultsOnlyMakeupChk" type="checkbox" onchange="renderAdminResults()"> 🩺 Chỉ hiện bài thi bù
             </label>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSyncMissingHs" style="padding:3px 10px; font-size:0.76rem; min-height:28px; background:#0284c7;" onclick="syncMissingResultsFromHocSinh(this)" title="Tự động kéo các em có điểm/tiến trình trên tab HocSinh nhưng bị thiếu trong BangDiem khi thu bài đồng loạt">🔄 Đồng bộ bài thiếu từ HocSinh</button>
             <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="selectAllCommitRounds(true)">☑ Chọn tất cả</button>
             <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.76rem; min-height:28px;" onclick="selectAllCommitRounds(false)">☐ Bỏ chọn</button>
           </div>
@@ -5390,6 +5503,8 @@
       }
 
       return targetList.map(({ q, res }) => {
+        const qTypeResolved = resolveQuestionType(q);
+        q.type = qTypeResolved;
         const cardCls = res.isCorrect ? `is-correct` : `is-wrong`;
         const statusBadge = res.isCorrect
           ? `<span class="badge badge-emerald">✓ Đúng</span>`
@@ -5398,7 +5513,7 @@
               : `<span class="badge badge-error">✕ Đúng ${res.matches}/4 ý</span>`);
 
         let bodyDetail = ``;
-        if (q.type === 1) {
+        if (qTypeResolved === 1) {
           const userIdx = letters.indexOf(res.userAns);
           const corrIdx = letters.indexOf(res.correctAns);
           const userOptText = (userIdx >= 0 && q.options && q.options[userIdx]) ? ` (${formatRichMathText(q.options[userIdx])})` : ``;
@@ -6415,6 +6530,11 @@
       const fsPrompt = document.getElementById(`examFsPrompt`);
       if (fsPrompt) fsPrompt.classList.add(`hidden`);
       if (alertBox) alertBox.classList.add(`hidden`);
+      const topRedBannerInit = document.getElementById(`examTopRedWarnBanner`);
+      if (topRedBannerInit) {
+        topRedBannerInit.classList.remove(`is-violation-active`);
+        topRedBannerInit.textContent = `⚠️ CẢNH BÁO: HỆ THỐNG GHI SỐ LẦN THOÁT TOÀN MÀN HÌNH & TỰ ĐỘNG THU BÀI!`;
+      }
       if (timerEl) {
         const im = String(Math.floor(activeExamRuntime.timeLeftSec / 60)).padStart(2, `0`);
         const is = String(activeExamRuntime.timeLeftSec % 60).padStart(2, `0`);
@@ -6941,7 +7061,9 @@
         for (let stTry = 0; stTry < maxSubTries; stTry++) {
           try {
             const resSub = await gasPost(submitPayload, 24000);
-            if (resSub && resSub.status === `success`) {
+            if (resSub && resSub.status === `busy`) {
+              // Máy chủ đang giữ khóa ghi cho HS khác -> tiếp tục thử lại
+            } else if (resSub && resSub.status === `success`) {
               cloudSubmitConfirmed = true;
               removePendingSubmission(submitPayload);
               if (Array.isArray(resSub.bangDiem)) appState.bangDiem = resSub.bangDiem;
@@ -7025,9 +7147,13 @@
       const alertBox = document.getElementById(`examAntiCheatAlert`);
       saveExamRuntimeSnapshot();
       if (warnBadge) warnBadge.textContent = `Vi phạm: ${activeExamRuntime.violations}/3`;
+      const topRedBanner = document.getElementById(`examTopRedWarnBanner`);
+      if (topRedBanner) {
+        topRedBanner.textContent = `⚠️ CẢNH BÁO (${activeExamRuntime.violations}/3): PHÁT HIỆN ${String(reason || `VI PHẠM`).toUpperCase()}. VUI LÒNG GIỮ NGUYÊN MÀN HÌNH LÀM BÀI!`;
+        topRedBanner.classList.add(`is-violation-active`);
+      }
       if (alertBox) {
-        alertBox.textContent = `CẢNH BÁO (${activeExamRuntime.violations}/3): Phát hiện ${reason}. Vui lòng giữ nguyên màn hình làm bài!`;
-        alertBox.classList.remove(`hidden`);
+        alertBox.classList.add(`hidden`);
       }
 
       if (activeExamRuntime.violations >= 3) {
@@ -11963,6 +12089,47 @@
         showToast(`✅ Đã chốt ${items.length} điểm vào cột ${targetCol} của Sổ điểm và ẩn toàn bộ chi tiết bài kiểm tra đợt này!`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = `✅ Chốt & Lưu sang Sổ điểm`; }
+      }
+    }
+
+    async function syncMissingResultsFromHocSinh(btnEl) {
+      if (!isCloudSyncEnabled()) {
+        showToast(`⚠️ Cần bật đồng bộ Google Sheet để phục hồi bài từ tab HocSinh.`);
+        return;
+      }
+      const clsFilterEl = document.getElementById(`admClassFilter`);
+      const lop = (clsFilterEl && clsFilterEl.value) ? clsFilterEl.value : `ALL`;
+      const roundSel = document.getElementById(`admRoundSelect`);
+      const selectedRds = (typeof selectedCommitRounds !== `undefined` && selectedCommitRounds.size === 1)
+        ? Array.from(selectedCommitRounds)[0]
+        : (appState.round || (roundSel && roundSel.value) || ``);
+
+      const origTxt = btnEl ? btnEl.textContent : ``;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = `⏳ Đang quét tab HocSinh...`; }
+      try {
+        const res = await gasPost({
+          action: `syncMissingFromHocSinh`,
+          lop: lop,
+          round: selectedRds
+        }, 30000);
+        if (!res || res.status !== `success`) {
+          showToast((res && res.message) ? res.message : `⚠️ Chưa đồng bộ được từ tab HocSinh, thầy bấm lại nhé!`, 5000);
+          return;
+        }
+        if (Array.isArray(res.bangDiem)) appState.bangDiem = res.bangDiem;
+        await persistState();
+        renderAdminResults();
+        renderAdminClassCardsAndStepper();
+        if (Number(res.addedCount || 0) > 0) {
+          const namesPreview = Array.isArray(res.restoredNames) ? res.restoredNames.slice(0, 6).join(`, `) : ``;
+          showToast(`✅ Đã phục hồi ${res.addedCount} bài thi thiếu từ HocSinh vào BangDiem!${namesPreview ? ` (${namesPreview}...)` : ``}`, 7500);
+        } else {
+          showToast(`ℹ️ Tất cả học sinh có dữ liệu trên tab HocSinh đều đã đồng bộ đầy đủ trong BangDiem.`, 4500);
+        }
+      } catch (e) {
+        showToast(`⚠️ Lỗi mạng khi đồng bộ từ tab HocSinh, thầy thử lại nhé!`, 5000);
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || `🔄 Đồng bộ bài thiếu từ HocSinh`; }
       }
     }
 
